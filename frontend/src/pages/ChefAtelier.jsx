@@ -3891,12 +3891,12 @@ function Articles({ typeFixe = null } = {}) {
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))', gap:12 }}>
                 <InputField label="Longueur (mm)" value={form.longueur_mm} onChange={e => setForm({...form,longueur_mm:e.target.value})} type="number" placeholder="0"/>
-                <InputField label="Largeur (mm)" value={form.largeur_mm} onChange={e => setForm({...form,largeur_mm:e.target.value})} type="number" placeholder="0"/>
+                <InputField label="Largeur de devant, hors soufflets (mm)" value={form.largeur_mm} onChange={e => setForm({...form,largeur_mm:e.target.value})} type="number" placeholder="380"/>
                 <InputField label="Épaisseur (mm)" value={form.epaisseur_mm} onChange={e => setForm({...form,epaisseur_mm:e.target.value})} type="number" placeholder="0.08"/>
                 <label style={{ display:'flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, color:'#374151', paddingTop:22 }}>
                   <input type="checkbox" checked={!!form.avec_soufflet} onChange={e => setForm({...form,avec_soufflet:e.target.checked})}/> Avec soufflet
                 </label>
-                {form.avec_soufflet && <InputField label="Soufflet (mm, d'un côté)" value={form.soufflet_mm} onChange={e => setForm({...form,soufflet_mm:e.target.value})} type="number" placeholder="13"/>}
+                {form.avec_soufflet && <InputField label="Soufflet d'un côté (mm)" value={form.soufflet_mm} onChange={e => setForm({...form,soufflet_mm:e.target.value})} type="number" placeholder="130"/>}
                 {(() => {
                   // Poids théorique calculé en direct : L/100 × l/100 × e × densité × facteur (2 pièce, 1 Kg)
                   const u = unites.find((x) => String(x.id) === String(form.unite_mesure_id));
@@ -3919,9 +3919,9 @@ function Articles({ typeFixe = null } = {}) {
                         onChange={e => setForm({...form,poids_theorique_kg:e.target.value})} type="number" placeholder="0.000"/>
                       <div style={{ gridColumn:'1 / -1', fontSize:11, color: calcule !== null ? '#15803d' : '#6b7280', marginTop:-4, marginBottom:8 }}>
                         {calcule !== null
-                          ? `Calculé : longueur × largeur${soufflet > 0 ? ` (largeur + soufflet × 2 = ${l} mm)` : ''} × épaisseur (mm) × densité ${densiteAtelier} × ${facteur} ÷ 1 000 000 (unité ${u?.code}).`
+                          ? `Calcul : ${L} mm × ${soufflet > 0 ? `(${parseFloat(form.largeur_mm)} + 2 × ${soufflet} = ${l}) mm` : `${l} mm`} × ${e} mm × densité ${densiteAtelier} × ${facteur} ÷ 1 000 000 = ${calcule} kg (unité ${u?.code})`
                           : atelierAT3
-                            ? 'Se calcule automatiquement dès que longueur, largeur, épaisseur et une unité pièce ou Kg sont renseignées.'
+                            ? 'Se calcule automatiquement dès que longueur, largeur de devant, épaisseur et une unité pièce ou Kg sont renseignées. Mettez le soufflet en mm (13 cm = 130).'
                             : 'Poids saisi à la main (calcul automatique réservé à l\'atelier AT3).'}
                       </div>
                     </>

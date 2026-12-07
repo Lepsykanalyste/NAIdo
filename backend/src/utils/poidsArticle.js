@@ -3,7 +3,7 @@
 //   longueur et largeur en mm (longueur_mm, largeur_mm), épaisseur en mm (epaisseur_mm)
 //   poids unitaire (kg) = (longueur_mm / 10) x (largeur_mm / 10) x épaisseur_mm x densité / 10000 x facteur
 //   (longueur_mm / 10 = cm, donc cm x cm x mm / 10000 = kg)
-//   largeur_mm = largeur réelle à plat (pour une housse : A + 2B, voir le script de reprise)
+//   largeur_mm = largeur de devant HORS soufflets (ex. 38 cm = 380 mm) ; le soufflet (soufflet_mm, en mm, d'un côté) est ajouté 2 fois par la formule
 //   facteur = 2 pour une housse ou un sac (deux plis, comme le fichier SACHERIE), 1 pour les autres (intercalaires, feuilles, gaines).
 // Les articles sans dimensions gardent leur poids saisi à la main.
 
