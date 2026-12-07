@@ -3,6 +3,8 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
+const mdp = require('../utils/motDePasse');
+const { enregistrer } = require('../utils/journal');
 
 router.post('/login', async (req, res) => {
   try {
@@ -29,6 +31,7 @@ router.post('/login', async (req, res) => {
       { expiresIn: process.env.JWT_EXPIRES_IN || '12h' }
     );
     const postes = await listerPostes(user.id, user.role_nom);
+    enregistrer({ user: { id: user.id, login: user.login, role: user.role_nom }, action: 'Connexion', module: 'auth' });
     res.json({
       token,
       user: { id: user.id, login: user.login, nom: user.nom,
@@ -96,6 +99,61 @@ router.post('/login-badge', async (req, res) => {
     );
     res.json({ token, user: { id: user.id, login: user.login, nom: user.nom,
                                prenom: user.prenom, role: user.role_nom, atelier_id: user.atelier_id } });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+// ── Mot de passe oublié ─────────────────────────────────────────
+// Reponse identique que le compte existe ou non (pas de fuite d'identifiants)
+// POST /api/auth/mot-de-passe-oublie  { login, email }
+router.post('/mot-de-passe-oublie', async (req, res) => {
+  const REPONSE = { message: 'Si ce compte existe avec cette adresse e-mail, un lien vient d\'être envoyé. Il est valable 1 heure.' };
+  try {
+    const login = String(req.body?.login || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!login || !email) return res.json(REPONSE);
+    await mdp.assurerTable();
+    const { rows } = await db.query(`
+      SELECT u.id, u.login, u.prenom, u.email, COALESCE(u.role, r.nom) AS role_nom
+      FROM utilisateurs u LEFT JOIN roles r ON r.id = u.role_id
+      WHERE u.login = $1 AND LOWER(u.email) = $2 AND u.actif = true`, [login, email]);
+    if (rows.length) {
+      await mdp.envoyerLien(rows[0], 'oubli').catch((e) => console.error('[MAIL] mot de passe oublié :', e.message));
+      enregistrer({ user: { id: rows[0].id, login: rows[0].login, role: rows[0].role_nom },
+                    action: 'Demande de réinitialisation du mot de passe', module: 'auth' });
+    }
+    res.json(REPONSE);
+  } catch (err) {
+    console.error(err);
+    res.json(REPONSE);
+  }
+});
+
+// Choisir le nouveau mot de passe avec le lien recu par e-mail
+// POST /api/auth/reinitialiser  { jeton, mot_de_passe }
+router.post('/reinitialiser', async (req, res) => {
+  try {
+    const jeton = String(req.body?.jeton || '');
+    const motDePasse = req.body?.mot_de_passe;
+    if (!jeton) return res.status(400).json({ error: 'Lien incomplet : refaites une demande' });
+    const erreur = mdp.erreurMotDePasse(motDePasse);
+    if (erreur) return res.status(400).json({ error: erreur });
+    const lien = await mdp.consommerLien(jeton);
+    if (!lien) return res.status(400).json({ error: 'Ce lien est invalide, expiré ou déjà utilisé. Refaites une demande.' });
+    const hash = await bcrypt.hash(motDePasse, 10);
+    const { rows } = await db.query(`
+      UPDATE utilisateurs SET password_hash = $2, updated_at = NOW()
+      WHERE id = $1
+      RETURNING id, login, COALESCE(role, (SELECT r.nom FROM roles r WHERE r.id = utilisateurs.role_id)) AS role_nom`,
+      [lien.utilisateur_id, hash]);
+    if (rows.length) {
+      enregistrer({ user: { id: rows[0].id, login: rows[0].login, role: rows[0].role_nom },
+                    action: lien.motif === 'activation' ? 'Mot de passe choisi (activation du compte)' : 'Mot de passe réinitialisé',
+                    module: 'auth' });
+    }
+    res.json({ message: 'Mot de passe enregistré. Vous pouvez vous connecter.' });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Erreur serveur' });

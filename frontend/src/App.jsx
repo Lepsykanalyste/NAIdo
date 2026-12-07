@@ -10,6 +10,7 @@ import RondeChef            from './pages/RondeChef';
 import NonConformite        from './pages/NonConformite';
 import ControleAvantCession from './pages/ControleAvantCession';
 import ChefAtelier from './pages/ChefAtelier';
+import ReinitialiserMdp from './pages/ReinitialiserMdp';
 
 // AT3 : le régleur et l'opérateur d'extrusion sont la même personne : les comptes régleur arrivent sur l'écran opérateur
 const ROLES_OPERATEUR = ['operateur','operateur_ext','operateur_sou','operateur_imp','operateur_dec','regleur','technicien_regleur'];
@@ -56,6 +57,7 @@ export default function App() {
       <ConfirmHost />
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/reinitialiser" element={<ReinitialiserMdp />} />
         <Route path="/operateur/*" element={
           <PrivateRoute roles={ROLES_OPERATEUR}>
             <Operateur />

@@ -38,7 +38,8 @@ const loginParAdresse = rateLimit({ windowMs: 15 * 60 * 1000, max: 60, message: 
 const badgeParAdresse = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: MSG_LOGIN, standardHeaders: true, legacyHeaders: false, skipSuccessfulRequests: true });
 app.use('/api/auth/login', loginParAdresse, loginParCompte);
 app.use('/api/auth/login-badge', badgeParAdresse, loginParCompte);
-app.use('/api', require('./middleware/rbac'));   // controle d'acces par role (config/permissions.json)
+app.use('/api', require('./middleware/rbac'));
+app.use('/api', require('./utils/journal').middleware);   // journal d'activite des modifications   // controle d'acces par role (config/permissions.json)
 // Fichiers téléversés : réservés aux utilisateurs connectés (plus d'accès public par URL)
 app.use('/uploads', require('./middleware/auth').auth, express.static(path.join(__dirname, '../uploads')));
 
@@ -46,6 +47,7 @@ app.use('/uploads', require('./middleware/auth').auth, express.static(path.join(
 // Référentiels
 app.use('/api/auth',           require('./routes/auth'));
 app.use('/api/users',          require('./routes/users'));
+app.use('/api/journal', require('./routes/journal'));
 app.use('/api/ateliers',       require('./routes/ateliers'));
 app.use('/api/fichiers-article', require('./routes/fichiers_article'));
 app.use('/api/articles',       require('./routes/articles'));

@@ -2,6 +2,42 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import toast from 'react-hot-toast';
+import axios from 'axios';
+
+
+// Lien "mot de passe oublie" : l'utilisateur saisit son identifiant et son e-mail ; le serveur repond toujours pareil
+function MotDePasseOublie() {
+  const [ouvert, setOuvert] = useState(false);
+  const [identifiant, setIdentifiant] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const envoyer = async () => {
+    if (!identifiant || !email) return toast.error('Identifiant et adresse e-mail requis');
+    try {
+      const { data } = await axios.post('/api/auth/mot-de-passe-oublie', { login: identifiant, email });
+      setMessage(data.message);
+    } catch (e) { toast.error('Erreur, réessayez'); }
+  };
+  if (!ouvert) return (
+    <div style={{ textAlign: 'center', marginTop: 14 }}>
+      <button type="button" onClick={() => setOuvert(true)}
+        style={{ background: 'none', border: 'none', color: 'rgba(26,107,255,0.8)', cursor: 'pointer', fontSize: 12 }}>
+        Mot de passe oublié ?
+      </button>
+    </div>
+  );
+  return (
+    <div style={{ maxWidth: 360, margin: '14px auto 0', fontSize: 13 }}>
+      {message ? <p>{message}</p> : (<>
+        <input placeholder="Identifiant" value={identifiant} onChange={e => setIdentifiant(e.target.value)}
+          style={{ width: '100%', boxSizing: 'border-box', marginBottom: 6, padding: 8 }} />
+        <input type="email" placeholder="Adresse e-mail du compte" value={email} onChange={e => setEmail(e.target.value)}
+          style={{ width: '100%', boxSizing: 'border-box', marginBottom: 6, padding: 8 }} />
+        <button type="button" onClick={envoyer} style={{ width: '100%', padding: 8, cursor: 'pointer' }}>Recevoir le lien</button>
+      </>)}
+    </div>
+  );
+}
 
 export default function Login() {
   const { login } = useAuth();
@@ -227,6 +263,7 @@ export default function Login() {
                 {loading ? 'Authentification...' : 'Connexion'}
               </button>
             </form>
+<MotDePasseOublie />
 
             <div className="nai-status">
               <div className="nai-dot-wrap"><span className="nai-dot"/><span>Système opérationnel</span></div>

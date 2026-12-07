@@ -8,6 +8,8 @@
   "responsable_stock": "magasinier_central"
  },
  "publiques": [
+  {"methodes": ["POST"], "motif": "/api/auth/mot-de-passe-oublie"},
+  {"methodes": ["POST"], "motif": "/api/auth/reinitialiser"},
   {
    "methodes": [
     "POST"
@@ -121,6 +123,7 @@
   }
  ],
  "regles": [
+    {"motif": "/api/journal", "lecture": ["chef_atelier", "directeur", "super_admin"], "ecriture": []},
   {
    "motif": "/api/achat",
    "lecture": [

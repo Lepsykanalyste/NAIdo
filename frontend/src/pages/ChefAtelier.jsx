@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import JournalActivite from './JournalActivite';
 import { ouvrirFichier, ImageFichier } from '../utils/fichiers.jsx';
 import AssistantNAI from './AssistantNAI.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -6449,6 +6450,7 @@ function Utilisateurs() {
   const [showReset, setShowReset] = useState(null);
   const [form, setForm] = useState({});
   const [newPwd, setNewPwd] = useState('');
+  const [showJournal, setShowJournal] = useState(false);
   const [search, setSearch] = useState('');
   const [filtreRole, setFiltreRole] = useState('');
   const [showPostes, setShowPostes] = useState(false);
@@ -6573,14 +6575,13 @@ function Utilisateurs() {
   const sauvegarder = async () => {
     try {
       if (form.id) {
-        await axios.put(`${API}/utilisateurs/${form.id}`, form);
+        await axios.put(`/api/users/${form.id}`, form);
         if (form.postes && form.postes.length) await axios.put(`${API}/utilisateurs/${form.id}/postes`, { postes: form.postes, principal: form.role });
         toast.success('Utilisateur modifié ✓');
       } else {
-        if (!form.password || form.password.length < 6)
-          return toast.error('Mot de passe min. 6 caractères');
-        await axios.post(`${API}/utilisateurs`, form);
-        toast.success('Utilisateur créé ✓');
+        if (!form.email) return toast.error('Adresse e-mail obligatoire : le lien pour choisir le mot de passe y sera envoyé');
+        const rep = await axios.post('/api/users', { ...form, role_nom: form.role });
+        toast.success(rep.data.avertissement || 'Utilisateur créé : un lien pour choisir son mot de passe a été envoyé ✓');
       }
       setShowForm(false); charger();
     } catch(e) { toast.error(e.response?.data?.detail || e.response?.data?.error || 'Erreur'); }
@@ -6623,6 +6624,10 @@ function Utilisateurs() {
         <button onClick={()=>{setForm({role:'operateur',actif:true});setShowForm(true);}}
           style={{background:'#1d4ed8',color:'#fff',border:'none',padding:'9px 20px',borderRadius:8,cursor:'pointer',fontWeight:700}}>
           + Nouvel utilisateur
+        </button>
+        <button onClick={()=>setShowJournal(true)}
+          style={{background:'#fff',color:'#1d4ed8',border:'1px solid #1d4ed8',padding:'9px 16px',borderRadius:8,cursor:'pointer',fontWeight:700}}>
+          📜 Journal
         </button>
         <button onClick={()=>setShowPostes(true)}
           style={{background:'#fff',color:'#1d4ed8',border:'1px solid #1d4ed8',padding:'9px 16px',borderRadius:8,cursor:'pointer',fontWeight:700}}>
@@ -6867,7 +6872,7 @@ function Utilisateurs() {
               <CampoFormulaire form={form} setForm={setForm} label="Nom *" k="nom" ph="NOM" required/>
               <CampoFormulaire form={form} setForm={setForm} label="Prénom *" k="prenom" ph="Prénom" required/>
               <CampoFormulaire form={form} setForm={setForm} label="Login *" k="login" ph="ali.kone" required/>
-              {!form.id && <CampoFormulaire form={form} setForm={setForm} label="Mot de passe *" k="password" type="password" ph="Min. 6 caractères" required/>}
+              
               <CampoFormulaire form={form} setForm={setForm} label="Email" k="email" type="email" ph="ali.kone@nai.ci"/>
               <div>
                 <label style={{fontSize:11,fontWeight:600,display:'block',marginBottom:3}}>Rôle *</label>
@@ -6953,6 +6958,7 @@ function Utilisateurs() {
         </div>
       )}
 
+      {showJournal && <JournalActivite onFermer={()=>setShowJournal(false)} />}
       {/* Modal reset mot de passe */}
       {showReset && (
         <div style={{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(0,0,0,0.5)',zIndex:1001,display:'flex',alignItems:'center',justifyContent:'center'}}>
