@@ -6466,11 +6466,11 @@ function Utilisateurs() {
   const charger = async () => {
     try {
       const [u, e, p, at, r] = await Promise.all([
-        axios.get(`${API}/utilisateurs`),
-        axios.get(`${API}/rh/employes`),
-        axios.get(`${API}/rh/postes`),
+        axios.get(`${API}/users`),
+        axios.get(`${API}/rh/employes`).catch(() => ({ data: [] })),
+        axios.get(`${API}/rh/postes`).catch(() => ({ data: [] })),
         axios.get(`${API}/ateliers`),
-        axios.get(`${API}/utilisateurs/roles`),
+        axios.get(`${API}/users/roles`),
       ]);
       setUsers(u.data); setEmployes(e.data); setPostes(p.data);
       setAteliers(at.data); setRoles(r.data);
@@ -6481,31 +6481,31 @@ function Utilisateurs() {
 
   // Postes de la personne en cours de modification
   useEffect(() => {
-    if (showForm && form.id) axios.get(`${API}/utilisateurs/${form.id}/postes`)
+    if (showForm && form.id) axios.get(`${API}/users/${form.id}/postes`)
       .then(r => setForm(f => f.id ? {...f, postes: r.data.postes} : f)).catch(() => {});
   }, [showForm, form.id]);
 
   // Gestion des postes (creer, renommer, supprimer)
   const chargerPostesAdmin = async () => {
-    try { const { data } = await axios.get(`${API}/utilisateurs/postes`); setPostesAdmin(data); }
+    try { const { data } = await axios.get(`${API}/users/postes`); setPostesAdmin(data); }
     catch(e) { toast.error('Erreur chargement des postes'); }
   };
   useEffect(() => { if (showPostes) chargerPostesAdmin(); }, [showPostes]);
   const messageErreur = (e) => e.response?.data?.detail || e.response?.data?.error || 'Erreur';
   const creerPoste = async () => {
     if (!nouveauPoste.trim()) return toast.error('Saisissez le nom du poste');
-    try { await axios.post(`${API}/utilisateurs/postes`, { libelle: nouveauPoste }); setNouveauPoste(''); toast.success('Poste créé ✓'); chargerPostesAdmin(); charger(); }
+    try { await axios.post(`${API}/users/postes`, { libelle: nouveauPoste }); setNouveauPoste(''); toast.success('Poste créé ✓'); chargerPostesAdmin(); charger(); }
     catch(e) { toast.error(messageErreur(e)); }
   };
   const renommerPoste = async (p) => {
     const libelle = (await saisir('Nouveau nom du poste', p.libelle));
     if (!libelle || libelle === p.libelle) return;
-    try { await axios.put(`${API}/utilisateurs/postes/${p.code}`, { libelle }); toast.success('Poste renommé ✓'); chargerPostesAdmin(); charger(); }
+    try { await axios.put(`${API}/users/postes/${p.code}`, { libelle }); toast.success('Poste renommé ✓'); chargerPostesAdmin(); charger(); }
     catch(e) { toast.error(messageErreur(e)); }
   };
   const supprimerPoste = async (p) => {
     if (!(await confirmer(`Supprimer le poste « ${p.libelle} » ?`))) return;
-    try { await axios.delete(`${API}/utilisateurs/postes/${p.code}`); toast.success('Poste supprimé ✓'); chargerPostesAdmin(); charger(); }
+    try { await axios.delete(`${API}/users/postes/${p.code}`); toast.success('Poste supprimé ✓'); chargerPostesAdmin(); charger(); }
     catch(e) { toast.error(messageErreur(e)); }
   };
 
@@ -6576,7 +6576,7 @@ function Utilisateurs() {
     try {
       if (form.id) {
         await axios.put(`/api/users/${form.id}`, form);
-        if (form.postes && form.postes.length) await axios.put(`${API}/utilisateurs/${form.id}/postes`, { postes: form.postes, principal: form.role });
+        if (form.postes && form.postes.length) await axios.put(`${API}/users/${form.id}/postes`, { postes: form.postes, principal: form.role });
         toast.success('Utilisateur modifié ✓');
       } else {
         if (!form.email) return toast.error('Adresse e-mail obligatoire : le lien pour choisir le mot de passe y sera envoyé');
@@ -6585,6 +6585,12 @@ function Utilisateurs() {
       }
       setShowForm(false); charger();
     } catch(e) { toast.error(e.response?.data?.detail || e.response?.data?.error || 'Erreur'); }
+  };
+
+  const enverrLien = async (u) => {
+    if (!u.email) return toast.error('Ce compte n\'a pas d\'adresse e-mail : renseignez-la dans Modifier');
+    try { await axios.post(`${API}/users/${u.id}/lien-mot-de-passe`); toast.success('Lien envoyé à l\'adresse e-mail du compte ✓'); }
+    catch (e) { toast.error(e.response?.data?.error || 'Envoi impossible'); }
   };
 
   const resetPwd = async () => {
@@ -6701,7 +6707,7 @@ function Utilisateurs() {
                   <div style={{display:'flex',gap:5}}>
                     <button onClick={()=>{setForm({...u,atelier_id:u.atelier_id?String(u.atelier_id):'',employe_id:u.employe_id||''});setShowForm(true);}}
                       style={{background:'#fef3c7',color:'#92400e',border:'none',padding:'3px 8px',borderRadius:6,cursor:'pointer',fontSize:10,fontWeight:600}}>✏</button>
-                    <button onClick={()=>setShowReset(u.id)}
+                    <button title="Renvoyer le lien pour choisir le mot de passe" onClick={()=>enverrLien(u)}
                       style={{background:'#fee2e2',color:'#dc2626',border:'none',padding:'3px 8px',borderRadius:6,cursor:'pointer',fontSize:10,fontWeight:600}}>🔑</button>
                     <button onClick={async()=>{await axios.put(`${API}/utilisateurs/${u.id}`,{...u,actif:!u.actif,atelier_id:u.atelier_id?String(u.atelier_id):''}); charger(); toast.success(u.actif?'Désactivé':'Activé');}}
                       style={{background:u.actif?'#f3f4f6':'#dcfce7',color:u.actif?'#6b7280':'#15803d',border:'none',padding:'3px 8px',borderRadius:6,cursor:'pointer',fontSize:10,fontWeight:600}}>

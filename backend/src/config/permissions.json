@@ -879,7 +879,7 @@
     "rh",
     "qualite"
    ],
-   "ecriture": []
+   "ecriture": ["chef_atelier"]
   },
   {
    "motif": "/api/utilisateurs",
