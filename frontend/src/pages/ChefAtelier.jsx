@@ -2692,11 +2692,11 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
     finally { setOccupe(false); }
   };
   const champ = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid #d1d5db', borderRadius: 8, fontSize: 13, marginBottom: 10 };
-  const etiquette = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 };
+  const etiquette = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3, color: '#111827' };
   const bouton = { padding: '9px 16px', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', fontWeight: 600 };
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}>
-      <div style={{ background: '#fff', borderRadius: 14, padding: 24, width: '90%', maxWidth: 460, boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+      <div style={{ background: '#fff', color: '#111827', borderRadius: 14, padding: 24, width: '90%', maxWidth: 460, boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
         <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>{section === 'mail' ? 'Configuration e-mail' : 'Paramètres'}</div>
         {section !== 'mail' && (<>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
