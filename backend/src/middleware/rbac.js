@@ -70,7 +70,7 @@ const cheminCommercialAT3 = (m, c) => (m === 'GET' && /^\/api\/articles(\/[^/]+(
   || (m === 'GET' && (c === '/api/achat/articles-stock-bas' || c === '/api/ateliers' || c.startsWith('/api/referentiels')))
   || (m === 'GET' && (c === '/api/stock/inventaire' || c === '/api/at3/cessions' || c === '/api/vente/clients' || /^\/api\/vente\/ventes(\/[^/]+)?$/.test(c)))
   || (['GET', 'POST'].includes(m) && (c === '/api/nc' || c === '/api/non-conformites'))
-  || (m === 'GET' && (c === '/api/of' || c === '/api/machines'));
+  || (m === 'GET' && (c === '/api/of' || c === '/api/machines' || c === '/api/sessions/actives'));
 // Ecrans commerciaux conserves pour commercial_at3 : memes droits que le role commercial sur ces chemins
 const PREFIXES_COMMERCIAL_AT3 = ['/api/devis', '/api/bc', '/api/df', '/api/ol', '/api/vente/clients', '/api/composition'];
 function decider(roleBrut, methode, chemin) {
