@@ -2860,21 +2860,40 @@ function TableauOF() {
 
 function DashboardCommercial() {
   const { user } = useAuth();
+  const at3 = user?.role === 'commercial_at3';
   const [dfs, setDfs] = useState([]);
   const [ofs, setOfs] = useState([]);
+  const [devis, setDevis] = useState([]);
+  const [ncs, setNcs] = useState([]);
   const [stock, setStock] = useState({});
+  const [ventes, setVentes] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       axios.get(`${API}/df`).catch(()=>({data:[]})),
-      axios.get(`${API}/stock/resume`).catch(()=>({data:{}})),
       axios.get(`${API}/of`).catch(()=>({data:[]})),
-    ]).then(([d,s,o])=>{
-      setOfs(Array.isArray(o.data)?o.data:[]);
-      setDfs(Array.isArray(d.data)?d.data:[]);
-      setStock(s.data||{});
-    }).finally(()=>setLoading(false));
+      axios.get(`${API}/articles`).catch(()=>({data:[]})),
+      axios.get(`${API}/ateliers`).catch(()=>({data:[]})),
+      axios.get(`${API}/devis`).catch(()=>({data:[]})),
+      axios.get(`${API}/nc`).catch(()=>({data:[]})),
+      axios.get(`${API}/stock/resume`).catch(()=>({data:{}})),
+      axios.get(`${API}/vente/ventes/stats/resume`).catch(()=>({data:{}})),
+    ]).then(([d,o,a,at,dv,nc,sr,vs]) => {
+      const tab = (x) => (Array.isArray(x) ? x : []);
+      // Articles produits par l'AT3 : ids des ateliers AT3, puis des articles qui en dependent
+      const idsAT3 = new Set(tab(at.data)
+        .filter(x => String(x.code||'').toUpperCase()==='AT3' || String(x.parent_code||'').toUpperCase()==='AT3' || /atelier 3/i.test(x.libelle||''))
+        .map(x => String(x.id)));
+      const articlesAT3 = new Set(tab(a.data).filter(x => idsAT3.has(String(x.atelier_production_id))).map(x => String(x.id)));
+      const garder = (liste) => (at3 ? tab(liste).filter(x => articlesAT3.has(String(x.article_id))) : tab(liste));
+      setDfs(garder(d.data));
+      setDevis(garder(dv.data));
+      setOfs(tab(o.data));           // les OF sont deja limites a l'AT3 par le serveur pour commercial_at3
+      setNcs(tab(nc.data));          // les NC sont deja limitees a l'AT3 par le serveur pour commercial_at3
+      setStock(sr.data || {});
+      setVentes(vs.data || {});
+    }).finally(() => setLoading(false));
   }, []);
 
   const dfEnAttente = dfs.filter(d=>d.statut==='en_attente').length;
@@ -2882,26 +2901,39 @@ function DashboardCommercial() {
   // Avancement des OF : terminés = statut final ; en cours = tout le reste sauf annulés
   const ofTermines = ofs.filter(o=>['termine','clos'].includes(o.statut)).length;
   const ofEnCours = ofs.filter(o=>!['termine','clos','annule'].includes(o.statut)).length;
+  const devisEnCours = devis.filter(d=>['brouillon','envoye'].includes(d.statut)).length;
+  const ncOuvertes = ncs.filter(n=>!['clos','annule'].includes(n.statut)).length;
   const LIBELLE_STATUT_OF = {planifie:'Planifié',lance:'Lancé',en_attente_regleur:'En attente régleur',en_cours:'En cours',en_attente_operateur:'En attente opérateur',termine:'Terminé',clos:'Clôturé',annule:'Annulé'};
+  const fcfa = (n) => `${parseFloat(n||0).toLocaleString('fr-FR')} FCFA`;
+
+  const cartes = at3 ? [
+    {icon:'📝',label:'DF AT3 en attente',value:dfEnAttente,color:'#d97706',bg:'#fef3c7'},
+    {icon:'✅',label:'DF AT3 validées → OF',value:dfValidees,color:'#15803d',bg:'#dcfce7'},
+    {icon:'🏭',label:'OF AT3 en cours',value:ofEnCours,color:'#0369a1',bg:'#e0f2fe'},
+    {icon:'✅',label:'OF AT3 terminés',value:ofTermines,color:'#15803d',bg:'#dcfce7'},
+    {icon:'📄',label:'Devis AT3 en cours',value:devisEnCours,color:'#1d4ed8',bg:'#dbeafe'},
+    {icon:'💰',label:'CA TTC AT3 (année)',value:fcfa(ventes.ca_ttc),color:'#15803d',bg:'#dcfce7'},
+    {icon:'⚠️',label:'NC AT3 ouvertes',value:ncOuvertes,color:'#dc2626',bg:'#fee2e2'},
+  ] : [
+    {icon:'📝',label:'DF en attente',value:dfEnAttente,color:'#d97706',bg:'#fef3c7'},
+    {icon:'✅',label:'DF validées → OF',value:dfValidees,color:'#15803d',bg:'#dcfce7'},
+    {icon:'🏭',label:'OF en cours',value:ofEnCours,color:'#0369a1',bg:'#e0f2fe'},
+    {icon:'✅',label:'OF terminés',value:ofTermines,color:'#15803d',bg:'#dcfce7'},
+    {icon:'📦',label:'Valeur stock',value:stock.valeur_totale?fcfa(stock.valeur_totale):'—',color:'#7c3aed',bg:'#f5f3ff'},
+  ];
 
   return (
     <div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:12,marginBottom:20}}>
-        {[
-          {icon:'📝',label:'DF en attente',value:dfEnAttente,color:'#d97706',bg:'#fef3c7'},
-          {icon:'✅',label:'DF validées → OF',value:dfValidees,color:'#15803d',bg:'#dcfce7'},
-          {icon:'🏭',label:'OF en cours',value:ofEnCours,color:'#0369a1',bg:'#e0f2fe'},
-          {icon:'✅',label:'OF terminés',value:ofTermines,color:'#15803d',bg:'#dcfce7'},
-          {icon:'📦',label:'Valeur stock',value:user?.role==='chef_atelier'?'—':stock.valeur_totale?parseFloat(stock.valeur_totale).toLocaleString('fr-FR')+' FCFA':'—',color:'#7c3aed',bg:'#f5f3ff'},
-        ].map(k=>(
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:20}}>
+        {cartes.map(k=>(
           <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'16px'}}>
             <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
             <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
           </div>
         ))}
       </div>
-      <Section titre="🏭 Ordres de fabrication" badge={ofs.length}><TableauOF /></Section>
-      <Section titre="📝 Mes demandes de fabrication" badge={dfs.length}>
+      <Section titre={at3 ? "🏭 Ordres de fabrication AT3" : "🏭 Ordres de fabrication"} badge={ofs.length}><TableauOF /></Section>
+      <Section titre={at3 ? "📝 Demandes de fabrication AT3" : "📝 Mes demandes de fabrication"} badge={dfs.length}>
         {loading ? <div style={{padding:20,textAlign:'center',color:'#6b7280'}}>Chargement...</div> :
         dfs.length===0 ? <div style={{padding:30,textAlign:'center',color:'#6b7280'}}>Aucune demande — créez la première via le menu</div> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>

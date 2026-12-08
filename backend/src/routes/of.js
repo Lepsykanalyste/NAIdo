@@ -47,6 +47,8 @@ router.get('/', auth, async (req, res) => {
     if (['regleur', 'technicien_regleur'].includes(roleU) || roleU.startsWith('operateur')) {
       query += ` AND NOT (COALESCE(o.at3_composition_validee, false) = false AND o.statut IN ('planifie','lance','en_attente_regleur'))`;
     }
+    // commercial AT3 : seulement les OF des articles produits par l'AT3
+    if (roleU === 'commercial_at3') query += ` AND o.article_id IN (SELECT a2.id FROM articles a2 JOIN ateliers at2 ON at2.id = a2.atelier_production_id WHERE UPPER(at2.code)='AT3' OR UPPER(at2.parent_code)='AT3' OR at2.libelle ILIKE '%atelier 3%')`;
     // Mode paginé (?limit=&offset=) : renvoie { items, total } ; sans limit, comportement d'origine (tableau)
     const ordre = tri === 'avancement'
       ? 'ORDER BY (o.quantite_produite / NULLIF(o.quantite_cible, 0)) DESC NULLS LAST, o.numero_of'
