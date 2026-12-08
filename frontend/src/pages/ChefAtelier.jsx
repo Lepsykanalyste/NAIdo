@@ -2679,6 +2679,18 @@ function MonEmail({ onClose, photo, onPhotoChange }) {
     catch (e) { toast.error(e.response?.data?.error || 'Test impossible'); }
     finally { setOccupe(false); }
   };
+  const [mdpPwd, setMdpPwd] = useState({ ancien: '', nouveau: '', confirmation: '' });
+  const changerMotDePasse = async () => {
+    if (mdpPwd.nouveau.length < 8) return toast.error('Le nouveau mot de passe doit faire 8 caractères minimum');
+    if (mdpPwd.nouveau !== mdpPwd.confirmation) return toast.error('Les deux nouveaux mots de passe ne correspondent pas');
+    setOccupe(true);
+    try {
+      await axios.post(`${API}/profil/mot-de-passe`, { ancien: mdpPwd.ancien, nouveau: mdpPwd.nouveau });
+      toast.success('Mot de passe modifié ✓');
+      setMdpPwd({ ancien: '', nouveau: '', confirmation: '' });
+    } catch (e) { toast.error(e.response?.data?.error || 'Changement impossible'); }
+    finally { setOccupe(false); }
+  };
   const champ = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid #d1d5db', borderRadius: 8, fontSize: 13, marginBottom: 10 };
   const etiquette = { fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 3 };
   const bouton = { padding: '9px 16px', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', fontWeight: 600 };
@@ -2705,6 +2717,13 @@ function MonEmail({ onClose, photo, onPhotoChange }) {
             {signature ? 'Remplacer' : 'Importer'}
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={envoyerSignature} style={{ display: 'none' }} />
           </label>
+        </div>
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>🔒 Mot de passe</div>
+        <input type="password" autoComplete="current-password" placeholder="Mot de passe actuel" style={champ} value={mdpPwd.ancien} onChange={e => setMdpPwd({ ...mdpPwd, ancien: e.target.value })} />
+        <input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe (8 caractères minimum)" style={champ} value={mdpPwd.nouveau} onChange={e => setMdpPwd({ ...mdpPwd, nouveau: e.target.value })} />
+        <input type="password" autoComplete="new-password" placeholder="Confirmer le nouveau mot de passe" style={champ} value={mdpPwd.confirmation} onChange={e => setMdpPwd({ ...mdpPwd, confirmation: e.target.value })} />
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+          <button disabled={occupe} onClick={changerMotDePasse} style={bouton}>Changer mon mot de passe</button>
         </div>
         <div style={{ fontWeight: 700, marginBottom: 6 }}>✉ Messagerie (envoi des bons)</div>
         <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 14 }}>Votre compte professionnel, utilisé pour envoyer les bons aux fournisseurs. Le mot de passe est chiffré et n'est jamais réaffiché.</div>

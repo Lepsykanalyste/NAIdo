@@ -7,6 +7,9 @@ const fs = require('fs');
 const crypto = require('crypto');
 const db = require('../config/db');
 const { auth } = require('../middleware/auth');
+const bcrypt = require('bcryptjs');
+const mdp = require('../utils/motDePasse');
+const { enregistrer } = require('../utils/journal');
 const router = express.Router();
 
 const DIR = path.join(__dirname, '../../uploads/profils');
@@ -74,4 +77,22 @@ router.get('/signature/moi', auth, async (req, res) => {
     res.json({ signature: rows[0]?.signature_path || null });
   } catch (e) { res.status(500).json({ error: 'Lecture impossible' }); }
 });
+// Changer son propre mot de passe : l'ancien est demande ; le nouveau suit les memes regles que le lien par e-mail
+router.post('/mot-de-passe', auth, async (req, res) => {
+  try {
+    const ancien = String(req.body?.ancien || '');
+    const nouveau = req.body?.nouveau;
+    if (!ancien) return res.status(400).json({ error: 'Saisissez votre mot de passe actuel' });
+    const erreur = mdp.erreurMotDePasse(nouveau);
+    if (erreur) return res.status(400).json({ error: erreur });
+    const { rows } = await db.query('SELECT password_hash FROM utilisateurs WHERE id = $1 AND actif = true', [req.user.id]);
+    if (!rows.length) return res.status(401).json({ error: 'Compte inactif' });
+    if (!(await bcrypt.compare(ancien, rows[0].password_hash))) return res.status(400).json({ error: 'Mot de passe actuel incorrect' });
+    const hash = await bcrypt.hash(nouveau, 10);
+    await db.query('UPDATE utilisateurs SET password_hash = $2, updated_at = NOW() WHERE id = $1', [req.user.id, hash]);
+    enregistrer({ user: req.user, action: 'Changement de mot de passe', module: 'profil' });
+    res.json({ ok: true });
+  } catch (err) { console.error('[PROFIL]', err.message); res.status(500).json({ error: 'Changement impossible' }); }
+});
+
 module.exports = router;
