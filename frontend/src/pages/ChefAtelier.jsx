@@ -166,7 +166,7 @@ const MENU_PAR_ROLE = {
   chef_atelier:  ['dashboard','separator1','at3flux','of','quarantaine','production','planning','separator2','dbm','stock_at3','cession','demandes_achat','separator3','ronde','nc','cession_ctrl','gmao','alertes'],
   regleur:       ['dashboard','separator1','of','production','planning','alertes'],
   commercial:    ['dashboard','separator1','devis','bc','df','ol','separator2b','clients','vente','alertes'],
-  commercial_at3: ['devis','bc','df','ol','separator1','production','separator2','articles','stock','separator2b','clients','vente','cession','separator3','nc','alertes','ia'],
+  commercial_at3: ['dashboard','devis','bc','df','ol','separator1','production','separator2','articles','stock','separator2b','clients','vente','cession','separator3','nc','alertes','ia'],
   operateur:     ['dashboard','separator1','of','production','alertes'],
   operateur_ext: ['dashboard','separator1','of','production','alertes'],
   operateur_sou: ['dashboard','separator1','of','production','alertes'],
@@ -3095,7 +3095,7 @@ function Dashboard() {
       </div>)}
 
       {/* ══ VUE COMMERCIAL ══ */}
-      {vueMode==='general' && user?.role==='commercial' && (
+      {vueMode==='general' && ['commercial','commercial_at3'].includes(user?.role) && (
         <DashboardCommercial />
       )}
 
@@ -9429,7 +9429,7 @@ function Vente() {
         axios.get(`${API}/vente/ventes${filtreStatut?`?statut=${filtreStatut}`:''}`),
         axios.get(`${API}/vente/clients`),
         axios.get(`${API}/articles`),
-        axios.get(`${API}/vente/ventes/stats/resume`),
+        axios.get(`${API}/vente/ventes/stats/resume`).catch(()=>({data:{}})),
       ]);
       setVentes(v.data); setClients(c.data); setArticles(a.data); setStats(s.data);
     } catch {}

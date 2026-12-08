@@ -91,7 +91,7 @@ _RE_VENTES = re.compile(r"^/api/vente/ventes(/[^/]+)?$")
 
 def _commercial_at3_autorise(m, c):
     if m == "GET" and (_RE_ARTICLES.match(c) or _RE_VENTES.match(c) or c.startswith("/api/referentiels")
-                       or c in ("/api/ateliers", "/api/emplacements", "/api/stock/inventaire", "/api/stock/lots", "/api/vente/clients")):
+                       or c in ("/api/ateliers", "/api/emplacements", "/api/stock/inventaire", "/api/stock/lots", "/api/vente/clients", "/api/vente/ventes/stats/resume")):
         return True
     return m in ("POST", "PUT") and bool(_RE_ARTICLES_ECRITURE.match(c))
 

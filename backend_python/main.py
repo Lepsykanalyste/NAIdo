@@ -678,8 +678,8 @@ async def ventes_stats(user=Depends(get_current_user)):
                 COALESCE(SUM(montant_paye),0) AS total_encaisse,
                 COALESCE(SUM(solde_restant),0) AS total_restant,
                 COUNT(*) FILTER (WHERE statut='brouillon') AS nb_brouillon
-            FROM ventes
-        """)
+            FROM ventes WHERE TRUE
+        """ + (""" AND EXISTS (SELECT 1 FROM lignes_vente lv JOIN articles aa ON aa.id=lv.article_id JOIN ateliers atl ON atl.id=aa.atelier_production_id WHERE lv.vente_id=ventes.id AND (UPPER(atl.code)='AT3' OR UPPER(atl.parent_code)='AT3' OR atl.libelle ILIKE '%atelier 3%'))""" if user.get("role") == "commercial_at3" else "") + "")
         return dict(row)
 
 # ── ROUTES ACHAT ───────────────────────────────────────────────
