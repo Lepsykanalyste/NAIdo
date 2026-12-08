@@ -8651,6 +8651,76 @@ function ModalSuggestions({ mode, onClose }) {
   );
 }
 
+function ModalMesSuggestions({ onClose }) {
+  const [texte, setTexte] = useState('');
+  const [mes, setMes] = useState([]);
+  const [envoi, setEnvoi] = useState(false);
+
+  const charger = () => {
+    axios.get(`${API}/suggestions/mes`)
+      .then(r => setMes(Array.isArray(r.data) ? r.data : []))
+      .catch(e => toast.error(e.response?.data?.error || 'Chargement impossible'));
+  };
+
+  useEffect(() => {
+    charger();
+    // Ouvrir la fenetre = reponses vues : la pastille du menu disparait
+    axios.put(`${API}/suggestions/mes/vues`)
+      .then(() => window.dispatchEvent(new Event('naido:alertes')))
+      .catch(() => {});
+  }, []);
+
+  const envoyer = async () => {
+    if (!texte.trim()) return toast.error('Écrivez votre suggestion');
+    setEnvoi(true);
+    try {
+      await axios.post(`${API}/suggestions`, { texte: texte.trim(), page: window.location.pathname });
+      toast.success('Suggestion envoyée, merci !');
+      setTexte('');
+      charger();
+    } catch (e) {
+      toast.error(e.response?.data?.error || 'Envoi impossible');
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  const boutonGris = { padding:'8px 14px', borderRadius:8, border:'1px solid #d1d5db', background:'#fff', color:'#374151', cursor:'pointer' };
+  return (
+    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.45)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
+      <div onClick={e => e.stopPropagation()} style={{ background:'#fff', borderRadius:14, padding:22, width:'min(560px,100%)', maxHeight:'85vh', overflow:'auto', color:'#111827' }}>
+        <div style={{ fontWeight:800, fontSize:16, marginBottom:12, color:'#111827' }}>💡 Suggestions</div>
+        <div style={{ fontSize:13, fontWeight:700, marginBottom:6 }}>Nouvelle suggestion</div>
+        <textarea value={texte} onChange={e => setTexte(e.target.value)} rows={4}
+          placeholder="Décrivez votre suggestion : ce qui vous gêne, ce qui serait utile..."
+          style={{ width:'100%', boxSizing:'border-box', padding:10, borderRadius:8, border:'1px solid #d1d5db', fontSize:14, color:'#111827' }} />
+        <div style={{ display:'flex', justifyContent:'flex-end', marginTop:8 }}>
+          <button onClick={envoyer} disabled={envoi} style={{ padding:'8px 14px', borderRadius:8, border:'none', background:'#1d4ed8', color:'#fff', fontWeight:700, cursor:'pointer' }}>{envoi ? 'Envoi…' : 'Envoyer'}</button>
+        </div>
+
+        <div style={{ fontSize:13, fontWeight:700, margin:'18px 0 6px' }}>Mes suggestions</div>
+        {mes.length === 0 && <p style={{ color:'#6b7280', fontSize:13, margin:0 }}>Vous n'avez pas encore envoyé de suggestion.</p>}
+        {mes.map(s => {
+          const etat = s.statut === 'acceptee'
+            ? { txt: 'Validée' + (s.traite_par_nom ? ' par ' + s.traite_par_nom : ''), couleur: '#15803d', icone: '✔' }
+            : s.statut === 'refusee'
+              ? { txt: 'Refusée' + (s.traite_par_nom ? ' par ' + s.traite_par_nom : ''), couleur: '#b91c1c', icone: '✖' }
+              : { txt: 'En attente de réponse', couleur: '#6b7280', icone: '⏳' };
+          return (
+            <div key={s.id} style={{ borderTop:'1px solid #f3f4f6', padding:'10px 0' }}>
+              <div style={{ fontSize:12, color:'#6b7280' }}>{new Date(s.created_at).toLocaleString('fr-FR')}</div>
+              <div style={{ fontSize:14, color:'#111827', whiteSpace:'pre-wrap', marginTop:4 }}>{s.texte}</div>
+              <div style={{ fontSize:12, fontWeight:700, color:etat.couleur, marginTop:6 }}>{etat.icone} {etat.txt}</div>
+            </div>
+          );
+        })}
+
+        <div style={{ textAlign:'right', marginTop:12 }}><button onClick={onClose} style={boutonGris}>Fermer</button></div>
+      </div>
+    </div>
+  );
+}
+
 export default function ChefAtelier() {
   const { user, logout, changerPoste } = useAuth();
   const [ecransMoi, setEcransMoi] = useState(null);
@@ -8727,6 +8797,7 @@ export default function ChefAtelier() {
   }, []);
   const [nbAlertes, setNbAlertes] = useState(0);
   const [nbSuggestions, setNbSuggestions] = useState(0);
+  const [nbReponsesSugg, setNbReponsesSugg] = useState(0);
   const [notifs, setNotifs] = useState({ total: 0, items: [] });
   const [profilSection, setProfilSection] = useState(null);
   const [menuProfil, setMenuProfil] = useState(false);
@@ -8744,6 +8815,7 @@ export default function ChefAtelier() {
     const chargerAlertes = () => {
       axios.get(`${API}/alertes/count`).then(({data}) => setNbAlertes(data.count)).catch(() => {});
       if (['super_admin','directeur','chef_atelier'].includes(user?.role)) axios.get(`${API}/suggestions/compteur`).then(({data}) => setNbSuggestions(data.count || 0)).catch(() => {});
+      axios.get(`${API}/suggestions/mes/compteur`).then(({data}) => setNbReponsesSugg(data.count || 0)).catch(() => {});
       axios.get(`${API}/notifications`).then(({data}) => setNotifs(data || { total: 0, items: [] })).catch(() => {});
     };
     const chargerPerms = async () => {
@@ -9278,7 +9350,7 @@ function OrdresLivraison() {
               <button onClick={() => { setMenuProfil(false); setProfilSection('compte'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>⚙ Paramètres</button>
               <button onClick={() => { setMenuProfil(false); setProfilSection('mail'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>✉ Configuration e-mail</button>
               {['super_admin','directeur','chef_atelier'].includes(user?.role) && <button onClick={() => { setMenuProfil(false); setSugModal('liste'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Suggestions reçues</button>}
-              <button onClick={() => { setMenuProfil(false); setSugModal('form'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Faire une suggestion</button>
+              <button onClick={() => { setMenuProfil(false); setSugModal('mes'); }} style={{ display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Suggestions{nbReponsesSugg > 0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, minWidth:18, height:18, padding:'0 5px', fontSize:11, fontWeight:700, display:'inline-flex', alignItems:'center', justifyContent:'center' }}>{nbReponsesSugg}</span>}</button>
             </div>
           )}
           <div style={{ width:30, height:30, background:'#374151', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, fontWeight:700, flexShrink:0 }}>
@@ -9298,7 +9370,8 @@ function OrdresLivraison() {
                 )}
               </div>
               {profilSection && <MonEmail section={profilSection} onClose={() => setProfilSection(null)} photo={photoProfil} onPhotoChange={setPhotoProfil} />}
-              {sugModal && <ModalSuggestions mode={sugModal} onClose={() => setSugModal(null)} />}
+              {sugModal === 'mes' && <ModalMesSuggestions onClose={() => setSugModal(null)} />}
+              {sugModal && sugModal !== 'mes' && <ModalSuggestions mode={sugModal} onClose={() => setSugModal(null)} />}
       
       <button onClick={handleLogout} title="Déconnexion" style={{ background:'none', border:'none', color:'#6b7280', cursor:'pointer', padding:4 }}>
                 <Icon d={ICONS.logout} size={16}/>
