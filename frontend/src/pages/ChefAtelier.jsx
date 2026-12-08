@@ -8544,6 +8544,67 @@ export function TableauPoste() {
   );
 }
 
+// Suggestions : chaque utilisateur envoie la sienne ; les administrateurs (super_admin, directeur, chef_atelier) les lisent
+function ModalSuggestions({ mode, onClose }) {
+  const [texte, setTexte] = useState('');
+  const [liste, setListe] = useState([]);
+  const [envoi, setEnvoi] = useState(false);
+
+  useEffect(() => {
+    if (mode === 'liste') {
+      axios.get(`${API}/suggestions`)
+        .then(r => setListe(Array.isArray(r.data) ? r.data : []))
+        .catch(e => toast.error(e.response?.data?.error || 'Chargement impossible'));
+    }
+  }, [mode]);
+
+  const envoyer = async () => {
+    if (!texte.trim()) return toast.error('Écrivez votre suggestion');
+    setEnvoi(true);
+    try {
+      await axios.post(`${API}/suggestions`, { texte: texte.trim(), page: window.location.pathname });
+      toast.success('Suggestion envoyée, merci !');
+      onClose();
+    } catch (e) {
+      toast.error(e.response?.data?.error || 'Envoi impossible');
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  const boutonGris = { padding:'8px 14px', borderRadius:8, border:'1px solid #d1d5db', background:'#fff', color:'#374151', cursor:'pointer' };
+  return (
+    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.45)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
+      <div onClick={e => e.stopPropagation()} style={{ background:'#fff', borderRadius:14, padding:22, width:'min(560px,100%)', maxHeight:'85vh', overflow:'auto', color:'#111827' }}>
+        <div style={{ fontWeight:800, fontSize:16, marginBottom:12, color:'#111827' }}>{mode === 'liste' ? '💡 Suggestions reçues' : '💡 Faire une suggestion'}</div>
+        {mode === 'liste' ? (
+          liste.length === 0
+            ? <p style={{ color:'#6b7280' }}>Aucune suggestion pour le moment.</p>
+            : liste.map(s => (
+              <div key={s.id} style={{ borderBottom:'1px solid #e5e7eb', padding:'10px 0' }}>
+                <div style={{ fontSize:12, color:'#6b7280' }}>{new Date(s.created_at).toLocaleString('fr-FR')} · {s.prenom || ''} {s.nom || ''} ({s.role})</div>
+                <div style={{ fontSize:14, color:'#111827', whiteSpace:'pre-wrap', marginTop:4 }}>{s.texte}</div>
+              </div>
+            ))
+        ) : (
+          <>
+            <textarea value={texte} onChange={e => setTexte(e.target.value)} rows={6}
+              placeholder="Décrivez votre suggestion : ce qui vous gêne, ce qui serait utile..."
+              style={{ width:'100%', boxSizing:'border-box', padding:10, borderRadius:8, border:'1px solid #d1d5db', fontSize:14, color:'#111827' }} />
+            <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginTop:12 }}>
+              <button onClick={onClose} style={boutonGris}>Annuler</button>
+              <button onClick={envoyer} disabled={envoi} style={{ padding:'8px 14px', borderRadius:8, border:'none', background:'#1d4ed8', color:'#fff', fontWeight:700, cursor:'pointer' }}>{envoi ? 'Envoi…' : 'Envoyer'}</button>
+            </div>
+          </>
+        )}
+        {mode === 'liste' && (
+          <div style={{ textAlign:'right', marginTop:12 }}><button onClick={onClose} style={boutonGris}>Fermer</button></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function ChefAtelier() {
   const { user, logout, changerPoste } = useAuth();
   const [ecransMoi, setEcransMoi] = useState(null);
@@ -8622,6 +8683,7 @@ export default function ChefAtelier() {
   const [notifs, setNotifs] = useState({ total: 0, items: [] });
   const [profilSection, setProfilSection] = useState(null);
   const [menuProfil, setMenuProfil] = useState(false);
+  const [sugModal, setSugModal] = useState(null);
   const [photoProfil, setPhotoProfil] = useState(null);
   useEffect(() => { axios.get(`${API}/profil/moi`).then(r => setPhotoProfil(r.data.photo || null)).catch(() => {}); }, []);
   // Pastille du menu : notifications calculees par le serveur ; les alertes gardent leur compteur
@@ -9167,6 +9229,8 @@ function OrdresLivraison() {
             <div onClick={e => e.stopPropagation()} style={{ position:'absolute', bottom:'100%', left:8, right:8, background:'#111827', border:'1px solid #374151', borderRadius:10, padding:6, marginBottom:6, boxShadow:'0 8px 24px rgba(0,0,0,0.4)', zIndex:50 }}>
               <button onClick={() => { setMenuProfil(false); setProfilSection('compte'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>⚙ Paramètres</button>
               <button onClick={() => { setMenuProfil(false); setProfilSection('mail'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>✉ Configuration e-mail</button>
+              {['super_admin','directeur','chef_atelier'].includes(user?.role) && <button onClick={() => { setMenuProfil(false); setSugModal('liste'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Suggestions reçues</button>}
+              <button onClick={() => { setMenuProfil(false); setSugModal('form'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Faire une suggestion</button>
             </div>
           )}
           <div style={{ width:30, height:30, background:'#374151', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, fontWeight:700, flexShrink:0 }}>
@@ -9186,6 +9250,7 @@ function OrdresLivraison() {
                 )}
               </div>
               {profilSection && <MonEmail section={profilSection} onClose={() => setProfilSection(null)} photo={photoProfil} onPhotoChange={setPhotoProfil} />}
+              {sugModal && <ModalSuggestions mode={sugModal} onClose={() => setSugModal(null)} />}
       
       <button onClick={handleLogout} title="Déconnexion" style={{ background:'none', border:'none', color:'#6b7280', cursor:'pointer', padding:4 }}>
                 <Icon d={ICONS.logout} size={16}/>
