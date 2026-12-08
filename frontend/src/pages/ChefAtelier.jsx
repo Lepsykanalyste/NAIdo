@@ -2623,7 +2623,7 @@ const pctOF = (o) => {
 };
 
 // Mon e-mail : chaque personne renseigne son propre compte professionnel (envoi des bons aux fournisseurs)
-function MonEmail({ onClose, photo, onPhotoChange }) {
+function MonEmail({ onClose, photo, onPhotoChange, section }) {
   const envoyerPhoto = async (e) => {
     const fichier = e.target.files && e.target.files[0];
     if (!fichier) return;
@@ -2697,7 +2697,8 @@ function MonEmail({ onClose, photo, onPhotoChange }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}>
       <div style={{ background: '#fff', borderRadius: 14, padding: 24, width: '90%', maxWidth: 460, boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
-        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>Mon compte</div>
+        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>{section === 'mail' ? 'Configuration e-mail' : 'Paramètres'}</div>
+        {section !== 'mail' && (<>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
           <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#e5e7eb', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6b7280', fontWeight: 700 }}>
             {photo ? <ImageFichier chemin={photo} alt="" style={{ width: 64, height: 64, objectFit: 'cover' }} /> : '👤'}
@@ -2725,6 +2726,8 @@ function MonEmail({ onClose, photo, onPhotoChange }) {
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
           <button disabled={occupe} onClick={changerMotDePasse} style={bouton}>Changer mon mot de passe</button>
         </div>
+        </>)}
+        {section === 'mail' && (<>
         <div style={{ fontWeight: 700, marginBottom: 6 }}>✉ Messagerie (envoi des bons)</div>
         <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 14 }}>Votre compte professionnel, utilisé pour envoyer les bons aux fournisseurs. Le mot de passe est chiffré et n'est jamais réaffiché.</div>
         <label style={etiquette}>Serveur SMTP</label>
@@ -2737,10 +2740,11 @@ function MonEmail({ onClose, photo, onPhotoChange }) {
         <input style={champ} value={f.expediteur} onChange={set('expediteur')} placeholder="Par défaut : l'identifiant" />
         <label style={etiquette}>Mot de passe {configure && <span style={{ fontWeight: 400, color: '#6b7280' }}>(laisser vide pour ne pas le changer)</span>}</label>
         <input type="password" autoComplete="new-password" style={champ} value={f.pass} onChange={set('pass')} />
+        </>)}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 6, flexWrap: 'wrap' }}>
           <button onClick={onClose} style={bouton}>Fermer</button>
-          {configure && <button disabled={occupe} onClick={tester} style={bouton}>Envoyer un test</button>}
-          <button disabled={occupe} onClick={enregistrer} style={{ ...bouton, background: '#0369a1', color: '#fff', border: 'none' }}>Enregistrer</button>
+          {section === 'mail' && configure && <button disabled={occupe} onClick={tester} style={bouton}>Envoyer un test</button>}
+          {section === 'mail' && <button disabled={occupe} onClick={enregistrer} style={{ ...bouton, background: '#0369a1', color: '#fff', border: 'none' }}>Enregistrer</button>}
         </div>
       </div>
     </div>
@@ -8583,7 +8587,8 @@ export default function ChefAtelier() {
   }, []);
   const [nbAlertes, setNbAlertes] = useState(0);
   const [notifs, setNotifs] = useState({ total: 0, items: [] });
-  const [monEmailOuvert, setMonEmailOuvert] = useState(false);
+  const [profilSection, setProfilSection] = useState(null);
+  const [menuProfil, setMenuProfil] = useState(false);
   const [photoProfil, setPhotoProfil] = useState(null);
   useEffect(() => { axios.get(`${API}/profil/moi`).then(r => setPhotoProfil(r.data.photo || null)).catch(() => {}); }, []);
   // Pastille du menu : notifications calculees par le serveur ; les alertes gardent leur compteur
@@ -9124,7 +9129,13 @@ function OrdresLivraison() {
         </nav>
 
         {/* User info */}
-        <div style={{ padding:'12px 14px', borderTop:'1px solid #1f2937', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
+        <div onClick={() => setMenuProfil(m => !m)} title="Profil et paramètres" style={{ padding:'12px 14px', borderTop:'1px solid #1f2937', display:'flex', alignItems:'center', gap:10, flexShrink:0, position:'relative', cursor:'pointer' }}>
+          {menuProfil && (
+            <div onClick={e => e.stopPropagation()} style={{ position:'absolute', bottom:'100%', left:8, right:8, background:'#111827', border:'1px solid #374151', borderRadius:10, padding:6, marginBottom:6, boxShadow:'0 8px 24px rgba(0,0,0,0.4)', zIndex:50 }}>
+              <button onClick={() => { setMenuProfil(false); setProfilSection('compte'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>⚙ Paramètres</button>
+              <button onClick={() => { setMenuProfil(false); setProfilSection('mail'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>✉ Configuration e-mail</button>
+            </div>
+          )}
           <div style={{ width:30, height:30, background:'#374151', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, fontWeight:700, flexShrink:0 }}>
             {photoProfil ? <ImageFichier chemin={photoProfil} alt="" style={{ width: 30, height: 30, borderRadius: '50%', objectFit: 'cover' }} /> : <>{user?.prenom?.[0]}{user?.nom?.[0]}</>}
           </div>
@@ -9141,8 +9152,8 @@ function OrdresLivraison() {
                   </select>
                 )}
               </div>
-              {monEmailOuvert && <MonEmail onClose={() => setMonEmailOuvert(false)} photo={photoProfil} onPhotoChange={setPhotoProfil} />}
-      <button onClick={() => setMonEmailOuvert(true)} title="Mon e-mail" style={{ background:'none', border:'none', color:'#6b7280', cursor:'pointer', padding:4, fontSize:14 }}>✉</button>
+              {profilSection && <MonEmail section={profilSection} onClose={() => setProfilSection(null)} photo={photoProfil} onPhotoChange={setPhotoProfil} />}
+      
       <button onClick={handleLogout} title="Déconnexion" style={{ background:'none', border:'none', color:'#6b7280', cursor:'pointer', padding:4 }}>
                 <Icon d={ICONS.logout} size={16}/>
               </button>
