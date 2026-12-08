@@ -71,7 +71,11 @@ async function middleware(req, res, next) {
   res.json = (corps) => { reponse = corps; return envoyerJson(corps); };
   res.on('finish', async () => {
     if (res.statusCode >= 400) return;   // seules les actions abouties sont journalisees
-    const apres = req.method === 'DELETE' ? null : await libelleCible(chemin);
+    let apres = req.method === 'DELETE' ? null : await libelleCible(chemin);
+    // Creation : l'objet cree est designe par l'identifiant renvoye dans la reponse
+    if (!apres && req.method === 'POST' && reponse && reponse.id) {
+      apres = await libelleCible(`/api/${chemin.split('/')[2]}/${reponse.id}`);
+    }
     enregistrer({
       user,
       action: `${req.method} ${chemin}`,
