@@ -69,12 +69,34 @@ from qhse_routes import (
 import json as _json_journal
 from starlette.middleware.base import BaseHTTPMiddleware as _BaseHTTPMiddleware
 
+TABLES_CIBLE = {
+    "articles": ("articles", "COALESCE(code || ' — ', '') || COALESCE(designation, '')"),
+    "devis": ("devis", "numero_devis"),
+    "bc": ("bons_commande", "numero_bc"),
+    "df": ("demandes_fabrication", "numero_df"),
+    "of": ("ordres_fabrication", "numero_of"),
+}
+
+async def _libelle_cible(chemin):
+    """Libelle lisible de l'objet touche (numero de devis, BC, DF, OF, article) ou None."""
+    segs = chemin.split("/")
+    if len(segs) < 4 or segs[2] not in TABLES_CIBLE or pool is None:
+        return None
+    table, expr = TABLES_CIBLE[segs[2]]
+    try:
+        async with pool.acquire() as conn:
+            v = await conn.fetchval(f"SELECT {expr} AS l FROM {table} WHERE id::text = $1", segs[3])
+        return str(v)[:100] if v else None
+    except Exception:
+        return None
+
 class JournalMiddleware(_BaseHTTPMiddleware):
     """Journal d'activite (table logs_activite) : chaque ecriture aboutie (POST/PUT/PATCH/DELETE)
     est enregistree pour l'utilisateur qui l'a faite. Le super administrateur n'est jamais enregistre."""
     IGNORES = ("/api/notifications", "/api/assistant", "/api/preferences", "/api/alertes", "/api/ia", "/api/profil", "/api/mail")
 
     async def dispatch(self, request, call_next):
+        cible_avant = await _libelle_cible(request.url.path) if request.method == "DELETE" else None
         response = await call_next(request)
         if request.method not in ("POST", "PUT", "PATCH", "DELETE") or response.status_code >= 400:
             return response
@@ -90,6 +112,7 @@ class JournalMiddleware(_BaseHTTPMiddleware):
             return response
         if payload.get("role") == "super_admin" or pool is None:
             return response
+        cible = cible_avant or await _libelle_cible(chemin)
         segs = chemin.split("/")
         try:
             async with pool.acquire() as conn:
@@ -98,7 +121,7 @@ class JournalMiddleware(_BaseHTTPMiddleware):
                     str(payload.get("id") or "") or None,
                     f"{request.method} {chemin}",
                     segs[2] if len(segs) > 2 else None,
-                    None,
+                    cible,
                     _json_journal.dumps({"statut": response.status_code, "login": payload.get("login"), "role": payload.get("role")}),
                     request.client.host if request.client else None,
                 )
