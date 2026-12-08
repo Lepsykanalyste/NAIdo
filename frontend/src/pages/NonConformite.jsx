@@ -108,7 +108,8 @@ export default function NonConformite() {
   const [onglet,setOnglet]=useState('nouvelle');
   const [ofs,setOfs]=useState([]);
   const [lots,setLots]=useState([]);
-  const [form,setForm]=useState({numero_lot:'',quantite:'',designation:'',client_nom:'',motif:'',description:'',decision:'',actions:''});
+  const [articles,setArticles]=useState([]);
+  const [form,setForm]=useState({article_id:'',numero_lot:'',quantite:'',designation:'',client_nom:'',motif:'',description:'',decision:'',actions:''});
   const [submitting,setSubmitting]=useState(false);
   const [historique,setHistorique]=useState([]);
   const [ticketSel,setTicketSel]=useState(null);
@@ -124,6 +125,7 @@ export default function NonConformite() {
     charger();
     axios.get(`${API}/of`).then(r=>setOfs(Array.isArray(r.data)?r.data:[])).catch(()=>{});
     axios.get(`${API}/lots-prod`).then(r=>setLots(Array.isArray(r.data)?r.data:[])).catch(()=>{});
+    axios.get(`${API}/articles`).then(r=>setArticles(Array.isArray(r.data)?r.data:[])).catch(()=>{});
   },[charger]);
 
   const soumettre=async()=>{
@@ -133,7 +135,7 @@ export default function NonConformite() {
     try{
       await axios.post(`${API}/non-conformites`,{...form,declarant_id:user.id});
       toast.success('Fiche NC enregistrée !');
-      setForm({numero_lot:'',quantite:'',designation:'',client_nom:'',motif:'',description:'',decision:'',actions:''});
+      setForm({article_id:'',numero_lot:'',quantite:'',designation:'',client_nom:'',motif:'',description:'',decision:'',actions:''});
       charger();setOnglet('historique');
     }catch(e){toast.error(e.response?.data?.error||'Erreur');}
     finally{setSubmitting(false);}
@@ -203,7 +205,11 @@ export default function NonConformite() {
                 </div>
                 <div style={{gridColumn:'1/-1'}}>
                   <label style={S.lbl}>Désignation *</label>
-                  <input value={form.designation} onChange={e=>setF('designation',e.target.value)} style={S.inp} placeholder="Description de l'article"/>
+                  <select value={form.article_id||''} onChange={e=>{const a=articles.find(x=>String(x.id)===e.target.value);setForm(p=>({...p,article_id:e.target.value,designation:a?a.designation:p.designation}));}} style={S.inp}>
+            <option value="">— Article concerné (optionnel) —</option>
+            {articles.map(a=><option key={a.id} value={a.id}>{a.code} — {a.designation}</option>)}
+          </select>
+          <input value={form.designation} onChange={e=>setF('designation',e.target.value)} style={S.inp} placeholder="Description de l'article"/>
                 </div>
                 <div style={{gridColumn:'1/-1'}}>
                   <label style={S.lbl}>Client</label>

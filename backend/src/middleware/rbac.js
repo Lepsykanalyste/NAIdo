@@ -68,7 +68,8 @@ const cheminReception = (m, c) => (m === 'PUT' && /^\/api\/achat\/commandes\/[^/
 const cheminCommercialAT3 = (m, c) => (m === 'GET' && /^\/api\/articles(\/[^/]+(\/composition)?)?$/.test(c))
   || (['POST', 'PUT'].includes(m) && /^\/api\/articles(\/[^/]+)?$/.test(c))
   || (m === 'GET' && (c === '/api/achat/articles-stock-bas' || c === '/api/ateliers' || c.startsWith('/api/referentiels')))
-  || (m === 'GET' && (c === '/api/stock/inventaire' || c === '/api/at3/cessions' || c === '/api/vente/clients' || /^\/api\/vente\/ventes(\/[^/]+)?$/.test(c)));
+  || (m === 'GET' && (c === '/api/stock/inventaire' || c === '/api/at3/cessions' || c === '/api/vente/clients' || /^\/api\/vente\/ventes(\/[^/]+)?$/.test(c)))
+  || (['GET', 'POST'].includes(m) && (c === '/api/nc' || c === '/api/non-conformites'));
 function decider(roleBrut, methode, chemin) {
   const role = normaliserRole(roleBrut);
   if (role === 'super_admin') return { autorise: true, raison: 'super_admin' };
