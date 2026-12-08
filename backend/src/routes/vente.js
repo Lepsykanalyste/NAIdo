@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const AT3_SQL = "a.atelier_production_id IN (SELECT id FROM ateliers WHERE UPPER(code)='AT3' OR UPPER(parent_code)='AT3' OR libelle ILIKE '%atelier 3%')";
 const db = require('../config/db');
 const { auth } = require('../middleware/auth');
 
@@ -62,6 +63,8 @@ router.get('/ventes', auth, async (req, res) => {
     if (client_id) { p.push(client_id); q+=` AND v.client_id=$${p.length}`; }
     if (date_debut) { p.push(date_debut); q+=` AND v.date_vente>=$${p.length}`; }
     if (date_fin) { p.push(date_fin); q+=` AND v.date_vente<=$${p.length}`; }
+    // commercial_at3 : seulement les ventes avec au moins un article de l'AT3
+    if (req.user.role === 'commercial_at3') q += ' AND EXISTS (SELECT 1 FROM lignes_vente l JOIN articles a ON a.id = l.article_id WHERE l.vente_id = v.id AND ' + AT3_SQL + ')';
     q+=' ORDER BY v.created_at DESC LIMIT 100';
     const { rows } = await db.query(q, p);
     res.json(rows);
@@ -74,6 +77,10 @@ router.get('/ventes/:id', auth, async (req, res) => {
       db.query(`SELECT v.*,c.raison_sociale AS client_nom,c.telephone,c.adresse,c.nif FROM ventes v LEFT JOIN clients_complet c ON c.id=v.client_id WHERE v.id=$1`,[req.params.id]),
       db.query(`SELECT l.*,a.code AS article_code,um.code AS unite_code FROM lignes_vente l LEFT JOIN articles a ON a.id=l.article_id LEFT JOIN unites_mesure um ON um.id=l.unite_id WHERE l.vente_id=$1 ORDER BY l.created_at`,[req.params.id])
     ]);
+    if (req.user.role === 'commercial_at3') {
+      const ok = await db.query('SELECT 1 FROM lignes_vente l JOIN articles a ON a.id = l.article_id WHERE l.vente_id = $1 AND ' + AT3_SQL, [req.params.id]);
+      if (!ok.rows.length) return res.status(404).json({ error:'Vente introuvable' });
+    }
     if (!v.rows.length) return res.status(404).json({ error:'Vente introuvable' });
     res.json({ ...v.rows[0], lignes:lignes.rows });
   } catch(e) { res.status(500).json({ error:e.message }); }

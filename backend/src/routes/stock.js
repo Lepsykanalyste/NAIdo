@@ -29,6 +29,8 @@ router.get('/inventaire', auth, async (req, res) => {
       params.push(`%${search}%`);
       q += ` AND (a.code ILIKE $1 OR a.designation ILIKE $1)`;
     }
+    // commercial_at3 : seulement les articles produits finis (pas de stock interne AT3, ni matieres, ni divers)
+    if (req.user.role === 'commercial_at3') q += " AND a.type_article='produit_fini'";
     q += ' GROUP BY a.id,f.libelle,um.code ORDER BY a.type_article,a.code';
     const { rows } = await db.query(q, params);
     res.json(rows);

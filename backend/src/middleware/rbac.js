@@ -67,7 +67,8 @@ const cheminReception = (m, c) => (m === 'PUT' && /^\/api\/achat\/commandes\/[^/
 // et alertes stock de l'AT3 (filtre dans la route). Le role commercial reste inchange.
 const cheminCommercialAT3 = (m, c) => (m === 'GET' && /^\/api\/articles(\/[^/]+(\/composition)?)?$/.test(c))
   || (['POST', 'PUT'].includes(m) && /^\/api\/articles(\/[^/]+)?$/.test(c))
-  || (m === 'GET' && (c === '/api/achat/articles-stock-bas' || c === '/api/ateliers' || c.startsWith('/api/referentiels')));
+  || (m === 'GET' && (c === '/api/achat/articles-stock-bas' || c === '/api/ateliers' || c.startsWith('/api/referentiels')))
+  || (m === 'GET' && (c === '/api/stock/inventaire' || c === '/api/at3/cessions' || c === '/api/vente/clients' || /^\/api\/vente\/ventes(\/[^/]+)?$/.test(c)));
 function decider(roleBrut, methode, chemin) {
   const role = normaliserRole(roleBrut);
   if (role === 'super_admin') return { autorise: true, raison: 'super_admin' };
