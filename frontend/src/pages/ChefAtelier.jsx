@@ -3132,9 +3132,9 @@ function Dashboard() {
       )}
 
       {vueMode==='general' && (user?.role==='super_admin'||user?.role==='directeur') && <DashboardDirection />}
-      {vueMode==='general' && user?.role!=='super_admin' && user?.role!=='directeur' && <TableauPoste />}
+      {vueMode==='general' && user?.role!=='super_admin' && user?.role!=='directeur' && user?.role!=='commercial_at3' && <TableauPoste />}
       {/* ══ VUE GÉNÉRALE NAI ══ */}
-      {vueMode==='general' && user?.role!=='commercial' && (
+      {vueMode==='general' && user?.role!=='commercial' && user?.role!=='commercial_at3' && (
         <div>
           {/* KPIs production */}
           <div style={{fontSize:11,fontWeight:700,color:'#6b7280',letterSpacing:1,textTransform:'uppercase',marginBottom:10}}>📊 Production temps réel</div>
