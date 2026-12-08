@@ -3,6 +3,7 @@ RBAC_MODE=enforce (defaut) : refuse les actions interdites | audit : journalise 
 import json
 import logging
 import os
+import re
 
 import jwt
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -81,14 +82,32 @@ def est_publique(methode, chemin):
     return any(_methode_ok(r, methode) and _correspond(r["motif"], chemin) for r in POLITIQUE["publiques"])
 
 
+# commercial_at3 : memes regles que le Node (middleware/rbac.js)
+_RE_FERMES_COMMERCIAL_AT3 = re.compile(r"^/api/(kpi|gmao|rh|qhse|stock/resume|assistant|ia|direction|couts-of|rapports|rapports-journaliers)(/|$)")
+_RE_ARTICLES = re.compile(r"^/api/articles(/[^/]+(/composition)?)?$")
+_RE_ARTICLES_ECRITURE = re.compile(r"^/api/articles(/[^/]+)?$")
+_RE_VENTES = re.compile(r"^/api/vente/ventes(/[^/]+)?$")
+
+
+def _commercial_at3_autorise(m, c):
+    if m == "GET" and (_RE_ARTICLES.match(c) or _RE_VENTES.match(c) or c.startswith("/api/referentiels")
+                       or c in ("/api/ateliers", "/api/emplacements", "/api/stock/inventaire", "/api/stock/lots", "/api/vente/clients")):
+        return True
+    return m in ("POST", "PUT") and bool(_RE_ARTICLES_ECRITURE.match(c))
+
+
 def decider(role_brut, methode, chemin):
     role = _normaliser_role(role_brut)
     if role == "super_admin":
         return True, "super_admin"
     if any(_methode_ok(r, methode) and _correspond(r["motif"], chemin) for r in POLITIQUE["super_admin_seulement"]):
         return False, "reserve au super_admin"
+    if role == "commercial_at3" and _RE_FERMES_COMMERCIAL_AT3.match(chemin):
+        return False, "hors perimetre commercial AT3"
     if any(_methode_ok(r, methode) and _correspond(r["motif"], chemin) for r in POLITIQUE["tous_connectes"]):
         return True, "tous connectes"
+    if role == "commercial_at3" and _commercial_at3_autorise(str(methode).upper(), chemin):
+        return True, "commercial AT3 : articles produits et stock AT3"
     if role == "directeur":
         return True, "directeur"
     meilleure = None

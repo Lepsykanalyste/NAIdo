@@ -180,6 +180,8 @@ async def get_articles(
             WHERE a.actif=true
         """
         params = []
+        if user.get("role") == "commercial_at3":
+            q += " AND a.type_article='produit_fini'"
         if exclure_mp == "true":
             q += " AND a.type_article!='matiere_premiere'"
         if type_article:
@@ -209,6 +211,8 @@ async def get_article(article_id: str, user=Depends(get_current_user)):
             article_id
         )
         if not row:
+            raise HTTPException(404, "Article introuvable")
+        if user.get("role") == "commercial_at3" and dict(row)["type_article"] != "produit_fini":
             raise HTTPException(404, "Article introuvable")
         return dict(row)
 
@@ -240,7 +244,7 @@ async def create_article(payload: dict, user=Depends(get_current_user)):
                 d["designation"].strip(),
                 int_or_none(d.get("famille_id")),
                 int_or_none(d.get("unite_mesure_id")),
-                d.get("type_article", "produit_fini"),
+                ("produit_fini" if user.get("role") == "commercial_at3" else d.get("type_article", "produit_fini")),
                 d.get("tracabilite_type", "lot"),
                 d.get("format_lot", "LOT-YYYYMMDD-001"),
                 d.get("couleur") or None,
@@ -289,6 +293,11 @@ async def update_article(article_id: str, payload: dict, user=Depends(get_curren
         if "famille_id" in d: add("famille_id", int_or_none(d["famille_id"]))
         if "unite_mesure_id" in d: add("unite_mesure_id", int_or_none(d["unite_mesure_id"]))
         if "atelier_production_id" in d: add("atelier_production_id", int_or_none(d["atelier_production_id"]))
+        if user.get("role") == "commercial_at3":
+            ex = await conn.fetchval("SELECT type_article FROM articles WHERE id=$1", article_id)
+            if ex != "produit_fini":
+                raise HTTPException(403, "Vous ne pouvez modifier que les articles produits")
+            d["type_article"] = "produit_fini"
         if "type_article" in d: add("type_article", d["type_article"])
         if "couleur" in d: add("couleur", d["couleur"] or None)
         if "fournisseur" in d: add("fournisseur", d["fournisseur"] or None)
@@ -365,6 +374,8 @@ async def get_inventaire(
     user=Depends(get_current_user)
 ):
     """Inventaire par emplacement/atelier"""
+    if user.get("role") == "commercial_at3":
+        type_article = "produit_fini"
     return await inventaire_handler(pool, search, atelier_id, type_article)
 
 @app.get("/api/stock/resume")
@@ -390,6 +401,8 @@ async def get_lots(statut: Optional[str] = None, search: Optional[str] = None, u
         if search:
             params.append(f"%{search}%")
             q += f" AND (a.code ILIKE ${len(params)} OR l.numero_lot ILIKE ${len(params)})"
+        if user.get("role") == "commercial_at3":
+            q += " AND a.type_article='produit_fini'"
         q += " ORDER BY l.date_reception DESC LIMIT 200"
         rows = await conn.fetch(q, *params)
         return [dict(r) for r in rows]
@@ -603,6 +616,10 @@ async def get_ventes(statut: Optional[str] = None, user=Depends(get_current_user
         if statut:
             params.append(statut)
             q += f" AND v.statut=${len(params)}"
+        if user.get("role") == "commercial_at3":
+            q += """ AND EXISTS (SELECT 1 FROM lignes_vente lv JOIN articles a ON a.id=lv.article_id
+                     JOIN ateliers at ON at.id=a.atelier_production_id
+                     WHERE lv.vente_id=v.id AND (UPPER(at.code)='AT3' OR UPPER(at.parent_code)='AT3' OR at.libelle ILIKE '%atelier 3%'))"""
         q += " ORDER BY v.created_at DESC LIMIT 100"
         rows = await conn.fetch(q, *params)
         return [dict(r) for r in rows]
