@@ -6,6 +6,31 @@ const campo = { border: '1px solid #d1d5db', borderRadius: 8, padding: '7px 10px
 const bouton = { background: '#1d4ed8', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontWeight: 700, fontSize: 13 };
 const cellule = { padding: '7px 6px', borderBottom: '1px solid #f3f4f6', verticalAlign: 'top' };
 
+
+// Libelle lisible d'une action du journal (ex. « POST /api/articles » -> « Ajout article »)
+const VERBES = { POST: 'Ajout', PUT: 'Modification', PATCH: 'Modification', DELETE: 'Suppression' };
+const MODULES = {
+  suggestions: 'suggestion', articles: 'article', ventes: 'vente', vente: 'vente', devis: 'devis',
+  bc: 'bon de commande', df: 'demande de fabrication', of: 'ordre de fabrication', stock: 'stock',
+  emplacements: 'emplacement', utilisateurs: 'utilisateur', nc: 'non-conformité', clients: 'client',
+  cession: 'cession', qhse: 'QHSE', rh: 'RH', gmao: 'GMAO', parametres: 'paramètre', profil: 'profil',
+  'rapports-journaliers': 'rapport journalier', ateliers: 'atelier', referentiels: 'référentiel',
+};
+function libelleAction(action) {
+  if (!action) return '—';
+  if (action === 'Connexion') return 'Connexion';
+  const m = /^(POST|PUT|PATCH|DELETE) \/api\/([^/?]+)(\/[^?]*)?/.exec(action);
+  if (!m) return action;
+  const [, methode, module, reste = ''] = m;
+  if (module === 'suggestions') {
+    if (methode === 'POST' && !reste) return 'Suggestion faite';
+    return 'Suggestion traitée';
+  }
+  if (methode === 'POST' && /\/(valider|soumettre|accepter)$/.test(reste)) return `Validation ${MODULES[module] || module}`;
+  if (methode === 'POST' && /\/(rejeter|refuser)$/.test(reste)) return `Refus ${MODULES[module] || module}`;
+  return `${VERBES[methode]} ${MODULES[module] || module}`;
+}
+
 // Journal d'activite.
 // - Tout utilisateur : son propre journal (ses ajouts, modifications, suppressions...).
 // - Administrateurs (admin) : le journal de tout le monde, ou le leur seul.
@@ -71,7 +96,7 @@ export default function JournalActivite({ onFermer, admin = false, embarque = fa
                   <td style={cellule}>{new Date(l.created_at).toLocaleString('fr-FR')}</td>
                   <td style={cellule}>{l.details?.login || '—'}</td>
                   <td style={cellule}>{l.details?.role || '—'}</td>
-                  <td style={cellule}>{l.action}</td>
+                  <td style={cellule} title={l.action}>{libelleAction(l.action)}</td>
                   <td style={cellule}>{l.cible || '—'}</td>
                   <td style={cellule}>{l.ip || '—'}</td>
                 </tr>
