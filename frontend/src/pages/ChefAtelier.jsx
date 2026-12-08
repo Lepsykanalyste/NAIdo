@@ -8105,6 +8105,20 @@ function Alertes({ onOuvrir }) {
   useEffect(() => { axios.get(`${API}/notifications`).then(r => setNotifs((r.data && r.data.items) || [])).catch(() => {}); }, []);
   const [alertes, setAlertes] = useState([]);
   const [count, setCount] = useState(0);
+  const { user: userSug } = useAuth();
+  const [suggs, setSuggs] = useState([]);
+  const estAdminSug = ['super_admin','directeur','chef_atelier'].includes(userSug?.role);
+  const chargerSuggs = () => { if (estAdminSug) axios.get(`${API}/suggestions`).then(r => setSuggs(Array.isArray(r.data) ? r.data : [])).catch(() => {}); };
+  useEffect(() => { chargerSuggs(); }, [estAdminSug]);
+  const traiterSugg = async (id, statut) => {
+    try {
+      await axios.patch(`${API}/suggestions/${id}`, { statut });
+      toast.success(statut === 'acceptee' ? 'Suggestion acceptée' : 'Suggestion refusée');
+      chargerSuggs();
+      window.dispatchEvent(new Event('naido:alertes'));
+    } catch (e) { toast.error(e.response?.data?.error || 'Action impossible'); }
+  };
+  const nbSuggAttente = suggs.filter(s => (s.statut || 'nouvelle') === 'nouvelle').length;
 
   useEffect(() => {
     Promise.all([
@@ -8149,6 +8163,38 @@ function Alertes({ onOuvrir }) {
 
   return (
     <div>
+      {estAdminSug && (
+        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 14, marginBottom: 16 }}>
+          <div style={{ fontWeight: 700, marginBottom: 6 }}>
+            💡 Suggestions {nbSuggAttente > 0 && <span style={{ background:'#dc2626', color:'#fff', padding:'2px 8px', borderRadius:20, fontSize:12, marginLeft:6 }}>{nbSuggAttente}</span>}
+          </div>
+          {suggs.length === 0 && <p style={{ color:'#6b7280', margin:'6px 0 0', fontSize:13 }}>Aucune suggestion pour le moment.</p>}
+          {suggs.map(s => {
+            const attente = (s.statut || 'nouvelle') === 'nouvelle';
+            return (
+              <div key={s.id} style={{ borderTop:'1px solid #f3f4f6', padding:'10px 0' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:6, fontSize:12, color:'#6b7280' }}>
+                  <span>De <strong style={{ color:'#111827' }}>{`${s.prenom || ''} ${s.nom || ''}`.trim() || 'Utilisateur inconnu'}</strong> ({s.role}){s.page ? ` · page ${s.page}` : ''}</span>
+                  <span>{new Date(s.created_at).toLocaleString('fr-FR')}</span>
+                </div>
+                <div style={{ fontSize:14, color:'#111827', whiteSpace:'pre-wrap', marginTop:6 }}>{s.texte}</div>
+                <div style={{ display:'flex', alignItems:'center', gap:8, marginTop:8 }}>
+                  {attente ? (
+                    <>
+                      <button onClick={() => traiterSugg(s.id, 'acceptee')} style={{ padding:'6px 12px', borderRadius:8, border:'none', background:'#15803d', color:'#fff', fontWeight:600, cursor:'pointer', fontSize:12 }}>✔ Accepter</button>
+                      <button onClick={() => traiterSugg(s.id, 'refusee')} style={{ padding:'6px 12px', borderRadius:8, border:'1px solid #d1d5db', background:'#fff', color:'#b91c1c', fontWeight:600, cursor:'pointer', fontSize:12 }}>✖ Refuser</button>
+                    </>
+                  ) : (
+                    <span style={{ fontSize:12, fontWeight:600, color: s.statut === 'acceptee' ? '#15803d' : '#b91c1c' }}>
+                      {s.statut === 'acceptee' ? '✔ Acceptée' : '✖ Refusée'}{s.traite_par_nom ? ` par ${s.traite_par_nom}` : ''}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {notifs.length > 0 && (<div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 14, marginBottom: 16 }}>
         <div style={{ fontWeight: 700, marginBottom: 10 }}>🔔 À traiter maintenant</div>
         {notifs.map((n, i) => (
@@ -8680,6 +8726,7 @@ export default function ChefAtelier() {
     return () => window.removeEventListener('resize', f);
   }, []);
   const [nbAlertes, setNbAlertes] = useState(0);
+  const [nbSuggestions, setNbSuggestions] = useState(0);
   const [notifs, setNotifs] = useState({ total: 0, items: [] });
   const [profilSection, setProfilSection] = useState(null);
   const [menuProfil, setMenuProfil] = useState(false);
@@ -8689,13 +8736,14 @@ export default function ChefAtelier() {
   // Pastille du menu : notifications calculees par le serveur ; les alertes gardent leur compteur
   const badgeMenu = (ecran) => {
     const parEcran = (notifs.items || []).filter(i => i.ecran === ecran).reduce((s, i) => s + i.nombre, 0);
-    return ecran === 'alertes' ? nbAlertes + (notifs.total || 0) : parEcran;
+    return ecran === 'alertes' ? nbAlertes + (notifs.total || 0) + nbSuggestions : parEcran;
   };
   const [perms, setPerms] = useState({ permissions:{}, is_super_admin:false, has_finance:false, role:'' });
 
   useEffect(() => {
     const chargerAlertes = () => {
       axios.get(`${API}/alertes/count`).then(({data}) => setNbAlertes(data.count)).catch(() => {});
+      if (['super_admin','directeur','chef_atelier'].includes(user?.role)) axios.get(`${API}/suggestions/compteur`).then(({data}) => setNbSuggestions(data.count || 0)).catch(() => {});
       axios.get(`${API}/notifications`).then(({data}) => setNotifs(data || { total: 0, items: [] })).catch(() => {});
     };
     const chargerPerms = async () => {

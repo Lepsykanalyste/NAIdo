@@ -1,20 +1,27 @@
 'use strict';
-// Suggestions : chaque utilisateur connecte peut en envoyer une ; seuls les administrateurs les lisent
+// Suggestions : chaque utilisateur connecte peut en envoyer une ; seuls les administrateurs les lisent et les traitent
 const express = require('express');
 const db = require('../config/db');
 const { auth } = require('../middleware/auth');
 const router = express.Router();
 
 const ROLES_VOIR = ['super_admin', 'directeur', 'chef_atelier'];
+const estAdmin = (req) => ROLES_VOIR.includes(String(req.user?.role || ''));
+const STATUTS = ['nouvelle', 'acceptee', 'refusee'];
 
-db.query(`CREATE TABLE IF NOT EXISTS suggestions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  utilisateur_id TEXT,
-  role VARCHAR(50),
-  texte TEXT NOT NULL,
-  page VARCHAR(255),
-  created_at TIMESTAMPTZ DEFAULT NOW()
-)`).catch(e => console.error('[SUGGESTIONS] table :', e.message));
+(async () => {
+  await db.query(`CREATE TABLE IF NOT EXISTS suggestions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    utilisateur_id TEXT,
+    role VARCHAR(50),
+    texte TEXT NOT NULL,
+    page VARCHAR(255),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
+  await db.query(`ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS statut VARCHAR(20) NOT NULL DEFAULT 'nouvelle'`);
+  await db.query(`ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS traite_par TEXT`);
+  await db.query(`ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS traite_at TIMESTAMPTZ`);
+})().catch(e => console.error('[SUGGESTIONS] table :', e.message));
 
 // POST /api/suggestions : envoyer une suggestion (tout utilisateur connecte)
 router.post('/', auth, async (req, res) => {
@@ -31,19 +38,52 @@ router.post('/', auth, async (req, res) => {
   }
 });
 
-// GET /api/suggestions : lecture reservee aux administrateurs
+// GET /api/suggestions : lecture reservee aux administrateurs (nouvelles d'abord)
 router.get('/', auth, async (req, res) => {
-  if (!ROLES_VOIR.includes(String(req.user?.role || ''))) {
-    return res.status(403).json({ error: 'Réservé aux administrateurs' });
-  }
+  if (!estAdmin(req)) return res.status(403).json({ error: 'Réservé aux administrateurs' });
   try {
     const { rows } = await db.query(`
-      SELECT s.id, s.role, s.texte, s.page, s.created_at, u.prenom, u.nom
+      SELECT s.id, s.role, s.texte, s.page, s.statut, s.created_at, s.traite_at,
+             u.prenom, u.nom,
+             TRIM(COALESCE(tu.prenom, '') || ' ' || COALESCE(tu.nom, '')) AS traite_par_nom
       FROM suggestions s
       LEFT JOIN utilisateurs u ON u.id::text = s.utilisateur_id
-      ORDER BY s.created_at DESC
+      LEFT JOIN utilisateurs tu ON tu.id::text = s.traite_par
+      ORDER BY (s.statut = 'nouvelle') DESC, s.created_at DESC
       LIMIT 500`);
     res.json(rows);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// GET /api/suggestions/compteur : nombre de suggestions non traitees (pastille Alertes)
+router.get('/compteur', auth, async (req, res) => {
+  if (!estAdmin(req)) return res.json({ count: 0 });
+  try {
+    const { rows } = await db.query(`SELECT COUNT(*)::int AS count FROM suggestions WHERE statut = 'nouvelle'`);
+    res.json({ count: rows[0].count });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// PATCH /api/suggestions/:id : accepter, refuser ou remettre en attente (admin)
+router.patch('/:id', auth, async (req, res) => {
+  if (!estAdmin(req)) return res.status(403).json({ error: 'Réservé aux administrateurs' });
+  const statut = String(req.body?.statut || '');
+  if (!STATUTS.includes(statut)) return res.status(400).json({ error: 'Statut invalide' });
+  try {
+    const { rowCount } = await db.query(
+      `UPDATE suggestions
+         SET statut = $1,
+             traite_par = $2,
+             traite_at = CASE WHEN $1 = 'nouvelle' THEN NULL ELSE NOW() END
+       WHERE id = $3`,
+      [statut, statut === 'nouvelle' ? null : String(req.user?.id || ''), req.params.id]
+    );
+    if (!rowCount) return res.status(404).json({ error: 'Suggestion introuvable' });
+    res.json({ ok: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
