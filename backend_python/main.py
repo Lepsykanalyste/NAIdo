@@ -113,6 +113,18 @@ class JournalMiddleware(_BaseHTTPMiddleware):
         if payload.get("role") == "super_admin" or pool is None:
             return response
         cible = cible_avant or await _libelle_cible(chemin)
+        if not cible and request.method == "POST":
+            # Creation : l'objet cree est designe par l'id renvoye dans la reponse
+            from starlette.responses import Response as _Response
+            corps = b"".join([morceau async for morceau in response.body_iterator])
+            response = _Response(content=corps, status_code=response.status_code,
+                                 headers=dict(response.headers), media_type=response.media_type)
+            try:
+                ident = _json_journal.loads(corps).get("id")
+                if ident:
+                    cible = await _libelle_cible(f"/api/{chemin.split('/')[2]}/{ident}")
+            except Exception:
+                pass
         segs = chemin.split("/")
         try:
             async with pool.acquire() as conn:
