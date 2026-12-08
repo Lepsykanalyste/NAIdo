@@ -69,7 +69,10 @@ const cheminCommercialAT3 = (m, c) => (m === 'GET' && /^\/api\/articles(\/[^/]+(
   || (['POST', 'PUT'].includes(m) && /^\/api\/articles(\/[^/]+)?$/.test(c))
   || (m === 'GET' && (c === '/api/achat/articles-stock-bas' || c === '/api/ateliers' || c.startsWith('/api/referentiels')))
   || (m === 'GET' && (c === '/api/stock/inventaire' || c === '/api/at3/cessions' || c === '/api/vente/clients' || /^\/api\/vente\/ventes(\/[^/]+)?$/.test(c)))
-  || (['GET', 'POST'].includes(m) && (c === '/api/nc' || c === '/api/non-conformites'));
+  || (['GET', 'POST'].includes(m) && (c === '/api/nc' || c === '/api/non-conformites'))
+  || (m === 'GET' && (c === '/api/of' || c === '/api/machines'));
+// Ecrans commerciaux conserves pour commercial_at3 : memes droits que le role commercial sur ces chemins
+const PREFIXES_COMMERCIAL_AT3 = ['/api/devis', '/api/bc', '/api/df', '/api/ol', '/api/vente/clients', '/api/composition'];
 function decider(roleBrut, methode, chemin) {
   const role = normaliserRole(roleBrut);
   if (role === 'super_admin') return { autorise: true, raison: 'super_admin' };
@@ -84,6 +87,7 @@ function decider(roleBrut, methode, chemin) {
   if (NC_ROLES.includes(role) && /^\/api\/nc-matiere(\/|$)/.test(chemin)) return { autorise: true, raison: 'non-conformites matieres' };
   if (ARRIVAGES_ROLES.includes(role) && /^\/api\/arrivages-import(\/|$)/.test(chemin)) return { autorise: true, raison: 'arrivages import' };
   if (role === 'operateur_ext' && cheminReglage(String(methode).toUpperCase(), chemin)) return { autorise: true, raison: 'operateur extrusion : reglage' };
+  if (role === 'commercial_at3' && PREFIXES_COMMERCIAL_AT3.some((p) => correspond(p, chemin))) return decider('commercial', methode, chemin);
   if (role === 'directeur') return { autorise: true, raison: 'directeur' };
   let meilleure = null;                                // regle la plus precise = celle qui a le plus de segments
   for (const r of POLITIQUE.regles) {
