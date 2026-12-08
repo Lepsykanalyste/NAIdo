@@ -9038,7 +9038,7 @@ function OrdresLivraison() {
       case 'ol': return <OrdresLivraison />;
       case 'of': return <OrdresFabrication setOngletActif={setOngletActif} />;
       case 'quarantaine': return <QuarantaineAT3 />;
-      case 'dashboard': return (() => { if (user?.role === 'achat') return <DashboardAchat />; if (user?.role === 'chef_atelier') return <DashboardAT3 />; if (user?.role === 'magasinier_mp') return <DashboardMagasinMP />; if (['magasinier','magasinier_at3','magasinier_central'].includes(user?.role)) return <DashboardMagasin />; if (['qualite','qhse','responsable_qhse'].includes(user?.role)) return <DashboardQualite />; if (['rh','responsable_rh'].includes(user?.role)) return <DashboardRH />; if (user?.role === 'comptable') return <DashboardComptable />; return <Dashboard />; })();
+      case 'dashboard': return (() => { if (user?.role === 'achat') return <DashboardAchat />; if (user?.role === 'chef_atelier') return <DashboardAT3 />; if (user?.role === 'magasinier_mp') return <DashboardMagasinMP />; if (['magasinier','magasinier_at3','magasinier_central'].includes(user?.role)) return <DashboardMagasin />; if (['qualite','qhse','responsable_qhse'].includes(user?.role)) return <DashboardQualite />; if (['rh','responsable_rh'].includes(user?.role)) return <DashboardRH />; if (user?.role === 'comptable') return <DashboardComptable />; if (user?.role === 'commercial_at3') return <DashboardCommercial />; return <Dashboard />; })();
       case 'production': return <SuiviProduction />;
       case 'planning': return <PlanningMachines />;
       case 'rapportjour': return <RapportsJournaliers />;
