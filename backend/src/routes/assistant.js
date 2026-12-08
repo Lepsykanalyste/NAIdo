@@ -10,7 +10,23 @@ const router = express.Router();
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const fcfa = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const accesA = (role, motif) => decider(role, 'GET', motif).autorise;
+// commercial_at3 : l'assistant ne repond que sur son poste (ventes et devis, OF, NC liees a l'AT3) ; les autres roles gardent les regles des ecrans
+const MOTIFS_COMMERCIAL_AT3 = ['/api/vente', '/api/devis', '/api/of', '/api/non-conformites'];
+const accesA = (role, motif) => (role === 'commercial_at3' ? MOTIFS_COMMERCIAL_AT3.includes(motif) : decider(role, 'GET', motif).autorise);
+const AT3_ATELIER = "(UPPER(atl.code)='AT3' OR UPPER(atl.parent_code)='AT3' OR atl.libelle ILIKE '%atelier 3%')";
+// Ventes contenant au moins une ligne d'un article produit par l'AT3 (vide pour les autres roles)
+const filtreVentes = (role, ref) => (role === 'commercial_at3'
+  ? ` AND EXISTS (SELECT 1 FROM lignes_vente lv JOIN articles aa ON aa.id = lv.article_id JOIN ateliers atl ON atl.id = aa.atelier_production_id WHERE lv.vente_id = ${ref}.id AND ${AT3_ATELIER})`
+  : '');
+// Lignes de vente d'articles AT3 (vide pour les autres roles)
+const filtreLignes = (role) => (role === 'commercial_at3'
+  ? ` AND l.article_id IN (SELECT aa.id FROM articles aa JOIN ateliers atl ON atl.id = aa.atelier_production_id WHERE ${AT3_ATELIER})`
+  : '');
+// Non-conformites liees a l'AT3 : par l'article, ou par le poste du declarant
+const filtreNC = (role) => (role === 'commercial_at3'
+  ? ` AND (non_conformites.article_id IN (SELECT aa.id FROM articles aa JOIN ateliers atl ON atl.id = aa.atelier_production_id WHERE ${AT3_ATELIER})
+      OR non_conformites.declarant_id IN (SELECT up.utilisateur_id FROM utilisateur_postes up JOIN roles r ON r.id = up.role_id WHERE r.nom = 'commercial_at3'))`
+  : '');
 
 // ---------------------------------------------------------------- periodes
 const MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
@@ -92,19 +108,19 @@ const SUJETS = [
     sql: "SELECT COUNT(*)::int AS n FROM fournisseurs WHERE actif IS NOT FALSE",
     texte: (r) => `${r.n} fournisseur(s) actif(s).` },
   { id: 'ventes_resume', nom: 'Ventes', motif: '/api/vente', rx: /\bca\b|chiffre|revenu|vente|\bventes?\b/, periode: true,
-    sql: "SELECT COUNT(*)::int AS n, COALESCE(SUM(montant_ttc),0)::float AS m FROM ventes WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'",
+    sql: (role) => "SELECT COUNT(*)::int AS n, COALESCE(SUM(montant_ttc),0)::float AS m FROM ventes WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'" + filtreVentes(role, 'ventes'),
     texte: (r, p) => `Chiffre d'affaires TTC ${p.libelle} : ${fcfa(r.m)} FCFA, sur ${r.n} vente(s).` },
   { id: 'meilleur_client', nom: 'Meilleur client', motif: '/api/vente', rx: /meilleur client|top client|client.*(ca|chiffre)|meilleurs clients|plus gros client/, periode: true,
-    sql: `SELECT COALESCE(c.raison_sociale, 'Client non renseigné') AS nom, COALESCE(SUM(v.montant_ttc),0)::float AS m
+    sql: (role) => `SELECT COALESCE(c.raison_sociale, 'Client non renseigné') AS nom, COALESCE(SUM(v.montant_ttc),0)::float AS m
       FROM ventes v LEFT JOIN clients_complet c ON c.id = v.client_id
-      WHERE v.date_vente::date BETWEEN $1 AND $2 AND v.statut <> 'annule'
+      WHERE v.date_vente::date BETWEEN $1 AND $2 AND v.statut <> 'annule'${filtreVentes(role, 'v')}
       GROUP BY 1 ORDER BY 2 DESC LIMIT 1`,
     texte: (r, p) => (r.nom ? `Meilleur client ${p.libelle} : ${r.nom}, ${fcfa(r.m)} FCFA TTC.` : `Aucune vente sur la période ${p.libelle}.`) },
   { id: 'ventes_encaisser', nom: 'Ventes - à encaisser', motif: '/api/vente', rx: /encaiss|impaye|solde|a payer|creance/,
-    sql: "SELECT COUNT(*)::int AS n FROM ventes WHERE statut <> 'annule' AND COALESCE(solde_restant, 0) > 0",
+    sql: (role) => "SELECT COUNT(*)::int AS n FROM ventes WHERE statut <> 'annule' AND COALESCE(solde_restant, 0) > 0" + filtreVentes(role, 'ventes'),
     texte: (r) => `${r.n} vente(s) avec un solde à encaisser.` },
   { id: 'nc', nom: 'Non-conformités', motif: '/api/non-conformites', rx: /non.?conform|\bnc\b|qualit/,
-    sql: "SELECT COUNT(*)::int AS n FROM non_conformites WHERE statut NOT IN ('clos','annule')",
+    sql: (role) => "SELECT COUNT(*)::int AS n FROM non_conformites WHERE statut NOT IN ('clos','annule')" + filtreNC(role),
     texte: (r) => `${r.n} non-conformité(s) ouverte(s).` },
   { id: 'alertes', nom: 'Alertes', motif: '/api/alertes', rx: /alerte/,
     sql: "SELECT COUNT(*)::int AS n FROM alertes WHERE lue = false",
@@ -132,12 +148,12 @@ async function graphique(role, s, periode) {
   if (!source) {
     return { text: "Vous n'avez pas accès aux données nécessaires à ce graphique avec votre rôle. Adressez-vous à un administrateur." };
   }
-  const serie = await serieGraphique(source, periode);
+  const serie = await serieGraphique(source, periode, role);
   return { text: `Graphique : ${serie.title}.`, graph: serie };
 }
 
 // Serie pour un graphique : par jour, ou par mois si la periode depasse 62 jours
-async function serieGraphique(source, periode) {
+async function serieGraphique(source, periode, role = '') {
   const table = source === 'achats' ? 'commandes_achat' : 'ventes';
   const colDate = source === 'achats' ? 'date_commande' : 'date_vente';
   const jours = (new Date(periode.fin) - new Date(periode.debut)) / 86400000 + 1;
@@ -146,7 +162,7 @@ async function serieGraphique(source, periode) {
   // Pour les ventes, on ajoute le montant encaisse (deuxieme courbe, comme les avoirs dans LEINAD)
   const encaisse = source === 'ventes' ? ', COALESCE(SUM(montant_paye),0)::float AS e' : '';
   const sql = `SELECT ${regroupement} AS cle, COALESCE(SUM(montant_ttc),0)::float AS v${encaisse} FROM ${table}
-               WHERE ${colDate}::date BETWEEN $1 AND $2 AND statut <> 'annule'
+               WHERE ${colDate}::date BETWEEN $1 AND $2 AND statut <> 'annule'${source === 'ventes' ? filtreVentes(role, 'ventes') : ''}
                GROUP BY 1 ORDER BY 1`;
   const { rows } = await db.query(sql, [periode.debut, periode.fin]);
   const title = `${source === 'achats' ? 'Achats' : 'Ventes'} (TTC) — ${periode.libelle}`;
@@ -165,34 +181,34 @@ async function kpisPour(role, p) {
     const out = { periode: periode.libelle, ca: null, ventes: null, achats: null, commandes: null, graph: null,
       produits: null, paiements: null, statuts: null, encaisse: null, clients: null, points: null };
     if (accesA(role, '/api/vente')) {
-      const { rows } = await db.query("SELECT COUNT(*)::int AS n, COALESCE(SUM(montant_ttc),0)::float AS m FROM ventes WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'", [periode.debut, periode.fin]);
+      const { rows } = await db.query("SELECT COUNT(*)::int AS n, COALESCE(SUM(montant_ttc),0)::float AS m FROM ventes WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'" + filtreVentes(role, 'ventes'), [periode.debut, periode.fin]);
       out.ca = Math.round(rows[0].m); out.ventes = rows[0].n;
-      out.graph = await serieGraphique('ventes', periode);
+      out.graph = await serieGraphique('ventes', periode, role);
       // Produits les plus vendus (chiffre d'affaires TTC par designation)
       const top = await db.query(`SELECT l.designation AS nom, COALESCE(SUM(l.montant_ttc),0)::float AS v
         FROM lignes_vente l JOIN ventes v ON v.id = l.vente_id
-        WHERE v.date_vente::date BETWEEN $1 AND $2 AND v.statut <> 'annule'
+        WHERE v.date_vente::date BETWEEN $1 AND $2 AND v.statut <> 'annule'${filtreVentes(role, 'v')}${filtreLignes(role)}
         GROUP BY l.designation ORDER BY 2 DESC LIMIT 5`, [periode.debut, periode.fin]);
       out.produits = top.rows.map((r) => ({ nom: r.nom, valeur: Math.round(r.v) }));
       // Meilleurs clients (chiffre d'affaires TTC par client)
       const cli = await db.query(`SELECT COALESCE(c.raison_sociale, 'Client non renseigné') AS nom, COALESCE(SUM(v.montant_ttc),0)::float AS v
         FROM ventes v LEFT JOIN clients_complet c ON c.id = v.client_id
-        WHERE v.date_vente::date BETWEEN $1 AND $2 AND v.statut <> 'annule'
+        WHERE v.date_vente::date BETWEEN $1 AND $2 AND v.statut <> 'annule'${filtreVentes(role, 'v')}
         GROUP BY 1 ORDER BY 2 DESC LIMIT 5`, [periode.debut, periode.fin]);
       out.clients = cli.rows.map((r) => ({ nom: r.nom, valeur: Math.round(r.v) }));
       // Modes de paiement
       const pay = await db.query(`SELECT COALESCE(mode_paiement, 'non renseigné') AS nom, COALESCE(SUM(montant_ttc),0)::float AS v
-        FROM ventes WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'
+        FROM ventes WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'${filtreVentes(role, 'ventes')}
         GROUP BY 1 ORDER BY 2 DESC`, [periode.debut, periode.fin]);
       out.paiements = pay.rows.map((r) => ({ nom: r.nom, valeur: Math.round(r.v) }));
       // Statut des ventes (nombre de ventes par statut), comme la carte « Certification FNE » de LEINAD
       const etats = { brouillon: 'Brouillon', confirme: 'Confirmées', livre: 'Livrées', facture: 'Facturées', paye: 'Payées', annule: 'Annulées' };
       const st = await db.query(`SELECT statut, COUNT(*)::int AS n FROM ventes
-        WHERE date_vente::date BETWEEN $1 AND $2 GROUP BY statut ORDER BY 2 DESC`, [periode.debut, periode.fin]);
+        WHERE date_vente::date BETWEEN $1 AND $2${filtreVentes(role, 'ventes')} GROUP BY statut ORDER BY 2 DESC`, [periode.debut, periode.fin]);
       out.statuts = st.rows.map((r) => ({ nom: etats[r.statut] || r.statut, valeur: r.n }));
       // Montant encaisse, en plus du chiffre d'affaires
       const enc = await db.query(`SELECT COALESCE(SUM(montant_paye),0)::float AS e FROM ventes
-        WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'`, [periode.debut, periode.fin]);
+        WHERE date_vente::date BETWEEN $1 AND $2 AND statut <> 'annule'${filtreVentes(role, 'ventes')}`, [periode.debut, periode.fin]);
       out.encaisse = Math.round(enc.rows[0].e);
       // Points clés
       const meilleur = out.graph && out.graph.values.length
@@ -375,7 +391,8 @@ router.post('/ask', auth, async (req, res) => {
         continue;
       }
       try {
-        const { rows } = await db.query(sujet.sql, sujet.periode ? [periode.debut, periode.fin] : []);
+        const sql = typeof sujet.sql === 'function' ? sujet.sql(role) : sujet.sql;
+        const { rows } = await db.query(sql, sujet.periode ? [periode.debut, periode.fin] : []);
         lignes.push(sujet.texte(rows[0] || {}, periode));
       } catch (e) {
         console.error('[ASSISTANT] sujet', sujet.id, e.message);
