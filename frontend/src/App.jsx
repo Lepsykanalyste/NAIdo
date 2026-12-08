@@ -14,7 +14,7 @@ import ReinitialiserMdp from './pages/ReinitialiserMdp';
 
 // AT3 : le régleur et l'opérateur d'extrusion sont la même personne : les comptes régleur arrivent sur l'écran opérateur
 const ROLES_OPERATEUR = ['operateur','operateur_ext','operateur_sou','operateur_imp','operateur_dec','regleur','technicien_regleur'];
-const ROLES_CHEF = ['chef_atelier','super_admin','directeur','commercial','magasinier',
+const ROLES_CHEF = ['chef_atelier','super_admin','directeur','commercial','commercial_at3','magasinier',
                     'magasinier_at3','magasinier_central','achat','vente','qhse','technicien',
                     'rh','responsable_qhse','responsable_rh',
                     'controleur_qualite','comptable','responsable_stock','technicien_gmao','emballeur','magasinier_mp','transitaire'];

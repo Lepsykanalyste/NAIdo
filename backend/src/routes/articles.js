@@ -64,6 +64,7 @@ router.get('/', auth, async (req, res) => {
     `;
     const params = [];
     if (exclure_mp==='true') q += ` AND a.type_article!='matiere_premiere'`;
+    if (req.user.role === 'commercial_at3') q += ` AND a.type_article='produit_fini'`;
     if (famille_id) { params.push(famille_id); q+=` AND a.famille_id=$${params.length}`; }
     if (type_article) { params.push(type_article); q+=` AND a.type_article=$${params.length}`; }
     if (search) {
@@ -79,6 +80,10 @@ router.get('/', auth, async (req, res) => {
 // GET /api/articles/:id
 router.get('/:id', auth, async (req, res) => {
   try {
+    if (req.user.role === 'commercial_at3') {
+      const { rows: t } = await db.query('SELECT type_article FROM articles WHERE id=$1', [req.params.id]);
+      if (!t.length || t[0].type_article !== 'produit_fini') return res.status(404).json({ error: 'Article introuvable' });
+    }
     const { rows } = await db.query(`
       SELECT a.*, f.libelle AS famille_libelle,
         um.code AS unite_code, um.libelle AS unite_libelle,
@@ -108,6 +113,7 @@ router.post('/', auth, handleUploadOrJSON, async (req, res) => {
   try {
     const d = req.body;
     if (!d.code||!d.designation) return res.status(400).json({ error:'Code et désignation requis' });
+    if (req.user.role === 'commercial_at3') d.type_article = 'produit_fini';
 
     const { rows } = await db.query(`
       INSERT INTO articles (
@@ -234,6 +240,11 @@ router.put('/:id', auth, handleUploadOrJSON, async (req, res) => {
 
     addIf('designation',d.designation);
     // famille_id et unite_mesure_id gérés plus bas avec parseInt
+    if (req.user.role === 'commercial_at3') {
+      const { rows: t } = await db.query('SELECT type_article FROM articles WHERE id=$1', [req.params.id]);
+      if (!t.length || t[0].type_article !== 'produit_fini') return res.status(403).json({ error: 'Vous ne pouvez modifier que les articles produits' });
+      d.type_article = 'produit_fini';
+    }
     addIf('type_article',d.type_article);
     addIf('couleur',d.couleur,v=>v||null);
     addIf('fournisseur',d.fournisseur,v=>v||null);

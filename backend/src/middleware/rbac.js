@@ -63,6 +63,11 @@ const ARRIVAGES_ROLES = ['magasinier', 'magasinier_at3', 'magasinier_central', '
 const cheminCommercial = (m, c) => m === 'POST' && /^\/api\/bc\/[^/]+\/transformer-df$/.test(c);
 const cheminReception = (m, c) => (m === 'PUT' && /^\/api\/achat\/commandes\/[^/]+\/receptionner$/.test(c))
   || (m === 'GET' && (c === '/api/achat/commandes' || /^\/api\/achat\/commandes\/[^/]+(\/receptions)?$/.test(c) || /^\/api\/achat\/receptions\/[^/]+\/pdf$/.test(c)));
+// Commercial AT3 : articles produits (lecture, creation, modification ; la route ne laisse passer que les produits finis)
+// et alertes stock de l'AT3 (filtre dans la route). Le role commercial reste inchange.
+const cheminCommercialAT3 = (m, c) => (m === 'GET' && /^\/api\/articles(\/[^/]+(\/composition)?)?$/.test(c))
+  || (['POST', 'PUT'].includes(m) && /^\/api\/articles(\/[^/]+)?$/.test(c))
+  || (m === 'GET' && (c === '/api/achat/articles-stock-bas' || c === '/api/ateliers' || c.startsWith('/api/referentiels')));
 function decider(roleBrut, methode, chemin) {
   const role = normaliserRole(roleBrut);
   if (role === 'super_admin') return { autorise: true, raison: 'super_admin' };
@@ -71,6 +76,7 @@ function decider(roleBrut, methode, chemin) {
   // Espaces personnels : chaque utilisateur connecte ne voit que ses propres donnees (notifications de son role, photo, signature, compte mail)
   if (PERSONNELS.some((m) => correspond(m, chemin))) return { autorise: true, raison: 'espace personnel' };
   if (role === 'transitaire' && cheminTransit(String(methode).toUpperCase(), chemin)) return { autorise: true, raison: 'transitaire (export)' };
+  if (role === 'commercial_at3' && cheminCommercialAT3(String(methode).toUpperCase(), chemin)) return { autorise: true, raison: 'commercial AT3 : articles produits et stock AT3' };
   if (role === 'magasinier_mp' && cheminReception(String(methode).toUpperCase(), chemin)) return { autorise: true, raison: 'magasin MP : reception' };
   if (role === 'commercial' && cheminCommercial(String(methode).toUpperCase(), chemin)) return { autorise: true, raison: 'commercial : demande de fabrication' };
   if (NC_ROLES.includes(role) && /^\/api\/nc-matiere(\/|$)/.test(chemin)) return { autorise: true, raison: 'non-conformites matieres' };

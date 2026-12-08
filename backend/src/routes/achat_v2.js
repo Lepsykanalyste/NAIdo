@@ -497,7 +497,13 @@ router.get('/dashboard', auth, async (req, res) => {
 });
 
 router.get('/articles-stock-bas', auth, async (req, res) => {
-  try { res.json((await db.query(SQL_STOCK_BAS)).rows); } catch (e) { err(res, e, 'Erreur articles sous stock mini'); }
+  try {
+    // commercial_at3 : seulement les articles de l'atelier AT3
+    const sql = req.user.role === 'commercial_at3'
+      ? SQL_STOCK_BAS.replace('WHERE a.actif = true', "WHERE a.actif = true AND a.atelier_production_id IN (SELECT id FROM ateliers WHERE UPPER(code)='AT3' OR UPPER(parent_code)='AT3' OR libelle ILIKE '%atelier 3%')")
+      : SQL_STOCK_BAS;
+    res.json((await db.query(sql)).rows);
+  } catch (e) { err(res, e, 'Erreur articles sous stock mini'); }
 });
 
 // Prix moyen PONDERE par les quantites recues
