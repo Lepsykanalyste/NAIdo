@@ -66,7 +66,48 @@ from qhse_routes import (
     get_accidents_list, get_habilitations_list
 )
 
+import json as _json_journal
+from starlette.middleware.base import BaseHTTPMiddleware as _BaseHTTPMiddleware
+
+class JournalMiddleware(_BaseHTTPMiddleware):
+    """Journal d'activite (table logs_activite) : chaque ecriture aboutie (POST/PUT/PATCH/DELETE)
+    est enregistree pour l'utilisateur qui l'a faite. Le super administrateur n'est jamais enregistre."""
+    IGNORES = ("/api/notifications", "/api/assistant", "/api/preferences", "/api/alertes", "/api/ia", "/api/profil", "/api/mail")
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if request.method not in ("POST", "PUT", "PATCH", "DELETE") or response.status_code >= 400:
+            return response
+        chemin = request.url.path
+        if any(chemin == p or chemin.startswith(p + "/") for p in self.IGNORES):
+            return response
+        h = request.headers.get("authorization", "")
+        if not h.lower().startswith("bearer "):
+            return response
+        try:
+            payload = jwt.decode(h[7:], os.environ.get("JWT_SECRET", ""), algorithms=["HS256"])
+        except Exception:
+            return response
+        if payload.get("role") == "super_admin" or pool is None:
+            return response
+        segs = chemin.split("/")
+        try:
+            async with pool.acquire() as conn:
+                await conn.execute(
+                    "INSERT INTO logs_activite (utilisateur_id, action, module, ressource_id, details, ip_address) VALUES ($1,$2,$3,$4,$5,$6)",
+                    str(payload.get("id") or "") or None,
+                    f"{request.method} {chemin}",
+                    segs[2] if len(segs) > 2 else None,
+                    None,
+                    _json_journal.dumps({"statut": response.status_code, "login": payload.get("login"), "role": payload.get("role")}),
+                    request.client.host if request.client else None,
+                )
+        except Exception as e:
+            print(f"[JOURNAL] enregistrement impossible : {e}", flush=True)
+        return response
+
 app.add_middleware(RbacMiddleware)   # controle d'acces par role (permissions.json), place avant CORS pour que les refus portent les en-tetes CORS
+app.add_middleware(JournalMiddleware)
 app.add_middleware(CORSMiddleware, allow_origins=[os.environ.get("FRONTEND_URL")] if os.environ.get("FRONTEND_URL") else [], allow_methods=["*"], allow_headers=["Authorization", "Content-Type"])
 
 # ── AUTH ───────────────────────────────────────────────────────
@@ -281,6 +322,8 @@ async def create_article(payload: dict, user=Depends(get_current_user)):
 
 @app.put("/api/articles/{article_id}")
 async def update_article(article_id: str, payload: dict, user=Depends(get_current_user)):
+    if user.get("role") not in ("super_admin", "directeur", "chef_atelier"):
+        raise HTTPException(403, "Seuls les administrateurs peuvent modifier un article")
     async with pool.acquire() as conn:
         d = payload
         sets, vals = [], []
@@ -342,6 +385,8 @@ async def update_article(article_id: str, payload: dict, user=Depends(get_curren
 
 @app.delete("/api/articles/{article_id}")
 async def delete_article(article_id: str, user=Depends(get_current_user)):
+    if user.get("role") not in ("super_admin", "directeur", "chef_atelier"):
+        raise HTTPException(403, "Seuls les administrateurs peuvent supprimer un article")
     async with pool.acquire() as conn:
         await conn.execute("UPDATE articles SET actif=false WHERE id=$1", article_id)
         return {"success": True}

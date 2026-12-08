@@ -153,6 +153,7 @@ const MENU = [
   { id:'alertes',     label:'Alertes',             icon:'alertes',     color:'#dc2626' },
 
 
+  { id:'journal',     label:'Journal',             icon:'file-text',   color:'#475569' },
   { id:'parametres',  label:'⚙ Paramètres', icon:'settings', color:'#1e1b4b' },
   { id:'referentiels',label:'Référentiels',        icon:'articles',    color:'#6b7280' },
 ];
@@ -197,7 +198,7 @@ const flechePerso = { background:'#1f2937', border:'1px solid #374151', color:'#
 function menuPourMoi(menu, ecrans) {
   if (!ecrans || ecrans.tout) return menu;
   const voir = new Set(ecrans.ecrans);
-  const filtre = menu.filter(i => i.id.startsWith('separator') || voir.has(i.id));
+  const filtre = menu.filter(i => i.id.startsWith('separator') || voir.has(i.id) || i.id === 'journal');
   return filtre.filter((item, idx) => {
     if (!item.id.startsWith('separator')) return true;
     const suivant = filtre[idx + 1];
@@ -210,8 +211,8 @@ function getMenuFiltre(role) {
   // Paramètres : reserve au super administrateur, invisible pour les autres roles
   const sansParametres = liste => (role === 'super_admin' ? liste : liste.filter(item => item.id !== 'parametres'));
   if (autorise === null) return sansParametres(MENU); // super_admin et directeur voient tout
-  if (!autorise) return sansParametres(MENU.filter(item => ['dashboard', 'alertes'].includes(item.id))); // role inconnu : acces minimal
-  return sansParametres(MENU.filter(item => autorise.includes(item.id)));
+  if (!autorise) return sansParametres(MENU.filter(item => ['dashboard', 'alertes', 'journal'].includes(item.id))); // role inconnu : acces minimal
+  return sansParametres(MENU.filter(item => autorise.includes(item.id) || item.id === 'journal'));
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -3678,6 +3679,8 @@ function Articles({ typeFixe = null } = {}) {
   const [detail, setDetail] = useState(null);
   const [modeEditArt, setModeEditArt] = useState(false);
   const [editArtId, setEditArtId] = useState(null);
+  const { user: userArt } = useAuth();
+  const estAdminArt = ['super_admin','directeur','chef_atelier'].includes(userArt?.role);
   const [composition, setComposition] = useState([]);
   const [newComp, setNewComp] = useState({ mp_id:'', quantite:'', unite_id:'', pct:'' });
   const [form, setForm] = useState({
@@ -4169,11 +4172,11 @@ function Articles({ typeFixe = null } = {}) {
                         style={{ background:'#f5f3ff', color:'#7e22ce', border:'1px solid #c4b5fd', padding:'5px 10px', borderRadius:6, cursor:'pointer', fontSize:11, fontWeight:600 }}>
                         {detail?.id===a.id ? '▲' : '👁'}
                       </button>
-                      <button onClick={() => modifierArticle(a)}
+                      {estAdminArt && <button onClick={() => modifierArticle(a)}
                         style={{ background:'#fef3c7', color:'#92400e', border:'1px solid #fde68a', padding:'5px 10px', borderRadius:6, cursor:'pointer', fontSize:11, fontWeight:700 }}>
                         ✏ Modifier
-                      </button>
-                      <button onClick={async e => {
+                      </button>}
+                      {estAdminArt && <button onClick={async e => {
                           e.stopPropagation();
                           if (!(await confirmer('Supprimer "'+a.designation+'" ?'))) return;
                           try { await axios.delete(`${API}/articles/${a.id}`); toast.success('Supprimé'); setDetail(null); chargerArticles(); }
@@ -4181,7 +4184,7 @@ function Articles({ typeFixe = null } = {}) {
                         }}
                         style={{ background:'#fee2e2', color:'#dc2626', border:'1px solid #fca5a5', padding:'5px 10px', borderRadius:6, cursor:'pointer', fontSize:11, fontWeight:600 }}>
                         ✕
-                      </button>
+                      </button>}
                     </div>
                   </td>
                 </tr>
@@ -4623,11 +4626,11 @@ function MatieresPremières() {
                       style={{ background:'#dbeafe', color:'#1d4ed8', border:'none', padding:'4px 10px', borderRadius:6, cursor:'pointer', fontSize:11, fontWeight:600 }}>
                       {detail?.id===m.id ? '▲ Fermer' : '▼ Voir'}
                     </button>
-                    <button onClick={e => { e.stopPropagation(); modifierMP(m); }}
+                    {estAdminArt && <button onClick={e => { e.stopPropagation(); modifierMP(m); }}
                       style={{ background:'#fef3c7', color:'#92400e', border:'none', padding:'4px 10px', borderRadius:6, cursor:'pointer', fontSize:11, fontWeight:600 }}>
                       ✏ Modifier
-                    </button>
-                    <button onClick={async e => {
+                    </button>}
+                    {estAdminArt && <button onClick={async e => {
                         e.stopPropagation();
                         if (!(await confirmer('Supprimer "'+m.designation+'" ?'))) return;
                         try { await axios.delete(`${API}/articles/${m.id}`); toast.success('Supprimé'); setDetail(null); charger(); }
@@ -4635,7 +4638,7 @@ function MatieresPremières() {
                       }}
                       style={{ background:'#fee2e2', color:'#dc2626', border:'none', padding:'4px 10px', borderRadius:6, cursor:'pointer', fontSize:11, fontWeight:600 }}>
                       ✕ Suppr.
-                    </button>
+                    </button>}
                   </div>
                 </td>
               </tr>
@@ -7020,7 +7023,7 @@ function Utilisateurs() {
         </div>
       )}
 
-      {showJournal && <JournalActivite onFermer={()=>setShowJournal(false)} />}
+      {showJournal && <JournalActivite admin onFermer={()=>setShowJournal(false)} />}
       {/* Modal reset mot de passe */}
       {showReset && (
         <div style={{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(0,0,0,0.5)',zIndex:1001,display:'flex',alignItems:'center',justifyContent:'center'}}>
@@ -8825,7 +8828,7 @@ export default function ChefAtelier() {
         // Rediriger si pas accès au module actuel
         if (data.permissions && !data.is_super_admin) {
           const allowed = Object.keys(data.permissions).filter(k=>data.permissions[k]?.voir);
-          if (!allowed.includes(ongletActif) && !allowed.includes('*')) {
+          if (!allowed.includes(ongletActif) && !allowed.includes('*') && ongletActif !== 'journal') {
             setOngletActif(allowed[0] || 'dashboard');
           }
         }
@@ -9181,6 +9184,7 @@ function OrdresLivraison() {
       case 'users': return <Utilisateurs />;
       case 'import': return <ImportSage />;
       case 'alertes': return <Alertes onOuvrir={setOngletActif} />;
+      case 'journal': return <JournalActivite admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} embarque />;
       case 'at3flux': return <Atelier3Flux />;
       case 'dbm': return <DBM_StockAT3 />;
       case 'stock_at3': return <ModuleStockAT3 />;

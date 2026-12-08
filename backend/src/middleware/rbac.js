@@ -35,7 +35,7 @@ const correspond = (motif, chemin) => {              // motif = debut du chemin,
 };
 // Fixe dans le code (ne depend pas de la base) : ouvert a tout utilisateur connecte
 // L'assistant filtre lui-meme chaque sujet avec decider() : il est ouvert a tout connecte
-const PERSONNELS = ['/api/notifications', '/api/profil', '/api/mail', '/api/assistant', '/api/preferences', '/api/suggestions'];
+const PERSONNELS = ['/api/notifications', '/api/profil', '/api/mail', '/api/assistant', '/api/preferences', '/api/suggestions', '/api/journal/moi'];
 const estLecture = (m) => ['GET', 'HEAD', 'OPTIONS'].includes(String(m).toUpperCase());
 const methodeOk = (regle, m) => !regle.methodes || regle.methodes.includes(String(m).toUpperCase());
 // AT3 : le régleur et l'opérateur d'extrusion sont la même personne : les comptes régleur ont les droits de l'opérateur d'extrusion
