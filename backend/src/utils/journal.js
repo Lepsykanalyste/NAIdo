@@ -5,7 +5,8 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
 // Modules sans interet pour l'administration (mises a jour automatiques, messages, preferences)
-const IGNORES = ['/api/notifications', '/api/assistant', '/api/preferences', '/api/alertes', '/api/ia', '/api/profil', '/api/mail'];
+const IGNORES = ['/api/notifications', '/api/assistant', '/api/preferences', '/api/alertes', '/api/ia', '/api/profil', '/api/mail',
+  '/api/auth/login', '/api/suggestions/mes'];   // login : deja journalise (Connexion) ; marquage des reponses vues : sans interet
 
 // Objets dont on affiche le numero ou le nom dans la colonne Cible (module -> table et libelle)
 const TABLES_CIBLE = {
