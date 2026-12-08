@@ -149,12 +149,12 @@ export default function Login() {
   const css = `
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@300;400;600&display=swap');
     .nai-root{position:fixed;inset:0;background:#f0f4ff;font-family:'Syne',sans-serif;color:#0a1628;overflow:hidden;}
-    .nai-grid{position:fixed;inset:0;z-index:1;background-image:linear-gradient(rgba(26,107,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(26,107,255,0.06) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+    .nai-grid{position:fixed;inset:0;z-index:1;background-image:radial-gradient(rgba(26,107,255,0.16) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 35%,transparent 80%);pointer-events:none;}
     .nai-vignette{position:fixed;inset:0;z-index:2;background:radial-gradient(ellipse at center,transparent 60%,rgba(26,107,255,0.04) 100%);pointer-events:none;}
     .nai-glow-b{position:fixed;top:-15%;left:-10%;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(26,107,255,0.12) 0%,transparent 70%);z-index:1;pointer-events:none;animation:drift 12s ease-in-out infinite alternate;}
     .nai-glow-r{position:fixed;bottom:-15%;right:-10%;width:450px;height:450px;border-radius:50%;background:radial-gradient(circle,rgba(255,45,75,0.1) 0%,transparent 70%);z-index:1;pointer-events:none;animation:drift 10s ease-in-out infinite alternate-reverse;}
-    .nai-scan{position:fixed;top:-100%;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(26,107,255,0.2),rgba(255,45,75,0.2),transparent);z-index:3;animation:scan 9s linear infinite;pointer-events:none;}
-    @keyframes scan{0%{top:-5%}100%{top:105%}}
+    .nai-aurora{position:fixed;inset:-25%;z-index:1;background:conic-gradient(from 0deg at 50% 50%,rgba(26,107,255,0.11),rgba(255,45,75,0.06),rgba(107,164,255,0.11),rgba(26,107,255,0.11));filter:blur(70px);animation:aurora 24s linear infinite;pointer-events:none;}
+    @keyframes aurora{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     @keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(30px,20px)}}
     .nai-corner{position:fixed;font-family:'Orbitron',monospace;font-size:0.5rem;letter-spacing:0.18em;text-transform:uppercase;pointer-events:none;z-index:10;line-height:1.8;}
     .nai-corner.tl{top:1.4rem;left:1.4rem;color:rgba(26,107,255,0.5);}
@@ -200,11 +200,11 @@ export default function Login() {
       <style>{css}</style>
       <div className="nai-root">
         <canvas ref={canvasRef} style={{position:'fixed',inset:0,zIndex:0}}/>
+        <div className="nai-aurora"/>
         <div className="nai-grid"/>
         <div className="nai-vignette"/>
         <div className="nai-glow-b"/>
         <div className="nai-glow-r"/>
-        <div className="nai-scan"/>
 
         <span className="nai-corner tl">SYS // NAIDO-MES<br/>ATELIER — ACTIF</span>
         <span className="nai-corner tr">SESSION<br/>SÉCURISÉE</span>
@@ -267,7 +267,7 @@ export default function Login() {
 
             <div className="nai-status">
               <div className="nai-dot-wrap"><span className="nai-dot"/><span>Système opérationnel</span></div>
-              <div className="nai-version">v3.1.0</div>
+              <div className="nai-version">V1</div>
             </div>
           </div>
         </div>
