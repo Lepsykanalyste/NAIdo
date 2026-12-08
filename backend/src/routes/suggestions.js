@@ -78,9 +78,9 @@ router.patch('/:id', auth, async (req, res) => {
       `UPDATE suggestions
          SET statut = $1,
              traite_par = $2,
-             traite_at = CASE WHEN $1 = 'nouvelle' THEN NULL ELSE NOW() END
+             traite_at = CASE WHEN $4::boolean THEN NULL ELSE NOW() END
        WHERE id = $3`,
-      [statut, statut === 'nouvelle' ? null : String(req.user?.id || ''), req.params.id]
+      [statut, statut === 'nouvelle' ? null : String(req.user?.id || ''), req.params.id, statut === 'nouvelle']
     );
     if (!rowCount) return res.status(404).json({ error: 'Suggestion introuvable' });
     res.json({ ok: true });
