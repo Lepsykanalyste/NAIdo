@@ -71,7 +71,7 @@ router.get('/', auth, async (req, res) => {
       params.push(`%${search}%`);
       q+=` AND (a.code ILIKE $${params.length} OR a.designation ILIKE $${params.length} OR COALESCE(a.fournisseur,'') ILIKE $${params.length})`;
     }
-    q+=' GROUP BY a.id,f.libelle,f.code,um.code,um.libelle ORDER BY a.type_article,a.code';
+    q+=' GROUP BY a.id,f.libelle,f.code,sf.code,sf.libelle,um.code,um.libelle ORDER BY a.type_article,a.code';
     const { rows } = await db.query(q, params);
     res.json(rows);
   } catch(err) { console.error('GET articles:',err.message); res.status(500).json({ error:err.message }); }
