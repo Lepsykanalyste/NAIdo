@@ -78,7 +78,7 @@ function decider(roleBrut, methode, chemin) {
   if (role === 'super_admin') return { autorise: true, raison: 'super_admin' };
   if (POLITIQUE.super_admin_seulement.some((r) => methodeOk(r, methode) && correspond(r.motif, chemin))) return { autorise: false, raison: 'reserve au super_admin' };
   // commercial_at3 : tableaux de bord (KPI, GMAO, RH, QHSE, stock global) et assistant IA fermes meme s'ils sont ouverts a tous
-  if (role === 'commercial_at3' && /^\/api\/(kpi|gmao|rh|qhse|stock\/resume|assistant|ia|direction|couts-of|rapports|rapports-journaliers)(\/|$)/.test(chemin)) return { autorise: false, raison: 'hors perimetre commercial AT3' };
+  if (role === 'commercial_at3' && /^\/api\/(kpi|gmao|rh|qhse|stock\/resume|ia|direction|couts-of|rapports|rapports-journaliers)(\/|$)/.test(chemin)) return { autorise: false, raison: 'hors perimetre commercial AT3' };
   if (POLITIQUE.tous_connectes.some((r) => methodeOk(r, methode) && correspond(r.motif, chemin))) return { autorise: true, raison: 'tous connectes' };
   // Espaces personnels : chaque utilisateur connecte ne voit que ses propres donnees (notifications de son role, photo, signature, compte mail)
   if (PERSONNELS.some((m) => correspond(m, chemin))) return { autorise: true, raison: 'espace personnel' };
