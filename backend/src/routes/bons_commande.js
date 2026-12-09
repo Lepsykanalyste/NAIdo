@@ -52,14 +52,19 @@ router.post('/', auth, uploadBcClient.single('fichier_bc'), async (req, res) => 
   lignes = lignes.filter(l => l && l.article_id);
   if (!lignes.length) return res.status(400).json({ error: 'Ajoutez au moins un article' });
 
+  // Prix unitaires HT ; la TVA s'applique au total (taux par défaut 18 %)
+  const taux = b.taux_tva !== undefined && b.taux_tva !== '' ? parseFloat(b.taux_tva) : 18;
   const lignesCalc = lignes.map((l, i) => {
     const kg = parseFloat(l.quantite_kg) || 0;
     const pcs = parseInt(l.quantite_pieces) || 0;
     const pu = parseFloat(l.prix_unitaire_fcfa) || 0;
-    const montant = pu ? (pcs ? pcs * pu : kg * pu) : 0;
-    return { article_id: l.article_id, kg: kg || null, pcs: pcs || null, pu: pu || null, montant, ordre: i };
+    const ht = pu ? (pcs ? pcs * pu : kg * pu) : 0;
+    const tva = ht * taux / 100;
+    return { article_id: l.article_id, kg: kg || null, pcs: pcs || null, pu: pu || null, ht, tva, ttc: ht + tva, ordre: i };
   });
-  const total = lignesCalc.reduce((s, l) => s + l.montant, 0);
+  const totalHt = lignesCalc.reduce((s, l) => s + l.ht, 0);
+  const totalTva = lignesCalc.reduce((s, l) => s + l.tva, 0);
+  const totalTtc = totalHt + totalTva;
   const sommeKg = lignesCalc.reduce((s, l) => s + (l.kg || 0), 0) || null;
   const sommePcs = lignesCalc.reduce((s, l) => s + (l.pcs || 0), 0) || null;
   const premiere = lignesCalc[0];
@@ -71,20 +76,21 @@ router.post('/', auth, uploadBcClient.single('fichier_bc'), async (req, res) => 
       INSERT INTO bons_commande (client_id, article_id, quantite, quantite_pieces,
         prix_unitaire_fcfa, montant_total_fcfa, date_livraison_souhaitee,
         adresse_livraison, reference_client, notes, commercial_id, statut,
-        bc_client_fichier, bc_client_a_venir)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'recu',$12,$13) RETURNING *
+        bc_client_fichier, bc_client_a_venir, taux_tva, montant_ht, montant_tva)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'recu',$12,$13,$14,$15,$16) RETURNING *
     `, [b.client_id||null, premiere.article_id, sommeKg, sommePcs,
-        lignesCalc.length === 1 ? premiere.pu : null, total || null, b.date_livraison_souhaitee||null,
+        lignesCalc.length === 1 ? premiere.pu : null, totalTtc || null, b.date_livraison_souhaitee||null,
         b.adresse_livraison||null, b.reference_client||null, b.notes||null, req.user.id,
-        req.file ? '/uploads/bc_client/' + req.file.filename : null, !req.file && aVenir]);
+        req.file ? '/uploads/bc_client/' + req.file.filename : null, !req.file && aVenir,
+        taux, totalHt || null, totalTva || null]);
     const bc = rows[0];
     for (const l of lignesCalc) {
       const { rows: art } = await client.query('SELECT designation FROM articles WHERE id=$1', [l.article_id]);
       await client.query(`
         INSERT INTO bc_lignes (bc_id, article_id, designation, quantite_pieces, quantite_kg,
-          prix_unitaire_ht, montant_ht, montant_ttc, ordre)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8)`,
-        [bc.id, l.article_id, art[0]?.designation || null, l.pcs, l.kg, l.pu, l.montant, l.ordre]);
+          prix_unitaire_ht, taux_tva, montant_ht, montant_tva, montant_ttc, ordre)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [bc.id, l.article_id, art[0]?.designation || null, l.pcs, l.kg, l.pu, taux, l.ht, l.tva, l.ttc, l.ordre]);
     }
     await client.query('COMMIT');
     res.status(201).json(bc);

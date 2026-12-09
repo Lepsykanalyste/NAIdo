@@ -813,6 +813,16 @@ function GestionBC() {
   const LIGNE_BC_VIDE = {article_id:'',kg:'',pcs:'',pu:''};
   const [bcLignes, setBcLignes] = useState([LIGNE_BC_VIDE]);
   const majLigneBc = (i, patch) => setBcLignes(ls => ls.map((l, j) => j === i ? {...l, ...patch} : l));
+  const [bcTva, setBcTva] = useState('18');
+  // Prix unitaires HT ; TVA sur le total ; TTC = HT + TVA
+  const totauxBc = () => {
+    const ht = bcLignes.reduce((s, l) => {
+      const pu = parseFloat(l.pu) || 0; const pcs = parseInt(l.pcs) || 0;
+      return s + (pu ? (pcs ? pcs * pu : (parseFloat(l.kg) || 0) * pu) : 0);
+    }, 0);
+    const tva = ht * (parseFloat(bcTva) || 0) / 100;
+    return { ht, tva, ttc: ht + tva };
+  };
   const creerBC = async () => {
     if (!form.client_id) { toast.error('Client requis'); return; }
     const lignesValides = bcLignes.filter(l => l.article_id);
@@ -825,6 +835,7 @@ function GestionBC() {
       fd.append('lignes', JSON.stringify(lignesValides.map(l => ({
         article_id: l.article_id, quantite_kg: l.kg || null, quantite_pieces: l.pcs || null, prix_unitaire_fcfa: l.pu || null,
       }))));
+      fd.append('taux_tva', bcTva || '0');
       if (bcFichier) fd.append('fichier_bc', bcFichier);
       fd.append('bc_a_venir', bcAVenir ? 'true' : 'false');
       await axios.post(`${API}/bc`, fd);
@@ -931,7 +942,7 @@ function GestionBC() {
                 </select>
                 <input type="number" value={l.kg} onChange={e=>majLigneBc(i,{kg:e.target.value})} style={sel} placeholder="Qté kg"/>
                 <input type="number" value={l.pcs} onChange={e=>majLigneBc(i,{pcs:e.target.value})} style={sel} placeholder="Qté pièces"/>
-                <input type="number" value={l.pu} onChange={e=>majLigneBc(i,{pu:e.target.value})} style={sel} placeholder="Prix unitaire FCFA"/>
+                <input type="number" value={l.pu} onChange={e=>majLigneBc(i,{pu:e.target.value})} style={sel} placeholder="Prix unitaire HT FCFA"/>
                 <button type="button" disabled={bcLignes.length===1} onClick={()=>setBcLignes(ls=>ls.filter((_,j)=>j!==i))}
                   style={{background:'#fee2e2',color:'#dc2626',border:'none',borderRadius:6,padding:'6px 10px',cursor:bcLignes.length===1?'not-allowed':'pointer'}}>✕</button>
               </div>
@@ -939,7 +950,11 @@ function GestionBC() {
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
               <button type="button" onClick={()=>setBcLignes(ls=>[...ls,{article_id:'',kg:'',pcs:'',pu:''}])}
                 style={{background:'#e0f2fe',color:'#0369a1',border:'none',borderRadius:6,padding:'6px 12px',cursor:'pointer',fontWeight:600,fontSize:12}}>+ Ajouter un article</button>
-              <div style={{fontWeight:700,color:'#0369a1',fontSize:13}}>Total BC : {bcLignes.reduce((s,l)=>{const pu=parseFloat(l.pu)||0;const pcs=parseInt(l.pcs)||0;return s+(pu?(pcs?pcs*pu:(parseFloat(l.kg)||0)*pu):0);},0).toLocaleString('fr-FR')} FCFA</div>
+              <div style={{fontSize:13,color:'#374151',textAlign:'right',lineHeight:1.8}}>
+                <div>Total HT : <strong>{totauxBc().ht.toLocaleString('fr-FR')} FCFA</strong></div>
+                <div>TVA <input type="number" value={bcTva} onChange={e=>setBcTva(e.target.value)} style={{width:60,padding:'2px 4px',borderRadius:6,border:'1px solid #d1d5db'}}/> % : <strong>{totauxBc().tva.toLocaleString('fr-FR')} FCFA</strong></div>
+                <div style={{fontWeight:800,color:'#0369a1'}}>Total TTC : {totauxBc().ttc.toLocaleString('fr-FR')} FCFA</div>
+              </div>
             </div>
           </div>
           <div style={{marginTop:12,display:'flex',gap:16,alignItems:'center',flexWrap:'wrap'}}>
