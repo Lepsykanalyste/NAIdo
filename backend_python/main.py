@@ -310,10 +310,10 @@ async def create_article(payload: dict, user=Depends(get_current_user)):
                     stock_mini,dlc_jours,allergenes,points_ccp,
                     normes_iso,atelier_production_id,
                     composition,notes,actif,stock_maxi,fournisseur,reference_fournisseur,sous_famille_id,
-                    epaisseur_mm,soufflet_mm,avec_soufflet
+                    epaisseur_mm,soufflet_mm,avec_soufflet,densite
                 ) VALUES (
                     $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
-                    $15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,true,$28,$29,$30,$31,$32,$33,$34
+                    $15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,true,$28,$29,$30,$31,$32,$33,$34,$35
                 ) RETURNING id,code,designation,type_article
             """,
                 d["code"].upper().strip(),
@@ -350,6 +350,7 @@ async def create_article(payload: dict, user=Depends(get_current_user)):
                 num(d.get("epaisseur_mm")),
                 num(d.get("soufflet_mm")) if d.get("avec_soufflet") else None,
                 bool(d.get("avec_soufflet", False)),
+                num(d.get("densite")),
             )
             return dict(row)
         except asyncpg.UniqueViolationError:
@@ -397,6 +398,8 @@ async def update_article(article_id: str, payload: dict, user=Depends(get_curren
         if "poids_reel_kg" in d: add("poids_reel_kg", num(d["poids_reel_kg"]))
         if "poids_mandrin_kg" in d: add("poids_mandrin_kg", num(d["poids_mandrin_kg"]))
         if "avec_soufflet" in d: add("avec_soufflet", bool(d["avec_soufflet"]))
+        # Densité propre à l'article (vide = densité par défaut des paramètres)
+        if "densite" in d: add("densite", num(d["densite"]))
         if "soufflet_mm" in d: add("soufflet_mm", num(d["soufflet_mm"]) if d.get("avec_soufflet", True) else None)
         if "normes_iso" in d: add("normes_iso", d["normes_iso"] or None)
         if "notes" in d: add("notes", d["notes"] or None)
@@ -2547,8 +2550,8 @@ async def update_parametre(cle: str, payload: dict, user=Depends(get_current_use
             await conn.execute(
                 """UPDATE articles a
                       SET poids_theorique_kg = ROUND(((a.longueur_mm * (a.largeur_mm + CASE WHEN COALESCE(a.avec_soufflet, false) THEN 2 * COALESCE(a.soufflet_mm, 0) ELSE 0 END)
-                            * a.epaisseur_mm * $1::float8 / 1000000.0)
-                            * (CASE WHEN LOWER(um.code) = 'kg' THEN 1 ELSE 2 END))::numeric, 4)
+                            * a.epaisseur_mm * COALESCE(a.densite::float8, $1::float8) / 1000000.0)
+                            * (CASE WHEN UPPER(a.designation) LIKE '%HOUSSE%' OR UPPER(a.code) LIKE 'HOUS%' OR UPPER(a.designation) LIKE 'SAC%' OR UPPER(a.code) LIKE 'SAC%' THEN 2 ELSE 1 END))::numeric, 4)
                      FROM unites_mesure um, ateliers at
                     WHERE um.id = a.unite_mesure_id
                       AND at.id = a.atelier_production_id

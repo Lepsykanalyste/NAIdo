@@ -4,6 +4,18 @@ const db = require('../config/db');
 const { logoImg } = require('../utils/logoNai');
 const { auth } = require('../middleware/auth');
 const { pdfCommercial, nombre, date } = require('../utils/pdfBonAchat');
+const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
+
+// Pièce jointe du BC client (même dossier que les BC issus des devis)
+const uploadBcClient = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => { const d = path.join(__dirname, '../../uploads/bc_client'); fs.mkdirSync(d, { recursive: true }); cb(null, d); },
+    filename: (req, file, cb) => cb(null, Date.now() + '-' + Math.random().toString(36).slice(2) + path.extname(file.originalname || '')),
+  }),
+  limits: { fileSize: 20 * 1024 * 1024 },
+});
 
 // GET /api/bc
 router.get('/', auth, async (req, res) => {
@@ -27,22 +39,26 @@ router.get('/', auth, async (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
-// POST /api/bc — Créer BC manuellement (sans devis)
-router.post('/', auth, async (req, res) => {
+// POST /api/bc — Créer BC directement (sans devis, sans passer par la DF), avec la pièce jointe du client
+router.post('/', auth, uploadBcClient.single('fichier_bc'), async (req, res) => {
   try {
     const { client_id, article_id, quantite, quantite_pieces, prix_unitaire_fcfa,
             date_livraison_souhaitee, adresse_livraison, reference_client, notes } = req.body;
+    const aVenir = req.body.bc_a_venir === 'true' || req.body.bc_a_venir === true;
+    if (!req.file && !aVenir) return res.status(400).json({ error: 'Joignez le bon de commande du client, ou cochez « À VENIR »' });
     const montant = quantite_pieces && prix_unitaire_fcfa ?
-      parseFloat(quantite_pieces) * parseFloat(prix_unitaire_fcfa) : 
+      parseFloat(quantite_pieces) * parseFloat(prix_unitaire_fcfa) :
       (quantite && prix_unitaire_fcfa ? parseFloat(quantite) * parseFloat(prix_unitaire_fcfa) : null);
     const { rows } = await db.query(`
       INSERT INTO bons_commande (client_id, article_id, quantite, quantite_pieces,
         prix_unitaire_fcfa, montant_total_fcfa, date_livraison_souhaitee,
-        adresse_livraison, reference_client, notes, commercial_id, statut)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'recu') RETURNING *
+        adresse_livraison, reference_client, notes, commercial_id, statut,
+        bc_client_fichier, bc_client_a_venir)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'recu',$12,$13) RETURNING *
     `, [client_id||null, article_id||null, quantite||null, quantite_pieces||null,
         prix_unitaire_fcfa||null, montant, date_livraison_souhaitee||null,
-        adresse_livraison||null, reference_client||null, notes||null, req.user.id]);
+        adresse_livraison||null, reference_client||null, notes||null, req.user.id,
+        req.file ? '/uploads/bc_client/' + req.file.filename : null, !req.file && aVenir]);
     res.status(201).json(rows[0]);
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
@@ -63,7 +79,15 @@ router.post('/:id/transformer-df', auth, async (req, res) => {
     );
     const premiere_ligne = bc_lignes[0] || {};
     const article_id_df = bc.article_id || premiere_ligne.article_id || null;
-    const quantite_df = premiere_ligne.quantite_kg || premiere_ligne.quantite_pieces || bc.quantite || 1;
+    const quantite_bc = premiere_ligne.quantite_kg || premiere_ligne.quantite_pieces || bc.quantite || 1;
+    // Quantité de fabrication saisie à la transformation (ex. 50 000 au lieu de 100 000 si le stock couvre la moitié).
+    // Le BC garde sa quantité d'origine : seule la DF change.
+    const qteSaisie = parseFloat(req.body?.quantite_df);
+    const quantite_df = Number.isFinite(qteSaisie) && qteSaisie > 0 ? qteSaisie : quantite_bc;
+    const observation = String(req.body?.observation || '').trim();
+    let description = description_body || ('BC N°' + bc.numero_bc + (bc.reference_client?' — Réf. client: '+bc.reference_client:''));
+    if (quantite_df != quantite_bc) description += ` — Quantité BC : ${quantite_bc} ; quantité à fabriquer : ${quantite_df}`;
+    if (observation) description += ` — Observation : ${observation}`;
     const { rows: df } = await db.query(`
       INSERT INTO demandes_fabrication
         (client_id, article_id, quantite_demandee, bc_id,
@@ -71,7 +95,7 @@ router.post('/:id/transformer-df', auth, async (req, res) => {
       VALUES ($1,$2,$3,$4,$5,$6,$7,'en_attente',$8) RETURNING *
     `, [bc.client_id, article_id_df, quantite_df,
         bc.id, bc.date_livraison_souhaitee,
-        (description_body || ('BC N°' + bc.numero_bc + (bc.reference_client?' — Réf. client: '+bc.reference_client:''))),
+        description,
         req.user.id, priorite_body]);
 
     await db.query(

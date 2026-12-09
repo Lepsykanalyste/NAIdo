@@ -808,30 +808,46 @@ function GestionBC() {
 
   useEffect(()=>{ charger(); },[]);
 
+  const [bcFichier, setBcFichier] = useState(null);
+  const [bcAVenir, setBcAVenir] = useState(false);
   const creerBC = async () => {
     if (!form.client_id || !form.article_id) { toast.error('Client et article requis'); return; }
+    if (!bcFichier && !bcAVenir) { toast.error('Joignez le bon de commande du client, ou cochez « À VENIR »'); return; }
     try {
-      await axios.post(`${API}/bc`, form);
+      // Envoi en FormData : le BC du client est joint au bon de commande
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v ?? ''));
+      if (bcFichier) fd.append('fichier_bc', bcFichier);
+      fd.append('bc_a_venir', bcAVenir ? 'true' : 'false');
+      await axios.post(`${API}/bc`, fd);
       toast.success('BC créé !');
       setShowForm(false);
+      setBcFichier(null);
+      setBcAVenir(false);
       charger();
     } catch(e) { toast.error(e.response?.data?.error||'Erreur'); }
   };
 
-  const [dfModal, setDfModal] = useState(null); // {bcId, priorite, description}
+  const [dfModal, setDfModal] = useState(null); // {bcId, priorite, description, quantite, observation}
   const [bcDetail, setBcDetail] = useState(null);
   const [bcDetailLignes, setBcDetailLignes] = useState([]);
   React.useEffect(()=>{
     if (!bcDetail) return;
     axios.get(`${API}/bc/${bcDetail.id}/lignes`).then(r=>setBcDetailLignes(Array.isArray(r.data)?r.data:[])).catch(()=>setBcDetailLignes([]));
   },[bcDetail]);
-  const ouvrirDfModal = (bc) => setDfModal({bcId: bc.id, numeroBc: bc.numero_bc, priorite: 3, description: ''});
+  const ouvrirDfModal = (bc) => setDfModal({
+    bcId: bc.id, numeroBc: bc.numero_bc, priorite: 3, description: '',
+    qteBc: [bc.quantite ? bc.quantite + ' kg' : '', bc.quantite_pieces ? bc.quantite_pieces + ' pcs' : ''].filter(Boolean).join(' / ') || '—',
+    quantite: '', observation: '',
+  });
   const confirmerDF = async () => {
     if (!dfModal) return;
     try {
       const res = await axios.post(`${API}/bc/${dfModal.bcId}/transformer-df`, {
         priorite: dfModal.priorite,
-        description: dfModal.description
+        description: dfModal.description,
+        quantite_df: dfModal.quantite,
+        observation: dfModal.observation,
       });
       toast.success('DF '+res.data.df.numero_df+' créée → en attente validation Direction');
       setDfModal(null);
@@ -910,6 +926,14 @@ function GestionBC() {
             <div style={{gridColumn:'1/-1'}}><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Adresse de livraison</div>
               <input value={form.adresse_livraison} onChange={e=>setForm(p=>({...p,adresse_livraison:e.target.value}))} style={sel} placeholder="ex: Zone Industrielle Yopougon, Abidjan"/>
             </div>
+          </div>
+          <div style={{marginTop:12,display:'flex',gap:16,alignItems:'center',flexWrap:'wrap'}}>
+            <div><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Bon de commande du client (pièce jointe) *</div>
+              <input type="file" disabled={bcAVenir} onChange={e=>setBcFichier(e.target.files[0]||null)} style={{fontSize:12}}/>
+            </div>
+            <label style={{fontSize:12,display:'flex',alignItems:'center',gap:6,color:'#374151',fontWeight:600}}>
+              <input type="checkbox" checked={bcAVenir} disabled={!!bcFichier} onChange={e=>setBcAVenir(e.target.checked)}/> BC du client « À VENIR »
+            </label>
           </div>
           {form.quantite && form.prix_unitaire_fcfa && (
             <div style={{background:'#dbeafe',borderRadius:8,padding:'8px 14px',marginTop:8,fontSize:13,fontWeight:700,color:'#0369a1'}}>
@@ -1017,7 +1041,17 @@ function GestionBC() {
           <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.45)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}}>
             <div style={{background:'#fff',borderRadius:12,padding:28,width:440,maxWidth:'95vw',boxShadow:'0 8px 32px rgba(0,0,0,0.18)'}}>
               <div style={{fontWeight:700,fontSize:16,marginBottom:4,color:'#1f2937'}}>Transformer en Demande de Fabrication</div>
-              <div style={{fontSize:13,color:'#6b7280',marginBottom:18}}>BC : <strong>{dfModal.numeroBc}</strong></div>
+              <div style={{fontSize:13,color:'#6b7280',marginBottom:18}}>BC : <strong>{dfModal.numeroBc}</strong> · quantité du BC : <strong>{dfModal.qteBc}</strong> (le BC ne change pas)</div>
+              <div style={{marginBottom:14}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Quantité à fabriquer (vide = quantité du BC)</label>
+                <input type="number" value={dfModal.quantite} onChange={e=>setDfModal({...dfModal,quantite:e.target.value})} placeholder="ex: 50000"
+                  style={{width:'100%',padding:'8px 10px',borderRadius:8,border:'1px solid #e5e7eb',fontSize:13}}/>
+              </div>
+              <div style={{marginBottom:14}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Observation</label>
+                <input value={dfModal.observation} onChange={e=>setDfModal({...dfModal,observation:e.target.value})} placeholder="ex: 50 000 en stock, DF pour le solde"
+                  style={{width:'100%',padding:'8px 10px',borderRadius:8,border:'1px solid #e5e7eb',fontSize:13}}/>
+              </div>
               <div style={{marginBottom:14}}>
                 <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Priorité</label>
                 <select value={dfModal.priorite} onChange={e=>setDfModal({...dfModal,priorite:parseInt(e.target.value)})}
@@ -3686,7 +3720,7 @@ function Articles({ typeFixe = null } = {}) {
   const [form, setForm] = useState({
     code:'', designation:'', famille_id:'', unite_mesure_id:'',
     type_article: typeFixe || 'produit_fini', tracabilite_type:'lot', format_lot:'LOT-YYYYMMDD-001', matieres_principales:[],
-    couleur:'', longueur_mm:'', largeur_mm:'', hauteur_mm:'', epaisseur_mm:'', avec_soufflet:false, soufflet_mm:'',
+    couleur:'', longueur_mm:'', largeur_mm:'', hauteur_mm:'', epaisseur_mm:'', avec_soufflet:false, soufflet_mm:'', densite:'',
     poids_theorique_kg:'', poids_reel_kg:'', poids_mandrin_kg:'',
     cadence_theorique_kg_h:'', temps_reglage_min:'30',
     prix_achat:'0', prix_achat_ttc:'0', prix_vente:'0', prix_vente_ttc:'0', prix_cession_interne:'0', taux_tva:'18',
@@ -3763,6 +3797,7 @@ function Articles({ typeFixe = null } = {}) {
       epaisseur_mm: a.epaisseur_mm || '',
       largeur_mm: a.largeur_mm || '',
       avec_soufflet: !!a.avec_soufflet, soufflet_mm: a.soufflet_mm || '',
+      densite: a.densite ? String(parseFloat(a.densite)) : '',
       hauteur_mm: a.hauteur_mm || '',
       poids_theorique_kg: a.poids_theorique_kg || '',
       poids_reel_kg: a.poids_reel_kg || '',
@@ -3793,7 +3828,7 @@ function Articles({ typeFixe = null } = {}) {
     setEditArtId(null);
     setComposition([]);
     setNewComp({ groupe_id:'', pct:'' });
-    setForm({ code:'', designation:'', famille_id:'', unite_mesure_id:'', type_article:'produit_fini', tracabilite_type:'lot', format_lot:'LOT-YYYYMMDD-001', matieres_principales:[], couleur:'', longueur_mm:'', largeur_mm:'', hauteur_mm:'', epaisseur_mm:'', avec_soufflet:false, soufflet_mm:'', poids_theorique_kg:'', poids_reel_kg:'', poids_mandrin_kg:'', cadence_theorique_kg_h:'', temps_reglage_min:'30', prix_achat:'0', prix_vente:'0', prix_cession_interne:'0', stock_mini:'0', dlc_jours:'', allergenes:'', normes_iso:'', points_ccp:false, atelier_production_id:'' });
+    setForm({ code:'', designation:'', famille_id:'', unite_mesure_id:'', type_article:'produit_fini', tracabilite_type:'lot', format_lot:'LOT-YYYYMMDD-001', matieres_principales:[], couleur:'', longueur_mm:'', largeur_mm:'', hauteur_mm:'', epaisseur_mm:'', avec_soufflet:false, soufflet_mm:'', densite:'', poids_theorique_kg:'', poids_reel_kg:'', poids_mandrin_kg:'', cadence_theorique_kg_h:'', temps_reglage_min:'30', prix_achat:'0', prix_vente:'0', prix_cession_interne:'0', stock_mini:'0', dlc_jours:'', allergenes:'', normes_iso:'', points_ccp:false, atelier_production_id:'' });
     setShowForm(true);
     setTimeout(() => document.getElementById('art-code')?.focus(), 100);
   };
@@ -3810,6 +3845,11 @@ function Articles({ typeFixe = null } = {}) {
 
   const totalPct = composition.reduce((s, c) => s + parseFloat(c.pct || 0), 0);
 
+  // Densité de l'article si elle est renseignée, sinon la densité par défaut du paramètre
+  const densiteDe = (f) => {
+    const d = parseFloat(String(f.densite ?? '').replace(',', '.'));
+    return Number.isFinite(d) && d > 0 ? d : densiteAtelier;
+  };
   // Poids théorique automatique (atelier AT3) : longueur x largeur x épaisseur x densité x facteur ; avec soufflet, la largeur est augmentée du soufflet x 2
   const poidsAuto = (f) => {
     const u = unites.find((x) => String(x.id) === String(f.unite_mesure_id));
@@ -3820,7 +3860,7 @@ function Articles({ typeFixe = null } = {}) {
     const atelierAT3 = !!atAT3 && (/^AT3$/i.test(atAT3.code || '') || /^AT3$/i.test(atAT3.parent_code || '') || /atelier\s*3/i.test(atAT3.libelle || ''));
     const s = f.avec_soufflet ? (parseFloat(f.soufflet_mm) || 0) : 0;
     const L = parseFloat(f.longueur_mm), l = parseFloat(f.largeur_mm) + 2 * s, e = parseFloat(f.epaisseur_mm);
-    return atelierAT3 && facteur && L > 0 && l > 0 && e > 0 ? Math.round((L * l * e * densiteAtelier * facteur / 1000000) * 10000) / 10000 : null;
+    return atelierAT3 && facteur && L > 0 && l > 0 && e > 0 ? Math.round((L * l * e * densiteDe(f) * facteur / 1000000) * 10000) / 10000 : null;
   };
 
   const sauvegarderArticle = async () => {
@@ -3842,6 +3882,10 @@ function Articles({ typeFixe = null } = {}) {
         if (payload[k] === '') payload[k] = null;
         else if (payload[k] !== null && payload[k] !== undefined) payload[k] = parseFloat(payload[k]) || 0;
       });
+      // Densité propre à l'article (vide = densité par défaut du paramètre)
+      const densArt = form.densite ? parseFloat(String(form.densite).replace(',', '.')) : null;
+      if (densArt !== null && !(densArt >= 0.5 && densArt <= 1.5)) return toast.error('Densité hors plage (0,5 à 1,5)');
+      payload.densite = densArt;
       // IDs en null si vide
       ['famille_id','unite_mesure_id','atelier_production_id'].forEach(k => {
         if (payload[k] === '') payload[k] = null;
@@ -3956,6 +4000,7 @@ function Articles({ typeFixe = null } = {}) {
                   <input type="checkbox" checked={!!form.avec_soufflet} onChange={e => setForm({...form,avec_soufflet:e.target.checked})}/> Avec soufflet
                 </label>
                 {form.avec_soufflet && <InputField label="Soufflet d'un côté (mm)" value={form.soufflet_mm} onChange={e => setForm({...form,soufflet_mm:e.target.value})} type="number" placeholder="130"/>}
+                <InputField label="Densité (vide = densité par défaut)" value={form.densite} onChange={e => setForm({...form,densite:e.target.value})} type="number" placeholder={String(densiteAtelier)}/>
                 {(() => {
                   // Poids théorique calculé en direct : L/100 × l/100 × e × densité × facteur (2 pièce, 1 Kg)
                   const u = unites.find((x) => String(x.id) === String(form.unite_mesure_id));
@@ -3971,14 +4016,14 @@ function Articles({ typeFixe = null } = {}) {
                   const L = parseFloat(form.longueur_mm), e = parseFloat(form.epaisseur_mm);
                   const l = parseFloat(form.largeur_mm) + 2 * soufflet;
                   // L, l, e en mm : mm x mm x mm = mm3 ; /1 000 000 donne des kg (densite g/cm3, 1 cm3 = 1 000 mm3, 1 kg = 1 000 g)
-                  const calcule = atelierAT3 && facteur && L > 0 && l > 0 && e > 0 ? Math.round((L * l * e * densiteAtelier * facteur / 1000000) * 10000) / 10000 : null;
+                  const calcule = atelierAT3 && facteur && L > 0 && l > 0 && e > 0 ? Math.round((L * l * e * densiteDe(form) * facteur / 1000000) * 10000) / 10000 : null;
                   return (
                     <>
                       <InputField label="Poids théorique (kg)" value={calcule !== null ? String(calcule) : form.poids_theorique_kg}
                         onChange={e => setForm({...form,poids_theorique_kg:e.target.value})} type="number" placeholder="0.000"/>
                       <div style={{ gridColumn:'1 / -1', fontSize:11, color: calcule !== null ? '#15803d' : '#6b7280', marginTop:-4, marginBottom:8 }}>
                         {calcule !== null
-                          ? `Calcul : ${L} mm × ${soufflet > 0 ? `(${parseFloat(form.largeur_mm)} + 2 × ${soufflet} = ${l}) mm` : `${l} mm`} × ${e} mm × densité ${densiteAtelier} × ${facteur} ÷ 1 000 000 = ${calcule} kg (unité ${u?.code})`
+                          ? `Calcul : ${L} mm × ${soufflet > 0 ? `(${parseFloat(form.largeur_mm)} + 2 × ${soufflet} = ${l}) mm` : `${l} mm`} × ${e} mm × densité ${densiteDe(form)} × ${facteur} ÷ 1 000 000 = ${calcule} kg (unité ${u?.code})`
                           : atelierAT3
                             ? 'Se calcule automatiquement dès que longueur, largeur de devant, épaisseur et une unité pièce ou Kg sont renseignées. Mettez le soufflet en mm (13 cm = 130).'
                             : 'Poids saisi à la main (calcul automatique réservé à l\'atelier AT3).'}
