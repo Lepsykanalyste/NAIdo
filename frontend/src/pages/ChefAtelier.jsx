@@ -810,13 +810,21 @@ function GestionBC() {
 
   const [bcFichier, setBcFichier] = useState(null);
   const [bcAVenir, setBcAVenir] = useState(false);
+  const LIGNE_BC_VIDE = {article_id:'',kg:'',pcs:'',pu:''};
+  const [bcLignes, setBcLignes] = useState([LIGNE_BC_VIDE]);
+  const majLigneBc = (i, patch) => setBcLignes(ls => ls.map((l, j) => j === i ? {...l, ...patch} : l));
   const creerBC = async () => {
-    if (!form.client_id || !form.article_id) { toast.error('Client et article requis'); return; }
+    if (!form.client_id) { toast.error('Client requis'); return; }
+    const lignesValides = bcLignes.filter(l => l.article_id);
+    if (!lignesValides.length) { toast.error('Ajoutez au moins un article'); return; }
     if (!bcFichier && !bcAVenir) { toast.error('Joignez le bon de commande du client, ou cochez « À VENIR »'); return; }
     try {
-      // Envoi en FormData : le BC du client est joint au bon de commande
+      // Envoi en FormData : le BC du client est joint au bon de commande, avec toutes ses lignes
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, v ?? ''));
+      fd.append('lignes', JSON.stringify(lignesValides.map(l => ({
+        article_id: l.article_id, quantite_kg: l.kg || null, quantite_pieces: l.pcs || null, prix_unitaire_fcfa: l.pu || null,
+      }))));
       if (bcFichier) fd.append('fichier_bc', bcFichier);
       fd.append('bc_a_venir', bcAVenir ? 'true' : 'false');
       await axios.post(`${API}/bc`, fd);
@@ -824,6 +832,7 @@ function GestionBC() {
       setShowForm(false);
       setBcFichier(null);
       setBcAVenir(false);
+      setBcLignes([LIGNE_BC_VIDE]);
       charger();
     } catch(e) { toast.error(e.response?.data?.error||'Erreur'); }
   };
@@ -835,21 +844,31 @@ function GestionBC() {
     if (!bcDetail) return;
     axios.get(`${API}/bc/${bcDetail.id}/lignes`).then(r=>setBcDetailLignes(Array.isArray(r.data)?r.data:[])).catch(()=>setBcDetailLignes([]));
   },[bcDetail]);
-  const ouvrirDfModal = (bc) => setDfModal({
-    bcId: bc.id, numeroBc: bc.numero_bc, priorite: 3, description: '',
-    qteBc: [bc.quantite ? bc.quantite + ' kg' : '', bc.quantite_pieces ? bc.quantite_pieces + ' pcs' : ''].filter(Boolean).join(' / ') || '—',
-    quantite: '', observation: '',
-  });
+  // Une DF par article du BC : on charge les lignes pour saisir la quantité et l'observation de chacune
+  const ouvrirDfModal = async (bc) => {
+    let lignes = [];
+    try { lignes = (await axios.get(`${API}/bc/${bc.id}/lignes`)).data || []; } catch {}
+    if (!lignes.length) lignes = [{ id: null, article_code: bc.article_code, article_nom: bc.article_nom, designation: bc.article_nom, quantite_kg: bc.quantite, quantite_pieces: bc.quantite_pieces }];
+    setDfModal({
+      bcId: bc.id, numeroBc: bc.numero_bc, priorite: 3, description: '',
+      lignes: lignes.map(l => ({
+        ligne_id: l.id,
+        libelle: [l.article_code, l.article_nom || l.designation].filter(Boolean).join(' — ') || 'Article',
+        qteBc: [l.quantite_kg ? parseFloat(l.quantite_kg) + ' kg' : '', l.quantite_pieces ? parseInt(l.quantite_pieces) + ' pcs' : ''].filter(Boolean).join(' / ') || '—',
+        quantite: '', observation: '',
+      })),
+    });
+  };
   const confirmerDF = async () => {
     if (!dfModal) return;
     try {
       const res = await axios.post(`${API}/bc/${dfModal.bcId}/transformer-df`, {
         priorite: dfModal.priorite,
         description: dfModal.description,
-        quantite_df: dfModal.quantite,
-        observation: dfModal.observation,
+        lignes_df: JSON.stringify(dfModal.lignes.map(x => ({ ligne_id: x.ligne_id, quantite: x.quantite, observation: x.observation }))),
       });
-      toast.success('DF '+res.data.df.numero_df+' créée → en attente validation Direction');
+      const nb = (res.data.dfs || [res.data.df]).length;
+      toast.success(nb > 1 ? `${nb} DF créées → en attente validation Direction` : 'DF '+res.data.df.numero_df+' créée → en attente validation Direction');
       setDfModal(null);
       charger();
     } catch(e) { toast.error(e.response?.data?.error||'Erreur'); }
@@ -892,39 +911,35 @@ function GestionBC() {
                 {clients.map(c=><option key={c.id} value={c.id}>{c.raison_sociale||c.nom}</option>)}
               </select>
             </div>
-            <div><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Article *</div>
-              <select value={form.article_id} onChange={e=>setForm(p=>({...p,article_id:e.target.value}))} style={sel}>
-                <option value="">-- Sélectionner --</option>
-                {articles.filter(a=>a.type_article==='produit_fini').map(a=><option key={a.id} value={a.id}>{a.code} — {a.designation}</option>)}
-              </select>
-            </div>
             <div><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Réf. commande client</div>
               <input value={form.reference_client} onChange={e=>setForm(p=>({...p,reference_client:e.target.value}))} style={sel} placeholder="ex: CMD-2026-123"/>
-            </div>
-            <div><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Qté pièces</div>
-              <input type="number" value={form.quantite_pieces} onChange={e=>{
-                const pcs=parseFloat(e.target.value||0);
-                const art=articles.find(a=>a.id===form.article_id);
-                const pw=parseFloat(art?.poids_piece_kg||art?.poids_theorique_kg||0);
-                setForm(p=>({...p,quantite_pieces:e.target.value,quantite:pw>0?(pcs*pw).toFixed(3):p.quantite}));
-              }} style={sel} placeholder="ex: 10000"/>
-            </div>
-            <div><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Qté kg</div>
-              <input type="number" value={form.quantite} onChange={e=>{
-                const kg=parseFloat(e.target.value||0);
-                const art=articles.find(a=>a.id===form.article_id);
-                const pw=parseFloat(art?.poids_piece_kg||art?.poids_theorique_kg||0);
-                setForm(p=>({...p,quantite:e.target.value,quantite_pieces:pw>0?String(Math.round(kg/pw)):p.quantite_pieces}));
-              }} style={sel} placeholder="ex: 500"/>
-            </div>
-            <div><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Prix unitaire (FCFA/kg)</div>
-              <input type="number" value={form.prix_unitaire_fcfa} onChange={e=>setForm(p=>({...p,prix_unitaire_fcfa:e.target.value}))} style={sel} placeholder="ex: 850"/>
             </div>
             <div><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Date livraison souhaitée</div>
               <input type="date" value={form.date_livraison_souhaitee} onChange={e=>setForm(p=>({...p,date_livraison_souhaitee:e.target.value}))} style={sel}/>
             </div>
             <div style={{gridColumn:'1/-1'}}><div style={{fontSize:11,fontWeight:600,color:'#6b7280',marginBottom:4}}>Adresse de livraison</div>
               <input value={form.adresse_livraison} onChange={e=>setForm(p=>({...p,adresse_livraison:e.target.value}))} style={sel} placeholder="ex: Zone Industrielle Yopougon, Abidjan"/>
+            </div>
+          </div>
+          <div style={{marginTop:12,background:'#fff',borderRadius:10,padding:12,border:'1px solid #bae6fd'}}>
+            <div style={{fontSize:11,fontWeight:700,color:'#0369a1',marginBottom:8}}>Articles du bon de commande</div>
+            {bcLignes.map((l,i)=>(
+              <div key={i} style={{display:'grid',gridTemplateColumns:'3fr 1fr 1fr 1fr auto',gap:8,marginBottom:8,alignItems:'center'}}>
+                <select value={l.article_id} onChange={e=>majLigneBc(i,{article_id:e.target.value})} style={sel}>
+                  <option value="">-- Article --</option>
+                  {articles.filter(a=>a.type_article==='produit_fini').map(a=><option key={a.id} value={a.id}>{a.code} — {a.designation}</option>)}
+                </select>
+                <input type="number" value={l.kg} onChange={e=>majLigneBc(i,{kg:e.target.value})} style={sel} placeholder="Qté kg"/>
+                <input type="number" value={l.pcs} onChange={e=>majLigneBc(i,{pcs:e.target.value})} style={sel} placeholder="Qté pièces"/>
+                <input type="number" value={l.pu} onChange={e=>majLigneBc(i,{pu:e.target.value})} style={sel} placeholder="Prix unitaire FCFA"/>
+                <button type="button" disabled={bcLignes.length===1} onClick={()=>setBcLignes(ls=>ls.filter((_,j)=>j!==i))}
+                  style={{background:'#fee2e2',color:'#dc2626',border:'none',borderRadius:6,padding:'6px 10px',cursor:bcLignes.length===1?'not-allowed':'pointer'}}>✕</button>
+              </div>
+            ))}
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+              <button type="button" onClick={()=>setBcLignes(ls=>[...ls,{article_id:'',kg:'',pcs:'',pu:''}])}
+                style={{background:'#e0f2fe',color:'#0369a1',border:'none',borderRadius:6,padding:'6px 12px',cursor:'pointer',fontWeight:600,fontSize:12}}>+ Ajouter un article</button>
+              <div style={{fontWeight:700,color:'#0369a1',fontSize:13}}>Total BC : {bcLignes.reduce((s,l)=>{const pu=parseFloat(l.pu)||0;const pcs=parseInt(l.pcs)||0;return s+(pu?(pcs?pcs*pu:(parseFloat(l.kg)||0)*pu):0);},0).toLocaleString('fr-FR')} FCFA</div>
             </div>
           </div>
           <div style={{marginTop:12,display:'flex',gap:16,alignItems:'center',flexWrap:'wrap'}}>
@@ -1041,17 +1056,19 @@ function GestionBC() {
           <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.45)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}}>
             <div style={{background:'#fff',borderRadius:12,padding:28,width:440,maxWidth:'95vw',boxShadow:'0 8px 32px rgba(0,0,0,0.18)'}}>
               <div style={{fontWeight:700,fontSize:16,marginBottom:4,color:'#1f2937'}}>Transformer en Demande de Fabrication</div>
-              <div style={{fontSize:13,color:'#6b7280',marginBottom:18}}>BC : <strong>{dfModal.numeroBc}</strong> · quantité du BC : <strong>{dfModal.qteBc}</strong> (le BC ne change pas)</div>
-              <div style={{marginBottom:14}}>
-                <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Quantité à fabriquer (vide = quantité du BC)</label>
-                <input type="number" value={dfModal.quantite} onChange={e=>setDfModal({...dfModal,quantite:e.target.value})} placeholder="ex: 50000"
-                  style={{width:'100%',padding:'8px 10px',borderRadius:8,border:'1px solid #e5e7eb',fontSize:13}}/>
-              </div>
-              <div style={{marginBottom:14}}>
-                <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Observation</label>
-                <input value={dfModal.observation} onChange={e=>setDfModal({...dfModal,observation:e.target.value})} placeholder="ex: 50 000 en stock, DF pour le solde"
-                  style={{width:'100%',padding:'8px 10px',borderRadius:8,border:'1px solid #e5e7eb',fontSize:13}}/>
-              </div>
+              <div style={{fontSize:13,color:'#6b7280',marginBottom:12}}>BC : <strong>{dfModal.numeroBc}</strong> (le BC ne change pas) · une DF est créée par article</div>
+              {dfModal.lignes.map((x,i)=>(
+                <div key={i} style={{border:'1px solid #e5e7eb',borderRadius:8,padding:10,marginBottom:10}}>
+                  <div style={{fontSize:13,fontWeight:700,color:'#1f2937',marginBottom:2}}>{x.libelle}</div>
+                  <div style={{fontSize:12,color:'#6b7280',marginBottom:8}}>Quantité du BC : <strong>{x.qteBc}</strong></div>
+                  <input type="number" value={x.quantite} onChange={e=>setDfModal(m=>({...m,lignes:m.lignes.map((y,j)=>j===i?{...y,quantite:e.target.value}:y)}))}
+                    placeholder="Quantité à fabriquer (vide = quantité du BC)"
+                    style={{width:'100%',padding:'7px 10px',borderRadius:8,border:'1px solid #e5e7eb',fontSize:13,marginBottom:6,boxSizing:'border-box'}}/>
+                  <input value={x.observation} onChange={e=>setDfModal(m=>({...m,lignes:m.lignes.map((y,j)=>j===i?{...y,observation:e.target.value}:y)}))}
+                    placeholder="Observation (ex. 50 000 en stock, DF pour le solde)"
+                    style={{width:'100%',padding:'7px 10px',borderRadius:8,border:'1px solid #e5e7eb',fontSize:13,boxSizing:'border-box'}}/>
+                </div>
+              ))}
               <div style={{marginBottom:14}}>
                 <label style={{fontSize:12,fontWeight:600,color:'#374151',display:'block',marginBottom:5}}>Priorité</label>
                 <select value={dfModal.priorite} onChange={e=>setDfModal({...dfModal,priorite:parseInt(e.target.value)})}

@@ -40,27 +40,58 @@ router.get('/', auth, async (req, res) => {
 });
 
 // POST /api/bc — Créer BC directement (sans devis, sans passer par la DF), avec la pièce jointe du client
+// Lignes envoyées : JSON [{article_id, quantite_kg, quantite_pieces, prix_unitaire_fcfa}] (une ou plusieurs)
 router.post('/', auth, uploadBcClient.single('fichier_bc'), async (req, res) => {
+  const b = req.body;
+  const aVenir = b.bc_a_venir === 'true' || b.bc_a_venir === true;
+  if (!req.file && !aVenir) return res.status(400).json({ error: 'Joignez le bon de commande du client, ou cochez « À VENIR »' });
+  let lignes = [];
+  try { lignes = typeof b.lignes === 'string' ? JSON.parse(b.lignes || '[]') : (Array.isArray(b.lignes) ? b.lignes : []); }
+  catch { return res.status(400).json({ error: 'Lignes du BC invalides' }); }
+  if (!lignes.length && b.article_id) lignes = [{ article_id: b.article_id, quantite_kg: b.quantite, quantite_pieces: b.quantite_pieces, prix_unitaire_fcfa: b.prix_unitaire_fcfa }];
+  lignes = lignes.filter(l => l && l.article_id);
+  if (!lignes.length) return res.status(400).json({ error: 'Ajoutez au moins un article' });
+
+  const lignesCalc = lignes.map((l, i) => {
+    const kg = parseFloat(l.quantite_kg) || 0;
+    const pcs = parseInt(l.quantite_pieces) || 0;
+    const pu = parseFloat(l.prix_unitaire_fcfa) || 0;
+    const montant = pu ? (pcs ? pcs * pu : kg * pu) : 0;
+    return { article_id: l.article_id, kg: kg || null, pcs: pcs || null, pu: pu || null, montant, ordre: i };
+  });
+  const total = lignesCalc.reduce((s, l) => s + l.montant, 0);
+  const sommeKg = lignesCalc.reduce((s, l) => s + (l.kg || 0), 0) || null;
+  const sommePcs = lignesCalc.reduce((s, l) => s + (l.pcs || 0), 0) || null;
+  const premiere = lignesCalc[0];
+
+  const client = await db.connect();
   try {
-    const { client_id, article_id, quantite, quantite_pieces, prix_unitaire_fcfa,
-            date_livraison_souhaitee, adresse_livraison, reference_client, notes } = req.body;
-    const aVenir = req.body.bc_a_venir === 'true' || req.body.bc_a_venir === true;
-    if (!req.file && !aVenir) return res.status(400).json({ error: 'Joignez le bon de commande du client, ou cochez « À VENIR »' });
-    const montant = quantite_pieces && prix_unitaire_fcfa ?
-      parseFloat(quantite_pieces) * parseFloat(prix_unitaire_fcfa) :
-      (quantite && prix_unitaire_fcfa ? parseFloat(quantite) * parseFloat(prix_unitaire_fcfa) : null);
-    const { rows } = await db.query(`
+    await client.query('BEGIN');
+    const { rows } = await client.query(`
       INSERT INTO bons_commande (client_id, article_id, quantite, quantite_pieces,
         prix_unitaire_fcfa, montant_total_fcfa, date_livraison_souhaitee,
         adresse_livraison, reference_client, notes, commercial_id, statut,
         bc_client_fichier, bc_client_a_venir)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'recu',$12,$13) RETURNING *
-    `, [client_id||null, article_id||null, quantite||null, quantite_pieces||null,
-        prix_unitaire_fcfa||null, montant, date_livraison_souhaitee||null,
-        adresse_livraison||null, reference_client||null, notes||null, req.user.id,
+    `, [b.client_id||null, premiere.article_id, sommeKg, sommePcs,
+        lignesCalc.length === 1 ? premiere.pu : null, total || null, b.date_livraison_souhaitee||null,
+        b.adresse_livraison||null, b.reference_client||null, b.notes||null, req.user.id,
         req.file ? '/uploads/bc_client/' + req.file.filename : null, !req.file && aVenir]);
-    res.status(201).json(rows[0]);
-  } catch(e) { res.status(500).json({ error: e.message }); }
+    const bc = rows[0];
+    for (const l of lignesCalc) {
+      const { rows: art } = await client.query('SELECT designation FROM articles WHERE id=$1', [l.article_id]);
+      await client.query(`
+        INSERT INTO bc_lignes (bc_id, article_id, designation, quantite_pieces, quantite_kg,
+          prix_unitaire_ht, montant_ht, montant_ttc, ordre)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8)`,
+        [bc.id, l.article_id, art[0]?.designation || null, l.pcs, l.kg, l.pu, l.montant, l.ordre]);
+    }
+    await client.query('COMMIT');
+    res.status(201).json(bc);
+  } catch(e) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: e.message });
+  } finally { client.release(); }
 });
 
 // POST /api/bc/:id/transformer-df — BC → DF
@@ -73,36 +104,51 @@ router.post('/:id/transformer-df', auth, async (req, res) => {
     const priorite_body = parseInt(req.body?.priorite || 3);
     const description_body = req.body?.description || null;
 
-    // Récupérer la première ligne BC pour article + quantité
+    // Une DF par ligne d'article du BC. Quantité et observation saisies par ligne (lignes_df),
+    // le BC garde ses lignes et ses quantités d'origine.
+    let saisies = req.body?.lignes_df;
+    if (typeof saisies === 'string') { try { saisies = JSON.parse(saisies); } catch { saisies = []; } }
+    saisies = Array.isArray(saisies) ? saisies : [];
     const { rows: bc_lignes } = await db.query(
-      'SELECT * FROM bc_lignes WHERE bc_id=$1 ORDER BY ordre LIMIT 1', [bc.id]
+      'SELECT * FROM bc_lignes WHERE bc_id=$1 ORDER BY ordre', [bc.id]
     );
-    const premiere_ligne = bc_lignes[0] || {};
-    const article_id_df = bc.article_id || premiere_ligne.article_id || null;
-    const quantite_bc = premiere_ligne.quantite_kg || premiere_ligne.quantite_pieces || bc.quantite || 1;
-    // Quantité de fabrication saisie à la transformation (ex. 50 000 au lieu de 100 000 si le stock couvre la moitié).
-    // Le BC garde sa quantité d'origine : seule la DF change.
-    const qteSaisie = parseFloat(req.body?.quantite_df);
-    const quantite_df = Number.isFinite(qteSaisie) && qteSaisie > 0 ? qteSaisie : quantite_bc;
-    const observation = String(req.body?.observation || '').trim();
-    let description = description_body || ('BC N°' + bc.numero_bc + (bc.reference_client?' — Réf. client: '+bc.reference_client:''));
-    if (quantite_df != quantite_bc) description += ` — Quantité BC : ${quantite_bc} ; quantité à fabriquer : ${quantite_df}`;
-    if (observation) description += ` — Observation : ${observation}`;
-    const { rows: df } = await db.query(`
-      INSERT INTO demandes_fabrication
-        (client_id, article_id, quantite_demandee, bc_id,
-         date_livraison_souhaitee, description, demandeur_id, statut, priorite)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,'en_attente',$8) RETURNING *
-    `, [bc.client_id, article_id_df, quantite_df,
-        bc.id, bc.date_livraison_souhaitee,
-        description,
-        req.user.id, priorite_body]);
+    const lignesSource = bc_lignes.length ? bc_lignes
+      : [{ id: null, article_id: bc.article_id, quantite_kg: bc.quantite, quantite_pieces: bc.quantite_pieces }];
 
-    await db.query(
-      'UPDATE bons_commande SET df_id=$1, statut=$2, updated_at=NOW() WHERE id=$3',
-      [df[0].id, 'transforme_df', bc.id]
-    );
-    res.json({ bc: bc, df: df[0] });
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+      const dfs = [];
+      for (const l of lignesSource) {
+        const defaut = Number(l.quantite_kg || l.quantite_pieces || bc.quantite || 1);
+        const s = saisies.find(x => String(x.ligne_id) === String(l.id)) || {};
+        const qteSaisie = parseFloat(s.quantite);
+        const qte = Number.isFinite(qteSaisie) && qteSaisie > 0 ? qteSaisie : defaut;
+        const observation = String(s.observation || '').trim();
+        let description = description_body || ('BC N°' + bc.numero_bc + (bc.reference_client ? ' — Réf. client: ' + bc.reference_client : ''));
+        if (l.designation) description += ` — Article : ${l.designation}`;
+        if (qte !== defaut) description += ` — Quantité BC : ${defaut} ; quantité à fabriquer : ${qte}`;
+        if (observation) description += ` — Observation : ${observation}`;
+        const { rows: df } = await client.query(`
+          INSERT INTO demandes_fabrication
+            (client_id, article_id, quantite_demandee, bc_id,
+             date_livraison_souhaitee, description, demandeur_id, statut, priorite)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,'en_attente',$8) RETURNING *
+        `, [bc.client_id, l.article_id || bc.article_id, qte,
+            bc.id, bc.date_livraison_souhaitee, description,
+            req.user.id, priorite_body]);
+        dfs.push(df[0]);
+      }
+      await client.query(
+        'UPDATE bons_commande SET df_id=$1, statut=$2, updated_at=NOW() WHERE id=$3',
+        [dfs[0].id, 'transforme_df', bc.id]
+      );
+      await client.query('COMMIT');
+      res.json({ bc: bc, df: dfs[0], dfs });
+    } catch (e) {
+      await client.query('ROLLBACK');
+      throw e;
+    } finally { client.release(); }
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
