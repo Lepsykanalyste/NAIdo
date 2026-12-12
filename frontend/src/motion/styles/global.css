@@ -1,0 +1,34 @@
+/* NAIdo Motion : style commun à tous les modules (barre latérale, boutons, tableaux, champs).
+   Les animations ne s'appliquent qu'hors niveau Désactivé. */
+
+/* Barre latérale : éléments de navigation */
+aside nav button, aside button {
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+  border-radius: 12px;
+}
+html:not([data-motion="desactive"]) aside nav button:hover { transform: translateX(3px); }
+
+/* Boutons : retour visuel immédiat (sans toucher aux couleurs d'origine) */
+main button { transition: transform .15s ease, box-shadow .18s ease, filter .18s ease; }
+html:not([data-motion="desactive"]) main button:hover:not(:disabled) { filter: brightness(1.04); }
+html:not([data-motion="desactive"]) main button:active:not(:disabled) { transform: scale(.97); }
+main button:focus-visible { outline: 2px solid #245b96; outline-offset: 2px; }
+
+/* Champs : anneau de focus accessible */
+main input:focus, main select:focus, main textarea:focus {
+  outline: 2px solid #245b96; outline-offset: 1px; border-color: #245b96;
+}
+
+/* Tableaux : lignes lisibles, survol doux */
+main table { border-collapse: separate; border-spacing: 0; }
+main tbody tr { transition: background .15s ease; }
+main tbody tr:hover { background: #f1f5f9; }
+main thead th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #586a7e; }
+
+/* Barres de défilement discrètes */
+main ::-webkit-scrollbar { width: 8px; height: 8px; }
+main ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+main ::-webkit-scrollbar-track { background: transparent; }
+
+/* Fenêtres et notifications : coins arrondis communs */
+[role="dialog"], .naido-modal { border-radius: 16px; }
