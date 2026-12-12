@@ -1509,6 +1509,22 @@ function DemandesFabrication() {
         </div>
       )}
 
+      {/* Synthèse par statut (compteurs calculés sur la liste chargée) */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBottom:16}}>
+        {[
+          {label:'Total',value:dfs.length,icone:'📋',fond:'#f5f3ff',couleur:'#7c3aed'},
+          {label:'En attente',value:dfs.filter(d=>d.statut==='en_attente').length,icone:'⏳',fond:'#fef3c7',couleur:'#d97706'},
+          {label:'Validées → OF',value:dfs.filter(d=>d.statut==='validee').length,icone:'✅',fond:'#dcfce7',couleur:'#15803d'},
+          {label:'Refusées',value:dfs.filter(d=>d.statut==='refusee').length,icone:'✕',fond:'#fee2e2',couleur:'#dc2626'},
+        ].map(k=>(
+          <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <span className="naido-pastille" style={{background:k.fond}}>{k.icone}</span>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+            <div style={{fontSize:28,fontWeight:800,color:k.couleur,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+          </AnimatedCard>
+        ))}
+      </div>
+
       {/* Liste DF */}
       <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         {dfs.length===0 ? (
