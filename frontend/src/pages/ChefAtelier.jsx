@@ -12,6 +12,7 @@ import { changerVueAnime } from '../motion/transitions.js';
 import { AnimatedPage } from '../motion/components/index.jsx';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
+import { AnimatedCard } from '../motion/components/index.jsx';
 import { COURBE, DUREES, DEPLACEMENT } from '../motion/config.js';
 
 import Atelier3Flux from './Atelier3Flux';
@@ -8641,16 +8642,24 @@ export function DashboardDirection() {
   if (erreur) return <div style={{ color:'#b91c1c', fontSize:13, marginBottom:16 }}>Tableau de bord de la direction indisponible.</div>;
   if (!d) return <div style={{ color:'#6b7280', fontSize:13, marginBottom:16 }}>Chargement du tableau de bord…</div>;
   const carte = (titre, valeur, couleur, sous) => (
-    <div className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:15, border:'1px solid #e1e7ee', boxShadow:'0 2px 8px #223a5310', padding:'16px 18px 16px 22px', minWidth:0, position:'relative', overflow:'hidden' }}>
+    <AnimatedCard className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 8px #223a5310', padding:'16px 18px 16px 22px', minWidth:0, position:'relative', overflow:'hidden' }}>
       <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:couleur }} />
       <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em' }}>{titre}</div>
       <div style={{ fontSize:28, fontWeight:800, color:couleur, marginTop:6, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>{valeur}</div>
       {sous && <div style={{ fontSize:11, color:'#586a7e', marginTop:4 }}>{sous}</div>}
-    </div>
+    </AnimatedCard>
   );
   const fcfa = n => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
   return (
     <div style={{ marginBottom: 22 }}>
+      <div className="naido-hero" style={{ borderRadius:20, padding:'22px 26px', marginBottom:18, color:'#fff', background:'linear-gradient(135deg,#245b96 0%,#397eb8 100%)', boxShadow:'0 12px 30px #245b9640', display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:16 }}>
+        <div>
+          <div style={{ fontSize:11, opacity:.8, letterSpacing:'.08em', textTransform:'uppercase', fontWeight:700 }}>Ateliers en cours</div>
+          <div style={{ fontSize:34, fontWeight:800, letterSpacing:'-.03em', marginTop:4 }}>{d.ce_qui_marche.of_en_cours} OF en cours</div>
+          <div style={{ fontSize:13, opacity:.88, marginTop:4 }}>{d.ce_qui_marche.of_en_retard} en retard · {d.a_traiter.bons_a_valider} bon(s) à valider</div>
+        </div>
+        <div style={{ fontSize:13, opacity:.9, textAlign:'right' }}>Taux de rebut du mois<div style={{ fontSize:24, fontWeight:800 }}>{d.ce_qui_marche.taux_rebut_mois_pct} %</div></div>
+      </div>
       <div style={{ fontSize:12, fontWeight:800, color:'#1d4ed8', letterSpacing:1, textTransform:'uppercase', marginBottom:8 }}>🔔 À traiter aujourd'hui</div>
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))', gap:12, marginBottom:12 }}>
         {carte('Bons à valider', d.a_traiter.bons_a_valider, d.a_traiter.bons_a_valider ? '#dc2626' : '#15803d', fcfa(d.a_traiter.montant_bons_a_valider))}
