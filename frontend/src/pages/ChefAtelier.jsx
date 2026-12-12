@@ -4378,6 +4378,8 @@ function Articles({ typeFixe = null } = {}) {
 
 
 function MatieresPremières() {
+  const { user: userMP } = useAuth();
+  const estAdminArt = ['super_admin','directeur','chef_atelier'].includes(userMP?.role);
   const [mps, setMps] = useState([]);
   const [familles, setFamilles] = useState([]);
   const [unites, setUnites] = useState([]);
