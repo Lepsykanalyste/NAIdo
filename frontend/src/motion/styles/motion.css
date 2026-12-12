@@ -4,8 +4,16 @@
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
 }
+@keyframes naido-modal {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes naido-reflet {
+  0%   { background-position: -150% 0; }
+  100% { background-position: 150% 0; }
+}
 
-/* Cascade : chaque enfant direct apparaît à la suite (ordre de lecture) */
+/* ── Cascade : chaque bloc du tableau de bord apparaît à la suite ── */
 [data-motion="leger"] .naido-cascade > *,
 [data-motion="standard"] .naido-cascade > *,
 [data-motion="immersif"] .naido-cascade > * {
@@ -17,6 +25,80 @@
 [data-motion="immersif"] .naido-cascade > *:nth-child(2) { animation-delay: 0.07s; }
 [data-motion="immersif"] .naido-cascade > *:nth-child(3) { animation-delay: 0.14s; }
 [data-motion="immersif"] .naido-cascade > *:nth-child(n+4) { animation-delay: 0.21s; }
+
+/* ── Cartes KPI : soulèvement au survol, effet de verre en Immersif ── */
+[data-motion="standard"] .naido-kpi,
+[data-motion="immersif"] .naido-kpi {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+[data-motion="standard"] .naido-kpi:hover,
+[data-motion="immersif"] .naido-kpi:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+[data-motion="immersif"] .naido-kpi {
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+/* ── Fenêtres (paramètres, modales) : entrée en fondu et zoom léger ── */
+[data-motion="leger"] .naido-modal,
+[data-motion="standard"] .naido-modal,
+[data-motion="immersif"] .naido-modal {
+  animation: naido-modal 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Barres et jauges : tracé à l'apparition ── */
+[data-motion="standard"] .naido-trace,
+[data-motion="immersif"] .naido-trace {
+  animation: naido-entree 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Menu latéral : survol doux et icône qui glisse ── */
+[data-motion="standard"] .naido-menu-item,
+[data-motion="immersif"] .naido-menu-item {
+  transition: background-color 0.2s ease, padding-left 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-motion="standard"] .naido-menu-item:hover,
+[data-motion="immersif"] .naido-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  padding-left: 18px;
+}
+
+/* ── Chargement : reflet (squelette) ── */
+.naido-squelette {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
+  background-size: 300% 100%;
+}
+[data-motion="standard"] .naido-squelette,
+[data-motion="immersif"] .naido-squelette {
+  animation: naido-reflet 1.4s ease-in-out infinite;
+}
+
+/* ── Accessibilité : focus clavier visible ── */
+:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* ── Thème sombre : inversion de l'interface. Approximation : les logos sont ré-inversés ── */
+html[data-theme="sombre"] body { background: #000; }
+html[data-theme="sombre"] #root {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+html[data-theme="sombre"] #root img,
+html[data-theme="sombre"] #root video {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ── Bascule en cercle (View Transition) : pas de fondu parasite par-dessus le cercle ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 
 /* Désactivé : aucune animation décorative */
 [data-motion="desactive"] *,

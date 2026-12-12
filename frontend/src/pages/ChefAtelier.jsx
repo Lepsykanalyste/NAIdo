@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMotion } from '../motion/MotionProvider.jsx';
 import { AnimatedPage } from '../motion/components/index.jsx';
+import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { COURBE, DUREES, DEPLACEMENT } from '../motion/config.js';
 
 import Atelier3Flux from './Atelier3Flux';
@@ -2696,7 +2697,7 @@ const pctOF = (o) => {
 
 // Mon e-mail : chaque personne renseigne son propre compte professionnel (envoi des bons aux fournisseurs)
 function MonEmail({ onClose, photo, onPhotoChange, section }) {
-  const { niveau, changerNiveau } = useMotion();
+  const { niveau, changerNiveau, theme, changerTheme } = useMotion();
   const envoyerPhoto = async (e) => {
     const fichier = e.target.files && e.target.files[0];
     if (!fichier) return;
@@ -2769,7 +2770,7 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
   const bouton = { padding: '9px 16px', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', fontWeight: 600 };
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}>
-      <div style={{ background: '#fff', color: '#111827', borderRadius: 14, padding: 24, width: '90%', maxWidth: 460, boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+      <div className="naido-modal" style={{ background: '#fff', color: '#111827', borderRadius: 14, padding: 24, width: '90%', maxWidth: 460, boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
         <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>{section === 'mail' ? 'Configuration e-mail' : 'Paramètres'}</div>
         {section !== 'mail' && (<>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
@@ -2800,6 +2801,15 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
           <option value="standard">Standard</option>
           <option value="immersif">Immersif</option>
         </select>
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>🌗 Thème</div>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+          {[['clair', '☀ Clair'], ['sombre', '🌙 Sombre'], ['systeme', '⚙ Système']].map(([v, libelle]) => (
+            <button key={v} onClick={(e) => changerTheme(v, { x: e.clientX, y: e.clientY })}
+              style={{ ...bouton, background: theme === v ? '#0369a1' : '#fff', color: theme === v ? '#fff' : '#111827', border: theme === v ? 'none' : '1px solid #d1d5db' }}>
+              {libelle}
+            </button>
+          ))}
+        </div>
         <div style={{ fontWeight: 700, marginBottom: 6 }}>🔒 Mot de passe</div>
         <input type="password" autoComplete="current-password" placeholder="Mot de passe actuel" style={champ} value={mdpPwd.ancien} onChange={e => setMdpPwd({ ...mdpPwd, ancien: e.target.value })} />
         <input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe (8 caractères minimum)" style={champ} value={mdpPwd.nouveau} onChange={e => setMdpPwd({ ...mdpPwd, nouveau: e.target.value })} />
@@ -3233,15 +3243,15 @@ function Dashboard() {
           <div style={{fontSize:11,fontWeight:700,color:'#6b7280',letterSpacing:1,textTransform:'uppercase',marginBottom:10}}>📊 Production temps réel</div>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:10,marginBottom:20}}>
             {[
-              {icon:'⚙',label:'Sessions actives',value:data.sessions_actives||0,color:'#1d4ed8',bg:'#dbeafe'},
-              {icon:'📊',label:'TRS moyen',value:`${parseFloat(data.trs_moyen||0).toFixed(1)}%`,color:trsColor(data.trs_moyen||0),bg:'#f0fdf4'},
-              {icon:'⚖',label:'Production nette',value:`${parseFloat(data.poids_net_total||0).toFixed(1)} kg`,color:'#15803d',bg:'#dcfce7'},
-              {icon:'🗑',label:'Déchets',value:`${parseFloat(data.poids_dechets_total||0).toFixed(1)} kg`,color:'#d97706',bg:'#fef3c7'},
-              {icon:'🔴',label:'Arrêts actifs',value:data.arrets_actifs||0,color:data.arrets_actifs>0?'#dc2626':'#15803d',bg:data.arrets_actifs>0?'#fee2e2':'#dcfce7'},
+              {icon:'⚙',label:'Sessions actives',nombre:Number(data.sessions_actives)||0,color:'#1d4ed8',bg:'#dbeafe'},
+              {icon:'📊',label:'TRS moyen',nombre:parseFloat(data.trs_moyen||0),decimales:1,suffixe:'%',color:trsColor(data.trs_moyen||0),bg:'#f0fdf4'},
+              {icon:'⚖',label:'Production nette',nombre:parseFloat(data.poids_net_total||0),decimales:1,suffixe:' kg',color:'#15803d',bg:'#dcfce7'},
+              {icon:'🗑',label:'Déchets',nombre:parseFloat(data.poids_dechets_total||0),decimales:1,suffixe:' kg',color:'#d97706',bg:'#fef3c7'},
+              {icon:'🔴',label:'Arrêts actifs',nombre:Number(data.arrets_actifs)||0,color:data.arrets_actifs>0?'#dc2626':'#15803d',bg:data.arrets_actifs>0?'#fee2e2':'#dcfce7'},
             ].map(k=>(
-              <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
+              <div key={k.label} className="naido-kpi" style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
                 <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
-                <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
+                <div style={{fontSize:22,fontWeight:800,color:k.color}}><AnimatedCounter valeur={k.nombre} decimales={k.decimales||0} suffixe={k.suffixe||''}/></div>
               </div>
             ))}
           </div>
@@ -3254,7 +3264,7 @@ function Dashboard() {
               ['⚠ NC ouvertes', dashGeneral.nc_ouvertes||0, dashGeneral.nc_ouvertes>0?'#d97706':'#15803d', dashGeneral.nc_ouvertes>0?'#fef3c7':'#dcfce7'],
                 ['📦 Valeur stock', user?.role==='chef_atelier' ? '—' : (dashGeneral.valeur_stock ? `${parseFloat(dashGeneral.valeur_stock).toLocaleString('fr-FR')} FCFA` : '—'), '#6d28d9','#f5f3ff'],
             ].map(([label,value,color,bg])=>(
-              <div key={label} style={{background:bg,borderRadius:12,padding:'12px 14px'}}>
+              <div key={label} className="naido-kpi" style={{background:bg,borderRadius:12,padding:'12px 14px'}}>
                 <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{label}</div>
                 <div style={{fontSize:18,fontWeight:800,color}}>{value}</div>
               </div>
@@ -3308,6 +3318,7 @@ function Dashboard() {
                       <div style={{fontSize:11,fontWeight:700,color:'#374151',marginBottom:4}}>{m.machine_code||m.machine}</div>
                       <div style={{fontSize:24,fontWeight:800,color:c}}>{v.toFixed(0)}%</div>
                       <div style={{fontSize:10,color:c,fontWeight:600}}>{trsLabel(v)}</div>
+                      <BarreAnimee pourcent={v} couleur={c}/>
                     </div>
                   );
                 })}
@@ -9341,7 +9352,7 @@ function OrdresLivraison() {
                 const actif = ongletActif === item.id;
                 const badge = badgeMenu(item.id);
                 return (
-                  <button key={item.id} onClick={() => { setOngletActif(item.id); if (mobile) setSidebarOuverte(false); }}
+                  <button key={item.id} className="naido-menu-item" onClick={() => { setOngletActif(item.id); if (mobile) setSidebarOuverte(false); }}
                     title={!sidebarOuverte ? item.label : ''}
                     style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'9px 14px', border:'none', background: actif ? '#1f2937' : 'none',
                       borderLeft: actif ? `3px solid ${item.color}` : '3px solid transparent', color: actif ? '#fff' : '#9ca3af', cursor:'pointer',

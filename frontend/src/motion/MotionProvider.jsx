@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { CLE_STOCKAGE, NIVEAUX, NIVEAU_PAR_DEFAUT, EFFETS } from './config.js';
-import { THEME_PAR_DEFAUT, appliquerTheme } from './theme.js';
+import { THEME_PAR_DEFAUT, THEMES, appliquerTheme, changerThemeAnime } from './theme.js';
 import { useMouvementReduit } from './accessibility.js';
 
 const MotionContext = createContext(null);
@@ -13,7 +13,7 @@ function lireReglages() {
     const brut = JSON.parse(localStorage.getItem(CLE_STOCKAGE) || '{}');
     return {
       niveau: NIVEAUX.includes(brut.niveau) ? brut.niveau : NIVEAU_PAR_DEFAUT,
-      theme: brut.theme || THEME_PAR_DEFAUT,
+      theme: THEMES.includes(brut.theme) ? brut.theme : THEME_PAR_DEFAUT,
     };
   } catch {
     return { niveau: NIVEAU_PAR_DEFAUT, theme: THEME_PAR_DEFAUT };
@@ -28,6 +28,7 @@ export function MotionProvider({ children }) {
   const niveauEffectif = reduit && reglages.niveau !== 'desactive' ? 'leger' : reglages.niveau;
   const effets = EFFETS[niveauEffectif];
 
+  // Thème appliqué dès le chargement, et enregistré
   useEffect(() => {
     appliquerTheme(reglages.theme);
     localStorage.setItem(CLE_STOCKAGE, JSON.stringify(reglages));
@@ -42,8 +43,10 @@ export function MotionProvider({ children }) {
     if (NIVEAUX.includes(niveau)) setReglages((r) => ({ ...r, niveau }));
   }, []);
 
-  const changerTheme = useCallback((theme) => {
-    setReglages((r) => ({ ...r, theme }));
+  // origine = position du clic (cercle animé) ; sans elle, bascule simple
+  const changerTheme = useCallback((theme, origine) => {
+    if (!THEMES.includes(theme)) return;
+    changerThemeAnime(theme, origine, (t) => setReglages((r) => ({ ...r, theme: t })));
   }, []);
 
   const valeur = useMemo(
@@ -52,7 +55,6 @@ export function MotionProvider({ children }) {
   );
 
   return (
-    // reducedMotion="user" : Framer Motion coupe les transformations si le système le demande
     <MotionContext.Provider value={valeur}>
       <MotionConfig reducedMotion={niveauEffectif === 'desactive' ? 'always' : 'user'}>{children}</MotionConfig>
     </MotionContext.Provider>
