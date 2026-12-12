@@ -424,7 +424,7 @@ function GestionDevis() {
           + Nouveau devis
         </button>
       </div>
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         {devis.length===0?(
           <div style={{padding:40,textAlign:'center',color:'#6b7280'}}>
             <div style={{fontSize:32,marginBottom:8}}>📋</div>Aucun devis
@@ -1509,7 +1509,7 @@ function DemandesFabrication() {
       )}
 
       {/* Liste DF */}
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         {dfs.length===0 ? (
           <div style={{padding:40,textAlign:'center',color:'#6b7280'}}>
             <div style={{fontSize:32,marginBottom:8}}>📝</div>
@@ -2478,7 +2478,7 @@ function DashboardComptable() {
           </div>
         ))}
       </div>
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',fontWeight:700,fontSize:14}}>🧾 Ventes à encaisser</div>
         {aEncaisser.length===0 ? <AnimatedEmptyState icone="💶" titre="Aucune créance en cours" /> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
@@ -2537,7 +2537,7 @@ function DashboardRH() {
           </div>
         ))}
       </div>
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',fontWeight:700,fontSize:14}}>🏖️ Demandes de congé en attente</div>
         {congesAttente===0 ? <div style={{padding:24,textAlign:'center',color:'#6b7280'}}>Aucune demande en attente</div> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
@@ -2595,7 +2595,7 @@ function DashboardQualite() {
           </div>
         ))}
       </div>
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden',marginBottom:16}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden',marginBottom:16}}>
         <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',fontWeight:700,fontSize:14}}>⚠️ Non-conformités ouvertes</div>
         {ouvertes.length===0 ? <div style={{padding:24,textAlign:'center',color:'#6b7280'}}>Aucune non-conformité ouverte</div> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
@@ -2614,7 +2614,7 @@ function DashboardQualite() {
           </tbody>
         </table>}
       </div>
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',fontWeight:700,fontSize:14}}>⏳ Lots en quarantaine ou bloqués</div>
         {quarantaine.length===0 ? <div style={{padding:24,textAlign:'center',color:'#6b7280'}}>Aucun lot en quarantaine</div> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
@@ -2668,7 +2668,7 @@ function DashboardMagasin() {
           </div>
         ))}
       </div>
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden',marginBottom:16}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden',marginBottom:16}}>
         <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',fontWeight:700,fontSize:14}}>⏳ Lots en quarantaine ou bloqués</div>
         {quarantaine.length===0 ? <div style={{padding:24,textAlign:'center',color:'#6b7280'}}>Aucun lot en quarantaine</div> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
@@ -2686,7 +2686,7 @@ function DashboardMagasin() {
           </tbody>
         </table>}
       </div>
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',fontWeight:700,fontSize:14}}>📥 Mouvements en brouillon à valider</div>
         {mvts.length===0 ? <div style={{padding:24,textAlign:'center',color:'#6b7280'}}>Aucun mouvement à valider</div> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
