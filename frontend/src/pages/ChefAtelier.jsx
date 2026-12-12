@@ -4795,8 +4795,29 @@ function MatieresPremières() {
         </div>
       )}
 
+      {/* Synthèse (compteurs calculés sur la liste chargée) */}
+      {(() => {
+        const enAlerte = mps.filter(m => parseFloat(m.stock_mini||0) > 0 && parseFloat(m.stock_total||0) <= parseFloat(m.stock_mini||0)).length;
+        const sansPrix = mps.filter(m => !parseFloat(m.prix_achat||0)).length;
+        return (
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))', gap:12, marginBottom:16 }}>
+            {[
+              { label:'Matières premières', value:mps.length, icone:'🧱', fond:'#dbeafe', couleur:'#1d4ed8' },
+              { label:'Stock bas', value:enAlerte, icone:'⚠', fond:enAlerte>0?'#fee2e2':'#dcfce7', couleur:enAlerte>0?'#dc2626':'#15803d' },
+              { label:'Sans prix d’achat', value:sansPrix, icone:'💲', fond:sansPrix>0?'#fef3c7':'#dcfce7', couleur:sansPrix>0?'#d97706':'#15803d' },
+            ].map(k => (
+              <AnimatedCard key={k.label} className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', padding:16 }}>
+                <span className="naido-pastille" style={{ background:k.fond }}>{k.icone}</span>
+                <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em', marginTop:10 }}>{k.label}</div>
+                <div style={{ fontSize:28, fontWeight:800, color:k.couleur, marginTop:4, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}><AnimatedCounter valeur={k.value}/></div>
+              </AnimatedCard>
+            ))}
+          </div>
+        );
+      })()}
+
       {/* ══ LISTE MATIÈRES ══ */}
-      <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'auto' }}>
+      <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', overflow:'auto' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13, minWidth:700 }}>
           <thead>
             <tr style={{ background:'#eff6ff' }}>
