@@ -10033,6 +10033,20 @@ function Fournisseurs() {
         </button>
       </div>
 
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBottom:16}}>
+        {[
+          {label:'Fournisseurs',value:fournisseurs.length,icone:'🏭',fond:'#f5f3ff',couleur:'#6d28d9'},
+          {label:'Avec contact',value:fournisseurs.filter(f=>f.contact_nom).length,icone:'👤',fond:'#e0f2fe',couleur:'#0369a1'},
+          {label:'Avec téléphone',value:fournisseurs.filter(f=>f.telephone).length,icone:'📞',fond:'#dcfce7',couleur:'#15803d'},
+        ].map(k=>(
+          <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <span className="naido-pastille" style={{background:k.fond}}>{k.icone}</span>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+            <div style={{fontSize:28,fontWeight:800,color:k.couleur,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+          </AnimatedCard>
+        ))}
+      </div>
+
       {showForm && (
         <div style={{background:'#fff',borderRadius:12,border:'2px solid #c4b5fd',marginBottom:16}}>
           <div style={{background:'linear-gradient(135deg,#6d28d9,#7c3aed)',padding:'14px 24px',borderRadius:'12px 12px 0 0',display:'flex',justifyContent:'space-between'}}>
@@ -10055,7 +10069,7 @@ function Fournisseurs() {
         </div>
       )}
 
-      <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead>
             <tr style={{background:'#f5f3ff'}}>
