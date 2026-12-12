@@ -10473,7 +10473,22 @@ function Achat() {
         </div>
       )}
 
-      <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBottom:16}}>
+        {[
+          {label:'Commandes',value:commandes.length,icone:'🛒',fond:'#f5f3ff',couleur:'#6d28d9'},
+          {label:'Envoyées',value:commandes.filter(c=>c.statut==='envoye').length,icone:'📤',fond:'#dbeafe',couleur:'#1d4ed8'},
+          {label:'Confirmées',value:commandes.filter(c=>c.statut==='confirme').length,icone:'✅',fond:'#fef3c7',couleur:'#92400e'},
+          {label:'Réceptionnées',value:commandes.filter(c=>c.statut==='receptionne').length,icone:'📦',fond:'#dcfce7',couleur:'#15803d'},
+        ].map(k=>(
+          <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <span className="naido-pastille" style={{background:k.fond}}>{k.icone}</span>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+            <div style={{fontSize:28,fontWeight:800,color:k.couleur,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+          </AnimatedCard>
+        ))}
+      </div>
+
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
           <thead>
             <tr style={{background:'#f5f3ff'}}>
