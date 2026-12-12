@@ -73,9 +73,33 @@ html[data-verre="on"] .naido-kpi {
   background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
   background-size: 300% 100%;
 }
+[data-motion="leger"] .naido-squelette,
 [data-motion="standard"] .naido-squelette,
 [data-motion="immersif"] .naido-squelette {
   animation: naido-reflet 1.4s ease-in-out infinite;
+}
+
+/* ── Micro-interactions (Léger et plus) : boutons qui réagissent, couleurs qui changent en douceur ── */
+[data-motion="leger"] button,
+[data-motion="standard"] button,
+[data-motion="immersif"] button {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, filter 0.15s ease;
+}
+[data-motion="leger"] button:hover,
+[data-motion="standard"] button:hover,
+[data-motion="immersif"] button:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+[data-motion="leger"] button:active:not(:disabled),
+[data-motion="standard"] button:active:not(:disabled),
+[data-motion="immersif"] button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ── Immersif : icônes qui tournent légèrement, cartes avec plus de profondeur au survol ── */
+html[data-motion="immersif"][data-survol="on"] .naido-icone:hover { transform: scale(1.15) rotate(-6deg); }
+html[data-motion="immersif"][data-survol="on"] .naido-kpi:hover {
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.18);
 }
 
 /* ── Tableaux : apparition en cascade des 15 premières lignes (toutes les tables de l'application) ── */

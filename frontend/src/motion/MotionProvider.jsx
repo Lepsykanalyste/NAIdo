@@ -65,11 +65,11 @@ export function MotionProvider({ children }) {
     setReglages((r) => ({ ...r, options: { ...r.options, [cle]: !!valeur } }));
   }, []);
 
-  // origine = position du clic (cercle animé) ; sans elle, bascule simple
+  // origine = position du clic (cercle animé), réservée au niveau Immersif ; sinon bascule immédiate
   const changerTheme = useCallback((theme, origine) => {
     if (!THEMES.includes(theme)) return;
-    changerThemeAnime(theme, origine, (t) => setReglages((r) => ({ ...r, theme: t })));
-  }, []);
+    changerThemeAnime(theme, effets.themeCirculaire ? origine : null, (t) => setReglages((r) => ({ ...r, theme: t })));
+  }, [effets.themeCirculaire]);
 
   const valeur = useMemo(
     () => ({

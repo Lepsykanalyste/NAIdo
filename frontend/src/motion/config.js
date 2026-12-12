@@ -21,9 +21,11 @@ export const DELAI_CASCADE = { desactive: 0, leger: 0, standard: 0.04, immersif:
 export const OPTIONS_PAR_DEFAUT = { verre: true, compteurs: true, transitions: true, graphiques: true, microInteractions: true };
 
 // Ce que chaque niveau autorise
+// themeCirculaire : bascule clair/sombre en cercle depuis le bouton (Immersif uniquement)
+// pages / transitions : fondu au changement de module (Standard et Immersif uniquement)
 export const EFFETS = {
-  desactive: { pages: false, cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: false, verre: false },
-  leger:     { pages: true,  cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: true,  verre: false },
-  standard:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: true  },
-  immersif:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: true  },
+  desactive: { pages: false, cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: false, verre: false, themeCirculaire: false },
+  leger:     { pages: false, cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: false, verre: false, themeCirculaire: false },
+  standard:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: false, themeCirculaire: false },
+  immersif:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: true,  themeCirculaire: true  },
 };
