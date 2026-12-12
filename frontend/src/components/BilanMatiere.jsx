@@ -6,6 +6,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 const API = '/api';
 
 import { useMotion } from '../motion/MotionProvider.jsx';
+import { AnimatedCounter } from '../motion/components/Donnees.jsx';
 
 export default function BilanMatiere() {
   const { effets } = useMotion();
@@ -137,7 +138,7 @@ export default function BilanMatiere() {
             ].map(k => (
               <div key={k.label} style={{ background:k.bg, borderRadius:12, padding:'16px', border:`1px solid ${k.color}22` }}>
                 <div style={{ fontSize:12, color:'#6b7280', marginBottom:4 }}>{k.label}</div>
-                <div style={{ fontSize:24, fontWeight:800, color:k.color }}>{k.value}</div>
+                <div style={{ fontSize:24, fontWeight:800, color:k.color }}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
               </div>
             ))}
           </div>

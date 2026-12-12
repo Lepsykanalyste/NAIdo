@@ -2491,7 +2491,7 @@ function DashboardComptable() {
         {cartes.map(k=>(
           <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
             <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
-            <div style={{fontSize:18,fontWeight:800,color:k.color}}>{k.value}</div>
+            <div style={{fontSize:18,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
           </div>
         ))}
       </div>
@@ -2550,7 +2550,7 @@ function DashboardRH() {
         {cartes.map(k=>(
           <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
             <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
-            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
+            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
           </div>
         ))}
       </div>
@@ -2608,7 +2608,7 @@ function DashboardQualite() {
         {cartes.map(k=>(
           <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
             <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
-            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
+            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
           </div>
         ))}
       </div>
@@ -2681,7 +2681,7 @@ function DashboardMagasin() {
         {cartes.map(k=>(
           <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
             <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
-            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
+            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
           </div>
         ))}
       </div>
@@ -3124,7 +3124,7 @@ function DashboardCommercial() {
         {cartes.map(k=>(
           <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
             <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
-            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
+            <div style={{fontSize:22,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
           </div>
         ))}
       </div>
@@ -3498,7 +3498,7 @@ function Dashboard() {
             ].map(k=>(
               <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
                 <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
-                <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
+                <div style={{fontSize:22,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
               </div>
             ))}
           </div>
@@ -10906,7 +10906,7 @@ function RH() {
             ].map(k=>(
               <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
                 <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
-                <div style={{fontSize:k.label.includes('Consommation')||k.label.includes('Coût')||k.label.includes('Heures')?13:24,fontWeight:800,color:k.color}}>{k.value}</div>
+                <div style={{fontSize:k.label.includes('Consommation')||k.label.includes('Coût')||k.label.includes('Heures')?13:24,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
               </div>
             ))}
           </div>
@@ -11647,7 +11647,7 @@ function GMAO() {
             ].map(k=>(
               <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
                 <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
-                <div style={{fontSize:k.label.includes('Consommation')||k.label.includes('Coût')||k.label.includes('Heures')?13:24,fontWeight:800,color:k.color}}>{k.value}</div>
+                <div style={{fontSize:k.label.includes('Consommation')||k.label.includes('Coût')||k.label.includes('Heures')?13:24,fontWeight:800,color:k.color}}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
               </div>
             ))}
           </div>

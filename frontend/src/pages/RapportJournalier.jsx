@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { AnimatedCounter } from '../motion/components/Donnees.jsx';
 
 const API = '/api';
 
@@ -147,7 +148,7 @@ export default function RapportJournalier({ userRole = 'chef_atelier' }) {
               ].map(k => (
                 <div key={k.label} style={{ background:k.bg, borderRadius:12, padding:'14px 16px' }}>
                   <div style={{ fontSize:11, color:'#6b7280', marginBottom:4 }}>{k.label}</div>
-                  <div style={{ fontSize:22, fontWeight:800, color:k.color }}>{k.value}</div>
+                  <div style={{ fontSize:22, fontWeight:800, color:k.color }}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
                 </div>
               ))}
             </div>

@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ImageFichier } from '../utils/fichiers.jsx';
+import { AnimatedCounter } from '../motion/components/Donnees.jsx';
 // QRCode importé dynamiquement dans TicketImprimable
 
 const API = '/api';
@@ -431,7 +432,7 @@ function EcranListe({ user, onValider, onGmao, onHistorique }) {
         ].map(k => (
           <div key={k.label} style={{ background:k.bg, borderRadius:10, padding:'8px 14px', minWidth:120 }}>
             <div style={{ fontSize:11, color:'#6b7280' }}>{k.label}</div>
-            <div style={{ fontSize:20, fontWeight:800, color:k.color }}>{k.value}</div>
+            <div style={{ fontSize:20, fontWeight:800, color:k.color }}>{typeof k.value==='number'?<AnimatedCounter valeur={k.value}/>:k.value}</div>
           </div>
         ))}
       </div>
