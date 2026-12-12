@@ -5,11 +5,14 @@ import { AuthProvider } from './hooks/useAuth.jsx';
 import App from './App';
 import './index.css';
 import './utils/legendesIcones.js';
+import { MotionProvider } from './motion/MotionProvider.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <AuthProvider>
-      <App />
+      <MotionProvider>
+        <App />
+      </MotionProvider>
     </AuthProvider>
   </BrowserRouter>
 );

@@ -1,0 +1,26 @@
+// NAIdo Motion System — paramètres centralisés : niveaux, durées, courbes, déplacements.
+// Aucune valeur d'animation ne doit être écrite en dur dans les écrans : elle vient d'ici.
+
+export const NIVEAUX = ['desactive', 'leger', 'standard', 'immersif'];
+export const NIVEAU_PAR_DEFAUT = 'leger';
+export const CLE_STOCKAGE = 'naido_apparence';
+
+// Durées en secondes
+export const DUREES = { rapide: 0.15, normal: 0.3, lent: 0.5 };
+
+// Courbe d'accélération (ease-out expressive)
+export const COURBE = [0.16, 1, 0.3, 1];
+
+// Déplacements en pixels
+export const DEPLACEMENT = { petit: 8, moyen: 16 };
+
+// Délai entre deux cartes d'une même grille (cascade), selon le niveau
+export const DELAI_CASCADE = { desactive: 0, leger: 0, standard: 0.04, immersif: 0.07 };
+
+// Ce que chaque niveau autorise
+export const EFFETS = {
+  desactive: { pages: false, cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: false, verre: false },
+  leger:     { pages: true,  cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: true,  verre: false },
+  standard:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: false },
+  immersif:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: true  },
+};
