@@ -10086,18 +10086,21 @@ function Vente() {
   return (
     <div>
       {/* KPIs */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:12,marginBottom:20}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBottom:20}}>
         {[
-          {label:'CA TTC (année)',value:`${parseFloat(stats.ca_ttc||0).toLocaleString('fr-FR')} FCFA`,color:'#15803d',bg:'#dcfce7',icon:'💰'},
-          {label:'Nb ventes',value:stats.nb_ventes||0,color:'#1d4ed8',bg:'#dbeafe',icon:'📋'},
-          {label:'Encaissé',value:`${parseFloat(stats.total_encaisse||0).toLocaleString('fr-FR')} FCFA`,color:'#0369a1',bg:'#e0f2fe',icon:'✅'},
-          {label:'Restant dû',value:`${parseFloat(stats.total_restant||0).toLocaleString('fr-FR')} FCFA`,color:parseFloat(stats.total_restant||0)>0?'#dc2626':'#15803d',bg:'#fee2e2',icon:'⏳'},
-          {label:'Brouillons',value:stats.nb_brouillon||0,color:'#6b7280',bg:'#f3f4f6',icon:'📝'},
+          {label:'CA TTC (année)',value:`${parseFloat(stats.ca_ttc||0).toLocaleString('fr-FR')} FCFA`,color:'#15803d',fond:'#dcfce7',icon:'💰',texte:true},
+          {label:'Nb ventes',value:stats.nb_ventes||0,color:'#1d4ed8',fond:'#dbeafe',icon:'📋'},
+          {label:'Encaissé',value:`${parseFloat(stats.total_encaisse||0).toLocaleString('fr-FR')} FCFA`,color:'#0369a1',fond:'#e0f2fe',icon:'✅',texte:true},
+          {label:'Restant dû',value:`${parseFloat(stats.total_restant||0).toLocaleString('fr-FR')} FCFA`,color:parseFloat(stats.total_restant||0)>0?'#dc2626':'#15803d',fond:'#fee2e2',icon:'⏳',texte:true},
+          {label:'Brouillons',value:stats.nb_brouillon||0,color:'#6b7280',fond:'#f3f4f6',icon:'📝'},
         ].map(k=>(
-          <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
-            <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
-            <div style={{fontSize:20,fontWeight:800,color:k.color}}>{k.value}</div>
-          </div>
+          <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <span className="naido-pastille" style={{background:k.fond}}>{k.icon}</span>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+            <div style={{fontSize:k.texte?18:28,fontWeight:800,color:k.color,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}>
+              {k.texte ? k.value : <AnimatedCounter valeur={Number(k.value)||0}/>}
+            </div>
+          </AnimatedCard>
         ))}
       </div>
 
@@ -10207,7 +10210,7 @@ function Vente() {
       )}
 
       {/* Liste ventes */}
-      <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
           <thead>
             <tr style={{background:'#f0fdf4'}}>
