@@ -8639,17 +8639,18 @@ export function DashboardDirection() {
   if (erreur) return <div style={{ color:'#b91c1c', fontSize:13, marginBottom:16 }}>Tableau de bord de la direction indisponible.</div>;
   if (!d) return <div style={{ color:'#6b7280', fontSize:13, marginBottom:16 }}>Chargement du tableau de bord…</div>;
   const carte = (titre, valeur, couleur, sous) => (
-    <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', padding:14, minWidth:170, flex:'1 1 170px' }}>
-      <div style={{ fontSize:11, color:'#6b7280', fontWeight:700, textTransform:'uppercase' }}>{titre}</div>
-      <div style={{ fontSize:24, fontWeight:800, color:couleur, marginTop:4 }}>{valeur}</div>
-      {sous && <div style={{ fontSize:11, color:'#6b7280', marginTop:2 }}>{sous}</div>}
+    <div className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:15, border:'1px solid #e1e7ee', boxShadow:'0 2px 8px #223a5310', padding:'16px 18px 16px 22px', minWidth:0, position:'relative', overflow:'hidden' }}>
+      <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:couleur }} />
+      <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em' }}>{titre}</div>
+      <div style={{ fontSize:28, fontWeight:800, color:couleur, marginTop:6, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>{valeur}</div>
+      {sous && <div style={{ fontSize:11, color:'#586a7e', marginTop:4 }}>{sous}</div>}
     </div>
   );
   const fcfa = n => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
   return (
     <div style={{ marginBottom: 22 }}>
       <div style={{ fontSize:12, fontWeight:800, color:'#1d4ed8', letterSpacing:1, textTransform:'uppercase', marginBottom:8 }}>🔔 À traiter aujourd'hui</div>
-      <div style={{ display:'flex', gap:10, flexWrap:'wrap', marginBottom:10 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))', gap:12, marginBottom:12 }}>
         {carte('Bons à valider', d.a_traiter.bons_a_valider, d.a_traiter.bons_a_valider ? '#dc2626' : '#15803d', fcfa(d.a_traiter.montant_bons_a_valider))}
         {carte("Demandes d'achat en attente", d.a_traiter.demandes_en_attente, '#d97706')}
         {carte('Non-conformités ouvertes', d.a_traiter.non_conformites_ouvertes, '#d97706')}
@@ -8681,7 +8682,7 @@ export function DashboardDirection() {
         </div>
       )}
       <div style={{ fontSize:12, fontWeight:800, color:'#15803d', letterSpacing:1, textTransform:'uppercase', marginBottom:8 }}>✅ Ce qui marche</div>
-      <div style={{ display:'flex', gap:10, flexWrap:'wrap', marginBottom:14 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))', gap:12, marginBottom:16 }}>
         {carte('OF en cours', d.ce_qui_marche.of_en_cours, '#1d4ed8')}
         {carte('OF en retard', d.ce_qui_marche.of_en_retard, d.ce_qui_marche.of_en_retard ? '#dc2626' : '#15803d')}
         {carte('Taux de rebut du mois', `${d.ce_qui_marche.taux_rebut_mois_pct} %`, '#374151')}
