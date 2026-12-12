@@ -8641,11 +8641,15 @@ export function DashboardDirection() {
   };
   if (erreur) return <div style={{ color:'#b91c1c', fontSize:13, marginBottom:16 }}>Tableau de bord de la direction indisponible.</div>;
   if (!d) return <div style={{ color:'#6b7280', fontSize:13, marginBottom:16 }}>Chargement du tableau de bord…</div>;
+  const ICONES_KPI = { 'Bons à valider':'📝', "Demandes d'achat en attente":'🛒', 'Non-conformités ouvertes':'⚠️', 'Pannes non réglées':'🔧', 'OF en cours':'🏭', 'OF en retard':'⏱️', 'Taux de rebut du mois':'♻️', 'Articles sous le stock mini':'📦' };
   const carte = (titre, valeur, couleur, sous) => (
     <AnimatedCard className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 8px #223a5310', padding:'16px 18px 16px 22px', minWidth:0, position:'relative', overflow:'hidden' }}>
       <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:couleur }} />
-      <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em' }}>{titre}</div>
-      <div style={{ fontSize:28, fontWeight:800, color:couleur, marginTop:6, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>{valeur}</div>
+      <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+        <span style={{ width:34, height:34, borderRadius:12, background:couleur+'1a', display:'grid', placeItems:'center', fontSize:17, flexShrink:0 }}>{ICONES_KPI[titre] || '•'}</span>
+        <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em' }}>{titre}</div>
+      </div>
+      <div style={{ fontSize:28, fontWeight:800, color:couleur, marginTop:10, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>{valeur}</div>
       {sous && <div style={{ fontSize:11, color:'#586a7e', marginTop:4 }}>{sous}</div>}
     </AnimatedCard>
   );
@@ -8700,14 +8704,21 @@ export function DashboardDirection() {
         {carte('Articles sous le stock mini', d.ce_qui_marche.articles_sous_stock_mini, d.ce_qui_marche.articles_sous_stock_mini ? '#dc2626' : '#15803d')}
       </div>
       <div style={{ fontSize:12, fontWeight:800, color:'#7c3aed', letterSpacing:1, textTransform:'uppercase', marginBottom:8 }}>💰 Argent (ce mois)</div>
-      <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', padding:14, marginBottom:20 }}>
-        <div style={{ fontSize:20, fontWeight:800 }}>{fcfa(d.argent.total_depenses_mois)}</div>
-        <div style={{ fontSize:11, color:'#6b7280', marginBottom:8 }}>Dépenses validées par la direction, par libellé de frais ou par OF</div>
-        {d.argent.depenses_mois_par_poste.map(p => (
-          <div key={p.poste} style={{ display:'flex', justifyContent:'space-between', fontSize:12, padding:'4px 0', borderBottom:'1px solid #f3f4f6' }}>
-            <span>{p.poste}</span><span>{fcfa(p.montant)} ({p.n})</span>
-          </div>
-        ))}
+      <div className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 8px #223a5310', padding:18, marginBottom:20 }}>
+        <div style={{ fontSize:28, fontWeight:800, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>{fcfa(d.argent.total_depenses_mois)}</div>
+        <div style={{ fontSize:11, color:'#586a7e', marginTop:2, marginBottom:14 }}>Dépenses validées par la direction, par libellé de frais ou par OF</div>
+        {(() => {
+          const postes = d.argent.depenses_mois_par_poste || [];
+          const max = Math.max(1, ...postes.map(p => Number(p.montant) || 0));
+          return postes.map(p => (
+            <div key={p.poste} style={{ marginBottom:10 }}>
+              <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, marginBottom:4 }}>
+                <span style={{ fontWeight:600 }}>{p.poste}</span><span style={{ color:'#586a7e' }}>{fcfa(p.montant)} · {p.n}</span>
+              </div>
+              <BarreAnimee pourcent={((Number(p.montant) || 0) / max) * 100} couleur="#7c3aed" />
+            </div>
+          ));
+        })()}
       </div>
     </div>
   );
