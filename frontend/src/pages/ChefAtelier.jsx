@@ -2261,6 +2261,22 @@ function OrdresFabrication({ setOngletActif }) {
         {!['chef_atelier','commercial'].includes(user?.role) && <button onClick={()=>setShowForm(s=>!s)} style={{background:'#0369a1',color:'#fff',border:'none',borderRadius:8,padding:'9px 18px',cursor:'pointer',fontWeight:700,fontSize:13}}>{showForm?'✕ Annuler':'+ Nouvel OF'}</button>}
       </div>
 
+      {/* Synthèse par statut : un clic filtre la liste (même filtre que le menu déroulant) */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:16}}>
+        {[['planifie','📅','#e0f2fe','#0369a1'],['lance','🚀','#f5f3ff','#7c3aed'],['en_cours','⚙️','#fef3c7','#d97706'],['termine','✅','#dcfce7','#15803d'],['annule','✕','#fee2e2','#dc2626']].map(([s,icone,fond,couleur])=>{
+          const n = ofs.filter(o=>o.statut===s).length;
+          const actif = filtreStatut===s;
+          return (
+            <AnimatedCard key={s} onClick={()=>setFiltreStatut(actif?'':s)} className="naido-kpi"
+              style={{cursor:'pointer',background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:actif?`2px solid ${couleur}`:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:14}}>
+              <span className="naido-pastille" style={{background:fond}}>{icone}</span>
+              <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:8}}>{labelStatut(s)}</div>
+              <div style={{fontSize:26,fontWeight:800,color:couleur,marginTop:2,fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={n}/></div>
+            </AnimatedCard>
+          );
+        })}
+      </div>
+
       {/* Formulaire création */}
       {showForm && (
         <div style={{background:'#f0f9ff',borderRadius:14,padding:20,marginBottom:20,border:'1px solid #bae6fd'}}>
@@ -2363,7 +2379,7 @@ function OrdresFabrication({ setOngletActif }) {
       {detail && <DetailOF detail={detail} machines={machines} onClose={()=>setDetail(null)} onRefresh={charger} onStatut={changerStatut} setOngletActif={setOngletActif}/>}
 
       {/* Liste OF */}
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead><tr style={{background:'#f0f9ff'}}>
             {['N° OF','Article','Client','Machine','Atelier','Qté cible','Temps prévu','Livraison','Priorité','Statut','🖨','Actions'].map(h=>(
