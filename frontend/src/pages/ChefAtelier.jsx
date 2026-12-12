@@ -5,6 +5,10 @@ import { ouvrirFichier, ImageFichier } from '../utils/fichiers.jsx';
 import AssistantNAI from './AssistantNAI.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useMotion } from '../motion/MotionProvider.jsx';
+import { AnimatedPage } from '../motion/components/index.jsx';
+import { COURBE, DUREES, DEPLACEMENT } from '../motion/config.js';
 
 import Atelier3Flux from './Atelier3Flux';
 import DBM_StockAT3, { DashboardMagasinMP, ModuleStockMP, ModuleStockAT3 } from './DBM_StockAT3';
@@ -2822,6 +2826,7 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
 // Bloc repliable : le contenu (tableaux, filtres) ne s'affiche qu'à l'ouverture
 function Section({ titre, badge, defaultOuvert = false, children }) {
   const [ouvert, setOuvert] = useState(defaultOuvert);
+  const { effets } = useMotion();
   return (
     <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden', marginBottom:16 }}>
       <button onClick={() => setOuvert(o => !o)} style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'14px 20px', background:'#fff', border:'none', borderBottom: ouvert ? '1px solid #e5e7eb' : 'none', cursor:'pointer', textAlign:'left', fontWeight:700, fontSize:14 }}>
@@ -2829,7 +2834,19 @@ function Section({ titre, badge, defaultOuvert = false, children }) {
         <span>{titre}</span>
         {badge !== undefined && <span style={{ marginLeft:'auto', fontSize:12, fontWeight:600, color:'#6b7280', background:'#f3f4f6', borderRadius:12, padding:'2px 10px' }}>{badge}</span>}
       </button>
-      {ouvert && children}
+      {/* Ouverture animée (accordéon) si le niveau le permet ; sinon affichage direct */}
+      <AnimatePresence initial={false}>
+        {ouvert && (effets.pages ? (
+          <motion.div key="contenu"
+            initial={{ opacity: 0, y: -DEPLACEMENT.petit }}
+            animate={{ opacity: 1, y: 0, transition: { duration: DUREES.normal, ease: COURBE } }}
+            exit={{ opacity: 0, transition: { duration: DUREES.rapide } }}>
+            {children}
+          </motion.div>
+        ) : (
+          <React.Fragment key="contenu">{children}</React.Fragment>
+        ))}
+      </AnimatePresence>
     </div>
   );
 }
@@ -9487,7 +9504,10 @@ function OrdresLivraison() {
 
         {/* Zone de contenu */}
         <main style={{ flex:1, overflow:'auto', padding: mobile ? 12 : 24, minWidth:0 }}>
-          {getSection(ongletActif) || <Dashboard />}
+          {/* Changement de module : fondu d'entrée, clé = module actif */}
+          <AnimatedPage key={ongletActif}>
+            {getSection(ongletActif) || <Dashboard />}
+          </AnimatedPage>
         </main>
 
         {/* Footer */}
