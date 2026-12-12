@@ -26,7 +26,7 @@
 [data-motion="immersif"] .naido-cascade > *:nth-child(3) { animation-delay: 0.14s; }
 [data-motion="immersif"] .naido-cascade > *:nth-child(n+4) { animation-delay: 0.21s; }
 
-/* ── Cartes KPI : soulèvement au survol, effet de verre en Immersif ── */
+/* ── Cartes KPI : soulèvement au survol et effet de verre (Standard et Immersif) ── */
 [data-motion="standard"] .naido-kpi,
 [data-motion="immersif"] .naido-kpi {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
@@ -36,7 +36,10 @@
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
+[data-motion="standard"] .naido-kpi,
 [data-motion="immersif"] .naido-kpi {
+  /* Verre : teinte de la carte rendue translucide, flou du fond derrière */
+  background: color-mix(in srgb, var(--kpi-bg, #fff) 72%, transparent) !important;
   backdrop-filter: blur(12px) saturate(140%);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.6);

@@ -2,7 +2,7 @@
 // Aucune valeur d'animation ne doit être écrite en dur dans les écrans : elle vient d'ici.
 
 export const NIVEAUX = ['desactive', 'leger', 'standard', 'immersif'];
-export const NIVEAU_PAR_DEFAUT = 'leger';
+export const NIVEAU_PAR_DEFAUT = 'standard';
 export const CLE_STOCKAGE = 'naido_apparence';
 
 // Durées en secondes

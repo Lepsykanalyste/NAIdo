@@ -3249,7 +3249,7 @@ function Dashboard() {
               {icon:'🗑',label:'Déchets',nombre:parseFloat(data.poids_dechets_total||0),decimales:1,suffixe:' kg',color:'#d97706',bg:'#fef3c7'},
               {icon:'🔴',label:'Arrêts actifs',nombre:Number(data.arrets_actifs)||0,color:data.arrets_actifs>0?'#dc2626':'#15803d',bg:data.arrets_actifs>0?'#fee2e2':'#dcfce7'},
             ].map(k=>(
-              <div key={k.label} className="naido-kpi" style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
+              <div key={k.label} className="naido-kpi" style={{background:k.bg,'--kpi-bg':k.bg,borderRadius:12,padding:'14px 16px'}}>
                 <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
                 <div style={{fontSize:22,fontWeight:800,color:k.color}}><AnimatedCounter valeur={k.nombre} decimales={k.decimales||0} suffixe={k.suffixe||''}/></div>
               </div>
@@ -3264,7 +3264,7 @@ function Dashboard() {
               ['⚠ NC ouvertes', dashGeneral.nc_ouvertes||0, dashGeneral.nc_ouvertes>0?'#d97706':'#15803d', dashGeneral.nc_ouvertes>0?'#fef3c7':'#dcfce7'],
                 ['📦 Valeur stock', user?.role==='chef_atelier' ? '—' : (dashGeneral.valeur_stock ? `${parseFloat(dashGeneral.valeur_stock).toLocaleString('fr-FR')} FCFA` : '—'), '#6d28d9','#f5f3ff'],
             ].map(([label,value,color,bg])=>(
-              <div key={label} className="naido-kpi" style={{background:bg,borderRadius:12,padding:'12px 14px'}}>
+              <div key={label} className="naido-kpi" style={{background:bg,'--kpi-bg':bg,borderRadius:12,padding:'12px 14px'}}>
                 <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{label}</div>
                 <div style={{fontSize:18,fontWeight:800,color}}>{value}</div>
               </div>
