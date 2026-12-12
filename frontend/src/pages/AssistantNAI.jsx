@@ -50,7 +50,7 @@ function Courbe({ graph }) {
   const y = (v) => H - PB - (v / max) * (H - PB - PH);
   const pts = graph.values.map((v, i) => [x(i), y(v)]);
   const ligne = pts.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)},${b.toFixed(1)}`).join(' ');
-  const zone = `${ligne} L${x(n - 1).toFixed(1)},${H - PB} L${x(0).toFixed(1)},${H - PB} Z`;
+  const zone = ligne ? `${ligne} L${x(n - 1).toFixed(1)},${H - PB} L${x(0).toFixed(1)},${H - PB} Z` : '';
   // Deuxieme courbe : montants encaisses (pointillés rouges), comme la courbe des avoirs de LEINAD
   const ligneE = graph.encaisse
     ? graph.encaisse.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
