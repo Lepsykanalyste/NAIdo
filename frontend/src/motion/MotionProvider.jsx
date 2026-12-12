@@ -5,12 +5,18 @@ import { MotionConfig } from 'framer-motion';
 import { CLE_STOCKAGE, NIVEAUX, NIVEAU_PAR_DEFAUT, EFFETS, OPTIONS_PAR_DEFAUT } from './config.js';
 import { THEME_PAR_DEFAUT, THEMES, appliquerTheme, changerThemeAnime } from './theme.js';
 import { useMouvementReduit } from './accessibility.js';
+import { useAuth } from '../hooks/useAuth.jsx';
 
 const MotionContext = createContext(null);
 
-function lireReglages() {
+// Une clé de stockage par utilisateur : deux personnes sur le même poste ne partagent pas leur niveau
+function cleStockage(user) {
+  return `${CLE_STOCKAGE}:${user?.id ?? user?.login ?? 'anonyme'}`;
+}
+
+function lireReglages(cle) {
   try {
-    const brut = JSON.parse(localStorage.getItem(CLE_STOCKAGE) || '{}');
+    const brut = JSON.parse(localStorage.getItem(cle) || '{}');
     const options = { ...OPTIONS_PAR_DEFAUT };
     Object.keys(OPTIONS_PAR_DEFAUT).forEach((k) => { if (typeof brut.options?.[k] === 'boolean') options[k] = brut.options[k]; });
     return {
@@ -24,7 +30,15 @@ function lireReglages() {
 }
 
 export function MotionProvider({ children }) {
-  const [reglages, setReglages] = useState(lireReglages);
+  const { user } = useAuth();
+  const cle = cleStockage(user);
+  const [cleCourante, setCleCourante] = useState(cle);
+  const [reglages, setReglages] = useState(() => lireReglages(cle));
+  // Changement d'utilisateur (connexion / déconnexion) : on relit ses propres réglages
+  if (cleCourante !== cle) {
+    setCleCourante(cle);
+    setReglages(lireReglages(cle));
+  }
   const reduit = useMouvementReduit();
 
   // Si le système demande moins d'animations, on passe au niveau « léger » sans écraser le choix
@@ -46,8 +60,8 @@ export function MotionProvider({ children }) {
   // Thème appliqué dès le chargement, et enregistré
   useEffect(() => {
     appliquerTheme(reglages.theme);
-    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(reglages));
-  }, [reglages]);
+    localStorage.setItem(cle, JSON.stringify(reglages));
+  }, [reglages, cle]);
 
   // Niveau effectif et options lus par les animations CSS (motion/styles/motion.css)
   useEffect(() => {
