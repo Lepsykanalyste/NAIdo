@@ -102,6 +102,7 @@ app.use('/api/notifications',     require('./routes/notifications'));
 app.use('/api/assistant',         require('./routes/assistant'));
 app.use('/api/suggestions', require('./routes/suggestions'));
 app.use('/api/preferences',       require('./routes/preferences_menu'));
+app.use('/api/preferences',       require('./routes/preferences_apparence'));
 app.use('/api/mail', require('./routes/mail'));
 app.use('/api/profil', require('./routes/profil'));
 app.use('/api/lots-prod',          require('./routes/lots_prod'));

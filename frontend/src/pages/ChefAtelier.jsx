@@ -2699,9 +2699,48 @@ const pctOF = (o) => {
   return cible > 0 ? Math.min(100, Math.round(prod / cible * 100)) : 0;
 };
 
+// Réglages de l'entreprise (direction uniquement) : niveau par défaut, plafond, personnalisation, désactivation globale
+function ReglagesApparenceAdmin() {
+  const { admin, sauverAdmin } = useMotion();
+  const [f, setF] = useState(null);
+  const [msg, setMsg] = useState('');
+  const base = f || admin;
+  if (!base) return null;
+  const champAdmin = { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #d1d5db', marginBottom: 10, fontSize: 13 };
+  const niveaux = [['desactive', 'Désactivé'], ['leger', 'Léger'], ['standard', 'Standard'], ['immersif', 'Immersif']];
+  const enregistrer = async () => {
+    try { await sauverAdmin(base); setMsg('✓ Enregistré'); } catch (e) { setMsg(e.response?.data?.error || 'Enregistrement impossible'); }
+  };
+  return (
+    <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 12, marginBottom: 16 }}>
+      <div style={{ fontWeight: 700, marginBottom: 8 }}>🏢 Réglages de l'entreprise</div>
+      <div style={{ fontSize: 12, color: '#586a7e', marginBottom: 8 }}>Ils s'appliquent à tous les utilisateurs. La désactivation globale prime sur tout le reste.</div>
+      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Niveau par défaut</div>
+      <select value={base.niveau_defaut} onChange={e => setF({ ...base, niveau_defaut: e.target.value })} style={champAdmin}>
+        {niveaux.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Niveau maximal autorisé</div>
+      <select value={base.niveau_max} onChange={e => setF({ ...base, niveau_max: e.target.value })} style={champAdmin}>
+        {niveaux.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, marginBottom: 6 }}>
+        <input type="checkbox" checked={!!base.personnalisation_autorisee} onChange={e => setF({ ...base, personnalisation_autorisee: e.target.checked })} />
+        Autoriser la personnalisation individuelle
+      </label>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, marginBottom: 10 }}>
+        <input type="checkbox" checked={!!base.desactivation_globale} onChange={e => setF({ ...base, desactivation_globale: e.target.checked })} />
+        Désactiver les animations décoratives pour tous
+      </label>
+      <button onClick={enregistrer} style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#0369a1', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Enregistrer les réglages</button>
+      {msg && <span style={{ marginLeft: 10, fontSize: 12, color: msg.startsWith('✓') ? '#15803d' : '#dc2626' }}>{msg}</span>}
+    </div>
+  );
+}
+
 // Mon e-mail : chaque personne renseigne son propre compte professionnel (envoi des bons aux fournisseurs)
 function MonEmail({ onClose, photo, onPhotoChange, section }) {
-  const { niveau, changerNiveau, theme, changerTheme, options, changerOption } = useMotion();
+  const { niveau, changerNiveau, theme, changerTheme, options, changerOption, personnalisationBloquee } = useMotion();
+  const { user: userApp } = useAuth();
   const envoyerPhoto = async (e) => {
     const fichier = e.target.files && e.target.files[0];
     if (!fichier) return;
@@ -2799,7 +2838,8 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
         </div>
         <div style={{ fontWeight: 700, marginBottom: 6 }}>🎨 Apparence et animations</div>
         <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>Désactivé : aucune animation décorative. Léger : essentiel seulement. Standard : fluide et équilibré. Immersif : tous les effets. Si votre système demande de réduire les animations, le mode Léger est appliqué.</div>
-        <select value={niveau} onChange={e => changerNiveau(e.target.value)} style={{ ...champ, marginBottom: 16 }}>
+        {personnalisationBloquee && <div style={{ fontSize: 12, color: '#b45309', marginBottom: 6 }}>🔒 La direction a fixé ces réglages pour l'entreprise.</div>}
+        <select value={niveau} disabled={personnalisationBloquee} onChange={e => changerNiveau(e.target.value)} style={{ ...champ, marginBottom: 16 }}>
           <option value="desactive">Désactivé</option>
           <option value="leger">Léger</option>
           <option value="standard">Standard</option>
@@ -2828,6 +2868,7 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
             </button>
           ))}
         </div>
+        {['super_admin', 'directeur'].includes(userApp?.role) && <ReglagesApparenceAdmin />}
         <div style={{ fontWeight: 700, marginBottom: 6 }}>🔒 Mot de passe</div>
         <input type="password" autoComplete="current-password" placeholder="Mot de passe actuel" style={champ} value={mdpPwd.ancien} onChange={e => setMdpPwd({ ...mdpPwd, ancien: e.target.value })} />
         <input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe (8 caractères minimum)" style={champ} value={mdpPwd.nouveau} onChange={e => setMdpPwd({ ...mdpPwd, nouveau: e.target.value })} />

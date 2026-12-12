@@ -1,6 +1,7 @@
 // Fournisseur central : niveau d'animation, options, thème et préférence « réduire les animations ».
 // Les réglages sont lus dans localStorage (clé naido_apparence) ; sans réglage : niveau Standard.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import axios from 'axios';
 import { MotionConfig } from 'framer-motion';
 import { CLE_STOCKAGE, NIVEAUX, NIVEAU_PAR_DEFAUT, EFFETS, OPTIONS_PAR_DEFAUT } from './config.js';
 import { THEME_PAR_DEFAUT, THEMES, appliquerTheme, changerThemeAnime } from './theme.js';
@@ -41,8 +42,42 @@ export function MotionProvider({ children }) {
   }
   const reduit = useMouvementReduit();
 
+  // Réglages de l'entreprise (administrateur) et réglages personnels synchronisés depuis le serveur
+  const [admin, setAdmin] = useState(null);
+  const serveurPret = useRef(false);   // true quand le chargement serveur est terminé : seule alors on écrit
+  const venantServeur = useRef(false); // évite de renvoyer au serveur ce qu'on vient de lire
+
+  useEffect(() => {
+    serveurPret.current = false;
+    if (!user) return undefined;
+    let actif = true;
+    axios.get('/api/preferences/apparence/admin').then((r) => { if (actif) setAdmin(r.data); }).catch(() => {});
+    axios.get('/api/preferences/apparence')
+      .then((r) => {
+        const d = r.data || {};
+        if (actif && Object.keys(d).length > 0) {
+          venantServeur.current = true;
+          setReglages((prev) => ({ ...prev, ...d, options: { ...prev.options, ...(d.options || {}) } }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (actif) serveurPret.current = true; });
+    return () => { actif = false; };
+  }, [cle, user]);
+
+  // Le niveau de l'entreprise prime : désactivation globale, personnalisation interdite, plafond
+  const niveauAdmin = (() => {
+    if (!admin) return reglages.niveau;
+    if (admin.desactivation_globale) return 'desactive';
+    let n = admin.personnalisation_autorisee ? reglages.niveau : admin.niveau_defaut;
+    const max = NIVEAUX.indexOf(admin.niveau_max);
+    if (max >= 0 && NIVEAUX.indexOf(n) > max) n = admin.niveau_max;
+    return NIVEAUX.includes(n) ? n : reglages.niveau;
+  })();
+  const personnalisationBloquee = !!admin && admin.personnalisation_autorisee === false;
+
   // Si le système demande moins d'animations, on passe au niveau « léger » sans écraser le choix
-  const niveauEffectif = reduit && reglages.niveau !== 'desactive' ? 'leger' : reglages.niveau;
+  const niveauEffectif = reduit && niveauAdmin !== 'desactive' ? 'leger' : niveauAdmin;
   // Les options désactivées par l'utilisateur coupent l'effet correspondant, même au niveau Immersif
   const effets = useMemo(() => {
     const base = EFFETS[niveauEffectif];
@@ -61,7 +96,16 @@ export function MotionProvider({ children }) {
   useEffect(() => {
     appliquerTheme(reglages.theme);
     localStorage.setItem(cle, JSON.stringify(reglages));
-  }, [reglages, cle]);
+    if (!user || !serveurPret.current) return;
+    if (venantServeur.current) { venantServeur.current = false; return; }
+    axios.put('/api/preferences/apparence', reglages).catch(() => {});
+  }, [reglages, cle, user]);
+
+  const sauverAdmin = useCallback(async (nouveau) => {
+    const { data } = await axios.put('/api/preferences/apparence/admin', nouveau);
+    setAdmin(data);
+    return data;
+  }, []);
 
   // Niveau effectif et options lus par les animations CSS (motion/styles/motion.css)
   useEffect(() => {
@@ -89,8 +133,9 @@ export function MotionProvider({ children }) {
     () => ({
       niveau: reglages.niveau, niveauEffectif, theme: reglages.theme, options: reglages.options,
       reduit, effets, changerNiveau, changerOption, changerTheme,
+      admin, sauverAdmin, personnalisationBloquee,
     }),
-    [reglages, niveauEffectif, reduit, effets, changerNiveau, changerOption, changerTheme],
+    [reglages, niveauEffectif, reduit, effets, changerNiveau, changerOption, changerTheme, admin, sauverAdmin, personnalisationBloquee],
   );
 
   return (
