@@ -11,6 +11,7 @@ import { themeResolu } from '../motion/theme.js';
 import { changerVueAnime } from '../motion/transitions.js';
 import { AnimatedPage } from '../motion/components/index.jsx';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
+import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
 import { COURBE, DUREES, DEPLACEMENT } from '../motion/config.js';
 
 import Atelier3Flux from './Atelier3Flux';
@@ -2461,7 +2462,7 @@ function DashboardComptable() {
       </div>
       <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
         <div style={{padding:'14px 20px',borderBottom:'1px solid #e5e7eb',fontWeight:700,fontSize:14}}>🧾 Ventes à encaisser</div>
-        {aEncaisser.length===0 ? <div style={{padding:24,textAlign:'center',color:'#6b7280'}}>Aucune créance en cours</div> :
+        {aEncaisser.length===0 ? <AnimatedEmptyState icone="💶" titre="Aucune créance en cours" /> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead><tr style={{background:'#fffbeb'}}>
             {['N° vente','Client','Total TTC','Encaissé','Reste à encaisser'].map(h=>(<th key={h} style={{padding:'8px 12px',textAlign:'left',fontWeight:600,color:'#92400e'}}>{h}</th>))}
@@ -2919,7 +2920,7 @@ function TableauOF() {
   return (
     <div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '10px 16px', borderBottom: '1px solid #f3f4f6', alignItems: 'center' }}>
-        <input
+        <AnimatedSearch
           placeholder="Rechercher un N° OF, un article, un client..."
           value={recherche}
           onChange={e => { setRecherche(e.target.value); setPage(0); }}
@@ -2936,9 +2937,9 @@ function TableauOF() {
         </select>
         <span style={{ fontSize: 12, color: '#6b7280' }}>{chargement ? 'Chargement...' : `${data.total} OF`}</span>
       </div>
-      {!chargement && data.items.length === 0 ? <div style={{ padding: 24, textAlign: 'center', color: '#6b7280' }}>
-        {data.total === 0 && !recherche && !filtreStatut ? 'Aucun ordre de fabrication pour le moment' : 'Aucun ordre de fabrication ne correspond aux filtres'}
-      </div> :
+      {chargement && data.items.length === 0 ? <div style={{ padding: 16, display: 'grid', gap: 10 }}>
+        {[0, 1, 2].map(i => <AnimatedSkeleton key={i} hauteur={18} />)}
+      </div> : !chargement && data.items.length === 0 ? <AnimatedEmptyState icone="🏭" titre={data.total === 0 && !recherche && !filtreStatut ? 'Aucun ordre de fabrication pour le moment' : 'Aucun ordre de fabrication ne correspond aux filtres'} /> :
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
         <thead><tr style={{ background: '#f0f9ff' }}>
           {['N° OF', 'Article', 'Client', 'Avancement', 'Livraison prévue', 'Statut'].map(h => (
@@ -3054,7 +3055,7 @@ function DashboardCommercial() {
       <Section titre={at3 ? "🏭 Ordres de fabrication AT3" : "🏭 Ordres de fabrication"} badge={ofs.length}><TableauOF /></Section>
       <Section titre={at3 ? "📝 Demandes de fabrication AT3" : "📝 Mes demandes de fabrication"} badge={dfs.length}>
         {loading ? <div style={{padding:20,textAlign:'center',color:'#6b7280'}}>Chargement...</div> :
-        dfs.length===0 ? <div style={{padding:30,textAlign:'center',color:'#6b7280'}}>Aucune demande — créez la première via le menu</div> :
+        dfs.length===0 ? <AnimatedEmptyState icone="📋" titre="Aucune demande" texte="Créez la première via le menu" /> :
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead><tr style={{background:'#faf5ff'}}>
             {['N° DF','Article','Client','Quantité','Livraison','Statut','OF'].map(h=>(
