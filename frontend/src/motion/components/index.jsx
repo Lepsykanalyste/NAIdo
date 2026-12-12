@@ -8,7 +8,7 @@ import { ressort } from '../transitions.js';
 // Page : fondu et léger décalage à l'entrée
 export function AnimatedPage({ children, className, style }) {
   const { effets } = useMotion();
-  if (!effets.pages) return <div className={className} style={style}>{children}</div>;
+  if (!effets.pages || !effets.transitions) return <div className={className} style={style}>{children}</div>;
   return (
     <motion.div className={className} style={style} variants={pageVariants} initial="initial" animate="animate" exit="exit">
       {children}

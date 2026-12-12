@@ -17,10 +17,13 @@ export const DEPLACEMENT = { petit: 8, moyen: 16 };
 // Délai entre deux cartes d'une même grille (cascade), selon le niveau
 export const DELAI_CASCADE = { desactive: 0, leger: 0, standard: 0.04, immersif: 0.07 };
 
+// Options réglables par l'utilisateur (vraies par défaut ; chacune peut couper l'effet du niveau)
+export const OPTIONS_PAR_DEFAUT = { verre: true, compteurs: true, transitions: true, graphiques: true, microInteractions: true };
+
 // Ce que chaque niveau autorise
 export const EFFETS = {
   desactive: { pages: false, cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: false, verre: false },
   leger:     { pages: true,  cartes: false, compteurs: false, cascade: false, survol: false, graphiques: false, transitions: true,  verre: false },
-  standard:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: false },
+  standard:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: true  },
   immersif:  { pages: true,  cartes: true,  compteurs: true,  cascade: true,  survol: true,  graphiques: true,  transitions: true,  verre: true  },
 };

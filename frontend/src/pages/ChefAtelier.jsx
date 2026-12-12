@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMotion } from '../motion/MotionProvider.jsx';
 import { themeResolu } from '../motion/theme.js';
+import { changerVueAnime } from '../motion/transitions.js';
 import { AnimatedPage } from '../motion/components/index.jsx';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { COURBE, DUREES, DEPLACEMENT } from '../motion/config.js';
@@ -2698,7 +2699,7 @@ const pctOF = (o) => {
 
 // Mon e-mail : chaque personne renseigne son propre compte professionnel (envoi des bons aux fournisseurs)
 function MonEmail({ onClose, photo, onPhotoChange, section }) {
-  const { niveau, changerNiveau, theme, changerTheme } = useMotion();
+  const { niveau, changerNiveau, theme, changerTheme, options, changerOption } = useMotion();
   const envoyerPhoto = async (e) => {
     const fichier = e.target.files && e.target.files[0];
     if (!fichier) return;
@@ -2802,6 +2803,20 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
           <option value="standard">Standard</option>
           <option value="immersif">Immersif</option>
         </select>
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>Effets</div>
+        {[
+          ['verre', 'Glassmorphism (cartes translucides)'],
+          ['compteurs', 'Compteurs animés'],
+          ['transitions', 'Transitions entre les pages'],
+          ['graphiques', 'Animation des graphiques'],
+          ['microInteractions', 'Micro-interactions (survol, pression)'],
+        ].map(([cle, libelle]) => (
+          <label key={cle} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, marginBottom: 6, cursor: 'pointer' }}>
+            <input type="checkbox" checked={!!options?.[cle]} onChange={e => changerOption(cle, e.target.checked)} />
+            {libelle}
+          </label>
+        ))}
+        <div style={{ marginBottom: 12 }} />
         <div style={{ fontWeight: 700, marginBottom: 6 }}>🌗 Thème</div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
           {[['clair', '☀ Clair'], ['sombre', '🌙 Sombre'], ['systeme', '⚙ Système']].map(([v, libelle]) => (
@@ -8841,7 +8856,7 @@ function ModalMesSuggestions({ onClose }) {
 }
 
 export default function ChefAtelier() {
-  const { theme, changerTheme } = useMotion();
+  const { theme, changerTheme, effets } = useMotion();
   const { user, logout, changerPoste } = useAuth();
   const [ecransMoi, setEcransMoi] = useState(null);
   useEffect(() => { axios.get(`${API}/droits/mon-menu`).then(r => setEcransMoi(r.data)).catch(() => setEcransMoi(null)); }, [user?.role]);
@@ -9355,7 +9370,7 @@ function OrdresLivraison() {
                 const actif = ongletActif === item.id;
                 const badge = badgeMenu(item.id);
                 return (
-                  <button key={item.id} className="naido-menu-item" onClick={() => { setOngletActif(item.id); if (mobile) setSidebarOuverte(false); }}
+                  <button key={item.id} className="naido-menu-item" onClick={() => { changerVueAnime(() => setOngletActif(item.id), effets.transitions); if (mobile) setSidebarOuverte(false); }}
                     title={!sidebarOuverte ? item.label : ''}
                     style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'9px 14px', border:'none', background: actif ? '#1f2937' : 'none',
                       borderLeft: actif ? `3px solid ${item.color}` : '3px solid transparent', color: actif ? '#fff' : '#9ca3af', cursor:'pointer',

@@ -53,7 +53,7 @@ function RedirectParRole() {
 export default function App() {
   return (
     <>
-      <Toaster position="top-center" toastOptions={{ duration: 3000 }} />
+      <Toaster position="top-center" toastOptions={{ duration: 3000, className: 'naido-toast' }} />
       <ConfirmHost />
       <Routes>
         <Route path="/login" element={<Login />} />

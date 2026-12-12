@@ -1,8 +1,8 @@
-// Fournisseur central : niveau d'animation, thème et préférence « réduire les animations ».
-// Le niveau est lu dans localStorage (clé naido_apparence) ; sans réglage, c'est « léger ».
+// Fournisseur central : niveau d'animation, options, thème et préférence « réduire les animations ».
+// Les réglages sont lus dans localStorage (clé naido_apparence) ; sans réglage : niveau Standard.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { CLE_STOCKAGE, NIVEAUX, NIVEAU_PAR_DEFAUT, EFFETS } from './config.js';
+import { CLE_STOCKAGE, NIVEAUX, NIVEAU_PAR_DEFAUT, EFFETS, OPTIONS_PAR_DEFAUT } from './config.js';
 import { THEME_PAR_DEFAUT, THEMES, appliquerTheme, changerThemeAnime } from './theme.js';
 import { useMouvementReduit } from './accessibility.js';
 
@@ -11,12 +11,15 @@ const MotionContext = createContext(null);
 function lireReglages() {
   try {
     const brut = JSON.parse(localStorage.getItem(CLE_STOCKAGE) || '{}');
+    const options = { ...OPTIONS_PAR_DEFAUT };
+    Object.keys(OPTIONS_PAR_DEFAUT).forEach((k) => { if (typeof brut.options?.[k] === 'boolean') options[k] = brut.options[k]; });
     return {
       niveau: NIVEAUX.includes(brut.niveau) ? brut.niveau : NIVEAU_PAR_DEFAUT,
       theme: THEMES.includes(brut.theme) ? brut.theme : THEME_PAR_DEFAUT,
+      options,
     };
   } catch {
-    return { niveau: NIVEAU_PAR_DEFAUT, theme: THEME_PAR_DEFAUT };
+    return { niveau: NIVEAU_PAR_DEFAUT, theme: THEME_PAR_DEFAUT, options: { ...OPTIONS_PAR_DEFAUT } };
   }
 }
 
@@ -26,7 +29,19 @@ export function MotionProvider({ children }) {
 
   // Si le système demande moins d'animations, on passe au niveau « léger » sans écraser le choix
   const niveauEffectif = reduit && reglages.niveau !== 'desactive' ? 'leger' : reglages.niveau;
-  const effets = EFFETS[niveauEffectif];
+  // Les options désactivées par l'utilisateur coupent l'effet correspondant, même au niveau Immersif
+  const effets = useMemo(() => {
+    const base = EFFETS[niveauEffectif];
+    const o = reglages.options;
+    return {
+      ...base,
+      verre: base.verre && o.verre,
+      compteurs: base.compteurs && o.compteurs,
+      transitions: base.transitions && o.transitions,
+      graphiques: base.graphiques && o.graphiques,
+      survol: base.survol && o.microInteractions,
+    };
+  }, [niveauEffectif, reglages.options]);
 
   // Thème appliqué dès le chargement, et enregistré
   useEffect(() => {
@@ -34,13 +49,20 @@ export function MotionProvider({ children }) {
     localStorage.setItem(CLE_STOCKAGE, JSON.stringify(reglages));
   }, [reglages]);
 
-  // Le niveau effectif est lu par les animations CSS (motion/styles/motion.css)
+  // Niveau effectif et options lus par les animations CSS (motion/styles/motion.css)
   useEffect(() => {
-    document.documentElement.setAttribute('data-motion', niveauEffectif);
-  }, [niveauEffectif]);
+    const html = document.documentElement;
+    html.setAttribute('data-motion', niveauEffectif);
+    html.setAttribute('data-verre', effets.verre ? 'on' : 'off');
+    html.setAttribute('data-survol', effets.survol ? 'on' : 'off');
+  }, [niveauEffectif, effets.verre, effets.survol]);
 
   const changerNiveau = useCallback((niveau) => {
     if (NIVEAUX.includes(niveau)) setReglages((r) => ({ ...r, niveau }));
+  }, []);
+
+  const changerOption = useCallback((cle, valeur) => {
+    setReglages((r) => ({ ...r, options: { ...r.options, [cle]: !!valeur } }));
   }, []);
 
   // origine = position du clic (cercle animé) ; sans elle, bascule simple
@@ -50,8 +72,11 @@ export function MotionProvider({ children }) {
   }, []);
 
   const valeur = useMemo(
-    () => ({ niveau: reglages.niveau, niveauEffectif, theme: reglages.theme, reduit, effets, changerNiveau, changerTheme }),
-    [reglages, niveauEffectif, reduit, effets, changerNiveau, changerTheme],
+    () => ({
+      niveau: reglages.niveau, niveauEffectif, theme: reglages.theme, options: reglages.options,
+      reduit, effets, changerNiveau, changerOption, changerTheme,
+    }),
+    [reglages, niveauEffectif, reduit, effets, changerNiveau, changerOption, changerTheme],
   );
 
   return (

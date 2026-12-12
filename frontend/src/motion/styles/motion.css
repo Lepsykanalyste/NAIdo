@@ -31,13 +31,11 @@
 [data-motion="immersif"] .naido-kpi {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
-[data-motion="standard"] .naido-kpi:hover,
-[data-motion="immersif"] .naido-kpi:hover {
+html[data-survol="on"] .naido-kpi:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
-[data-motion="standard"] .naido-kpi,
-[data-motion="immersif"] .naido-kpi {
+html[data-verre="on"] .naido-kpi {
   /* Verre : teinte de la carte rendue translucide, flou du fond derrière */
   background: color-mix(in srgb, var(--kpi-bg, #fff) 72%, transparent) !important;
   backdrop-filter: blur(12px) saturate(140%);
@@ -78,6 +76,47 @@
 [data-motion="standard"] .naido-squelette,
 [data-motion="immersif"] .naido-squelette {
   animation: naido-reflet 1.4s ease-in-out infinite;
+}
+
+/* ── Tableaux : apparition en cascade des 15 premières lignes (toutes les tables de l'application) ── */
+[data-motion="standard"] table tbody tr:nth-child(-n+15),
+[data-motion="immersif"] table tbody tr:nth-child(-n+15) {
+  animation: naido-entree 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[data-motion="standard"] table tbody tr:nth-child(2) { animation-delay: 0.02s; }
+[data-motion="standard"] table tbody tr:nth-child(3) { animation-delay: 0.04s; }
+[data-motion="standard"] table tbody tr:nth-child(4) { animation-delay: 0.06s; }
+[data-motion="standard"] table tbody tr:nth-child(5) { animation-delay: 0.08s; }
+[data-motion="standard"] table tbody tr:nth-child(6) { animation-delay: 0.10s; }
+[data-motion="standard"] table tbody tr:nth-child(7) { animation-delay: 0.12s; }
+[data-motion="standard"] table tbody tr:nth-child(8) { animation-delay: 0.14s; }
+[data-motion="standard"] table tbody tr:nth-child(n+9) { animation-delay: 0.16s; }
+
+/* ── Fenêtres modales : fond en fondu, panneau en zoom léger (toutes les fenêtres de l'application) ── */
+[data-motion="leger"] [style*="position: fixed"][style*="inset: 0"],
+[data-motion="standard"] [style*="position: fixed"][style*="inset: 0"],
+[data-motion="immersif"] [style*="position: fixed"][style*="inset: 0"] {
+  animation: naido-fondu 0.2s ease both;
+}
+[data-motion="leger"] [style*="position: fixed"][style*="inset: 0"] > div,
+[data-motion="standard"] [style*="position: fixed"][style*="inset: 0"] > div,
+[data-motion="immersif"] [style*="position: fixed"][style*="inset: 0"] > div {
+  animation: naido-modal 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Notifications (toasts) : verre en Immersif et Standard ── */
+html[data-verre="on"] .naido-toast {
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* ── Icônes des boutons : léger agrandissement au survol ── */
+html[data-survol="on"] .naido-icone { transition: transform 0.2s ease; }
+html[data-survol="on"] .naido-icone:hover { transform: scale(1.12); }
+
+@keyframes naido-fondu {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* ── Accessibilité : focus clavier visible ── */

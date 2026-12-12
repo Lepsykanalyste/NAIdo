@@ -5,7 +5,10 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 const API = '/api';
 
+import { useMotion } from '../motion/MotionProvider.jsx';
+
 export default function BilanMatiere() {
+  const { effets } = useMotion();
   const [onglet, setOnglet] = useState('bilan');
   const [bilan, setBilan] = useState([]);
   const [matieres, setMatieres] = useState([]);
@@ -150,9 +153,9 @@ export default function BilanMatiere() {
                   <YAxis tick={{ fontSize:11 }}/>
                   <Tooltip/>
                   <Legend/>
-                  <Bar dataKey="entree" name="Matière entrée (kg)" fill="#3b82f6" radius={[4,4,0,0]}/>
-                  <Bar dataKey="fini" name="Produit fini (kg)" fill="#16a34a" radius={[4,4,0,0]}/>
-                  <Bar dataKey="dechets" name="Déchets (kg)" fill="#ef4444" radius={[4,4,0,0]}/>
+                  <Bar dataKey="entree" name="Matière entrée (kg)" fill="#3b82f6" radius={[4,4,0,0]} isAnimationActive={effets.graphiques} animationDuration={800}/>
+                  <Bar dataKey="fini" name="Produit fini (kg)" fill="#16a34a" radius={[4,4,0,0]} isAnimationActive={effets.graphiques} animationDuration={800}/>
+                  <Bar dataKey="dechets" name="Déchets (kg)" fill="#ef4444" radius={[4,4,0,0]} isAnimationActive={effets.graphiques} animationDuration={800}/>
                 </BarChart>
               </ResponsiveContainer>
             </div>
