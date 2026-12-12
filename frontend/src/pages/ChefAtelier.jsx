@@ -9870,6 +9870,21 @@ function Clients() {
         </button>
       </div>
 
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBottom:16}}>
+        {[
+          {label:'Clients',value:clients.length,icone:'👥',fond:'#e0f2fe',couleur:'#0369a1'},
+          {label:'B2B — Entreprises',value:clients.filter(c=>c.type==='B2B').length,icone:'🏢',fond:'#dbeafe',couleur:'#1d4ed8'},
+          {label:'B2C — Particuliers',value:clients.filter(c=>c.type==='B2C').length,icone:'🧑',fond:'#dcfce7',couleur:'#15803d'},
+          {label:'B2G — Publics',value:clients.filter(c=>c.type==='B2G').length,icone:'🏛',fond:'#fef3c7',couleur:'#92400e'},
+        ].map(k=>(
+          <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <span className="naido-pastille" style={{background:k.fond}}>{k.icone}</span>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+            <div style={{fontSize:28,fontWeight:800,color:k.couleur,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+          </AnimatedCard>
+        ))}
+      </div>
+
       {showForm && (
         <div style={{background:'#fff',borderRadius:12,border:'2px solid #93c5fd',marginBottom:16}}>
           <div style={{background:'linear-gradient(135deg,#0369a1,#1d4ed8)',padding:'14px 24px',borderRadius:'12px 12px 0 0',display:'flex',justifyContent:'space-between'}}>
@@ -9902,7 +9917,7 @@ function Clients() {
         </div>
       )}
 
-      <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:600}}>
           <thead>
             <tr style={{background:'#eff6ff'}}>
