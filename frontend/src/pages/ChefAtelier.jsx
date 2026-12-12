@@ -5724,6 +5724,20 @@ function QHSE() {
               + Nouvelle NC
             </button>
           </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBottom:14}}>
+            {[
+              {label:'Non-conformités',value:ncs.length,icone:'⚠️',fond:'#fef3c7',couleur:'#b45309'},
+              {label:'Ouvertes',value:ncs.filter(n=>n.statut==='ouverte').length,icone:'📂',fond:'#fee2e2',couleur:'#dc2626'},
+              {label:'En cours',value:ncs.filter(n=>n.statut==='en_cours').length,icone:'⚙️',fond:'#e0f2fe',couleur:'#0369a1'},
+              {label:'Closes',value:ncs.filter(n=>n.statut==='clos').length,icone:'✅',fond:'#dcfce7',couleur:'#15803d'},
+            ].map(k=>(
+              <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+                <span className="naido-pastille" style={{background:k.fond}}>{k.icone}</span>
+                <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+                <div style={{fontSize:28,fontWeight:800,color:k.couleur,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+              </AnimatedCard>
+            ))}
+          </div>
           <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
               <thead>
