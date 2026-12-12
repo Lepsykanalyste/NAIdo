@@ -4309,6 +4309,28 @@ function Articles({ typeFixe = null } = {}) {
         </div>
       )}
 
+      {/* Synthèse : compteurs calculés sur la liste chargée (aucune donnée ajoutée) */}
+      {(() => {
+        const nb = t => articles.filter(a => a.type_article === t).length;
+        const enAlerte = articles.filter(a => parseFloat(a.stock_mini||0) > 0 && parseFloat(a.stock_total||0) <= parseFloat(a.stock_mini||0)).length;
+        return (
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))', gap:12, marginBottom:16 }}>
+            {[
+              { label:'Articles', value:articles.length, icone:'📦', fond:'#f5f3ff', couleur:'#7e22ce' },
+              { label:'Produits finis', value:nb('produit_fini'), icone:'🏭', fond:'#e0f2fe', couleur:'#0369a1' },
+              { label:'Matières premières', value:nb('matiere_premiere'), icone:'🧱', fond:'#dcfce7', couleur:'#15803d' },
+              { label:'Stock bas', value:enAlerte, icone:'⚠', fond:enAlerte>0?'#fee2e2':'#dcfce7', couleur:enAlerte>0?'#dc2626':'#15803d' },
+            ].map(k => (
+              <AnimatedCard key={k.label} className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', padding:16 }}>
+                <span className="naido-pastille" style={{ background:k.fond }}>{k.icone}</span>
+                <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em', marginTop:10 }}>{k.label}</div>
+                <div style={{ fontSize:28, fontWeight:800, color:k.couleur, marginTop:4, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}><AnimatedCounter valeur={k.value}/></div>
+              </AnimatedCard>
+            ))}
+          </div>
+        );
+      })()}
+
       {/* ══ LISTE ARTICLES ══ */}
       {!typeFixe && <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:10 }}>
         <span style={{ fontSize:13, color:'#6b7280' }}>Afficher :</span>
@@ -4320,7 +4342,7 @@ function Articles({ typeFixe = null } = {}) {
           <option value="tous">Tous les articles</option>
         </select>
       </div>}
-      <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'auto', maxHeight:'calc(100vh - 220px)' }}>
+      <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', overflow:'auto', maxHeight:'calc(100vh - 220px)' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13, minWidth:700 }}>
           <thead>
             <tr style={{ background:'#faf5ff' }}>
