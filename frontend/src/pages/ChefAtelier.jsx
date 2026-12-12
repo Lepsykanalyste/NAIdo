@@ -7,6 +7,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMotion } from '../motion/MotionProvider.jsx';
+import { themeResolu } from '../motion/theme.js';
 import { AnimatedPage } from '../motion/components/index.jsx';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { COURBE, DUREES, DEPLACEMENT } from '../motion/config.js';
@@ -7594,6 +7595,7 @@ function Referentiels() {
 }
 
 function KPIRapports() {
+  const { effets } = useMotion();
   const perms = usePerms();
   const { user } = useAuth();
   const hasFinance = () => perms.has_finance || perms.is_super_admin || (user && user.role === "super_admin");
@@ -7653,7 +7655,7 @@ function KPIRapports() {
                 <XAxis dataKey="machine_code" tick={{ fontSize:10 }}/>
                 <YAxis domain={[0,100]} tick={{ fontSize:10 }}/>
                 <Tooltip formatter={v => v+'%'}/>
-                <Bar dataKey="trs_pct" radius={[4,4,0,0]}>
+                <Bar dataKey="trs_pct" radius={[4,4,0,0]} isAnimationActive={effets.graphiques} animationDuration={800} animationEasing="ease-out">
                   {trs.slice(0,8).map((e,i) => <Cell key={i} fill={couleurTRS(e.trs_pct)}/>)}
                 </Bar>
               </BarChart>
@@ -8839,6 +8841,7 @@ function ModalMesSuggestions({ onClose }) {
 }
 
 export default function ChefAtelier() {
+  const { theme, changerTheme } = useMotion();
   const { user, logout, changerPoste } = useAuth();
   const [ecransMoi, setEcransMoi] = useState(null);
   useEffect(() => { axios.get(`${API}/droits/mon-menu`).then(r => setEcransMoi(r.data)).catch(() => setEcransMoi(null)); }, [user?.role]);
@@ -9510,6 +9513,11 @@ function OrdresLivraison() {
             </span>
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+            <button onClick={(e) => changerTheme(themeResolu(theme) === 'sombre' ? 'clair' : 'sombre', { x: e.clientX, y: e.clientY })}
+              aria-label="Changer de thème clair ou sombre" title="Thème clair / sombre"
+              style={{ background:'none', border:'1px solid #e5e7eb', borderRadius:20, padding:'4px 10px', cursor:'pointer', fontSize:14, lineHeight:1 }}>
+              {themeResolu(theme) === 'sombre' ? '☀' : '🌙'}
+            </button>
             <span style={{ fontSize:12, color:'#9ca3af', display: mobile ? 'none' : 'inline' }}>
               {new Date().toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' })}
             </span>
