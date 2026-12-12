@@ -33,6 +33,11 @@ export function MotionProvider({ children }) {
     localStorage.setItem(CLE_STOCKAGE, JSON.stringify(reglages));
   }, [reglages]);
 
+  // Le niveau effectif est lu par les animations CSS (motion/styles/motion.css)
+  useEffect(() => {
+    document.documentElement.setAttribute('data-motion', niveauEffectif);
+  }, [niveauEffectif]);
+
   const changerNiveau = useCallback((niveau) => {
     if (NIVEAUX.includes(niveau)) setReglages((r) => ({ ...r, niveau }));
   }, []);

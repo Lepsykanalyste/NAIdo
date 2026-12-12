@@ -1,0 +1,35 @@
+/* NAIdo Motion System : animations CSS. Le niveau est porté par <html data-motion="…"> (posé par MotionProvider). */
+
+@keyframes naido-entree {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Cascade : chaque enfant direct apparaît à la suite (ordre de lecture) */
+[data-motion="leger"] .naido-cascade > *,
+[data-motion="standard"] .naido-cascade > *,
+[data-motion="immersif"] .naido-cascade > * {
+  animation: naido-entree 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[data-motion="standard"] .naido-cascade > *:nth-child(2) { animation-delay: 0.04s; }
+[data-motion="standard"] .naido-cascade > *:nth-child(3) { animation-delay: 0.08s; }
+[data-motion="standard"] .naido-cascade > *:nth-child(n+4) { animation-delay: 0.12s; }
+[data-motion="immersif"] .naido-cascade > *:nth-child(2) { animation-delay: 0.07s; }
+[data-motion="immersif"] .naido-cascade > *:nth-child(3) { animation-delay: 0.14s; }
+[data-motion="immersif"] .naido-cascade > *:nth-child(n+4) { animation-delay: 0.21s; }
+
+/* Désactivé : aucune animation décorative */
+[data-motion="desactive"] *,
+[data-motion="desactive"] *::before,
+[data-motion="desactive"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Préférence système « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

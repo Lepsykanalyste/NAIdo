@@ -2696,6 +2696,7 @@ const pctOF = (o) => {
 
 // Mon e-mail : chaque personne renseigne son propre compte professionnel (envoi des bons aux fournisseurs)
 function MonEmail({ onClose, photo, onPhotoChange, section }) {
+  const { niveau, changerNiveau } = useMotion();
   const envoyerPhoto = async (e) => {
     const fichier = e.target.files && e.target.files[0];
     if (!fichier) return;
@@ -2791,6 +2792,14 @@ function MonEmail({ onClose, photo, onPhotoChange, section }) {
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={envoyerSignature} style={{ display: 'none' }} />
           </label>
         </div>
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>🎨 Apparence et animations</div>
+        <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>Désactivé : aucune animation décorative. Léger : essentiel seulement. Standard : fluide et équilibré. Immersif : tous les effets. Si votre système demande de réduire les animations, le mode Léger est appliqué.</div>
+        <select value={niveau} onChange={e => changerNiveau(e.target.value)} style={{ ...champ, marginBottom: 16 }}>
+          <option value="desactive">Désactivé</option>
+          <option value="leger">Léger</option>
+          <option value="standard">Standard</option>
+          <option value="immersif">Immersif</option>
+        </select>
         <div style={{ fontWeight: 700, marginBottom: 6 }}>🔒 Mot de passe</div>
         <input type="password" autoComplete="current-password" placeholder="Mot de passe actuel" style={champ} value={mdpPwd.ancien} onChange={e => setMdpPwd({ ...mdpPwd, ancien: e.target.value })} />
         <input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe (8 caractères minimum)" style={champ} value={mdpPwd.nouveau} onChange={e => setMdpPwd({ ...mdpPwd, nouveau: e.target.value })} />
@@ -3152,7 +3161,7 @@ function Dashboard() {
   const trsLabel = (v) => v>=85?'Excellent':v>=70?'Acceptable':'Critique';
 
   return (
-    <div>
+    <div className="naido-cascade">
       {['directeur','super_admin'].includes(user?.role||'') && <Section titre="🏭 Ordres de fabrication" badge={ofs.length}><TableauOF /></Section>}
 {/* Navigation en dossiers ateliers */}
       {!['commercial','vente','achat','rh','qhse'].includes(user?.role||'') && (<div style={{marginBottom:20,display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-start'}}>
