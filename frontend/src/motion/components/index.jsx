@@ -28,7 +28,7 @@ export function AnimatedCard({ children, index = 0, className, style, onClick })
       variants={carteVariants(index, niveauEffectif)}
       initial="initial"
       animate="animate"
-      whileHover={effets.survol ? { y: -3 } : undefined}
+      whileHover={effets.survol ? { y: effets.verre ? -5 : -3 } : undefined}
       transition={ressort}
     >
       {children}

@@ -1,0 +1,28 @@
+/* NAIdo Motion : gabarit du tableau de bord direction (mise en page, carte d'accueil, lignes d'attention) */
+.naido-dir-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .naido-dir-grid { grid-template-columns: 1fr; } }
+
+.naido-hero {
+  position: relative; overflow: hidden; color: #fff; border-radius: 20px; padding: 24px 26px;
+  background: linear-gradient(135deg, #14263a 0%, #245b96 100%);
+  box-shadow: 0 14px 34px #14263a40;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+/* reflet qui balaie la carte : uniquement en Immersif (animation continue réservée au niveau le plus riche) */
+.naido-hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, #ffffff26 50%, transparent 70%);
+  transform: translateX(-100%);
+}
+html[data-motion="immersif"] .naido-hero::after { animation: naido-reflet-hero 5s ease-in-out infinite; }
+@keyframes naido-reflet-hero { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+
+.naido-ligne {
+  display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 14px; cursor: default;
+  transition: background .2s ease, transform .2s ease;
+}
+.naido-ligne:hover { background: #f1f5f9; transform: translateX(3px); }
+.naido-pastille {
+  width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+}
+.naido-carte-titre { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #586a7e; margin-bottom: 8px; }

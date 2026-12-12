@@ -6,6 +6,7 @@ import App from './App';
 import './index.css';
 import './motion/styles/motion.css';
 import './motion/styles/design.css';
+import './motion/styles/direction.css';
 import './utils/legendesIcones.js';
 import { MotionProvider } from './motion/MotionProvider.jsx';
 

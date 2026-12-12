@@ -3293,7 +3293,7 @@ function Dashboard() {
         <DashboardCommercial />
       )}
 
-      {vueMode==='general' && (user?.role==='super_admin'||user?.role==='directeur') && <DashboardDirection />}
+      {vueMode==='general' && (user?.role==='super_admin'||user?.role==='directeur') && <DashboardDirectionV2 />}
       {vueMode==='general' && user?.role!=='super_admin' && user?.role!=='directeur' && user?.role!=='commercial_at3' && <TableauPoste />}
       {/* ══ VUE GÉNÉRALE NAI ══ */}
       {vueMode==='general' && user?.role!=='commercial' && user?.role!=='commercial_at3' && (
@@ -8760,6 +8760,158 @@ export function DashboardDirection() {
             </div>
           ));
         })()}
+      </div>
+    </div>
+  );
+}
+
+// Tableau de bord direction, nouveau gabarit : carte d'accueil avec anneau, KPI, attention, argent.
+// Mêmes données et mêmes actions que DashboardDirection (exceptions FIFO, bons à valider).
+export function DashboardDirectionV2() {
+  const [d, setD] = useState(null);
+  const [erreur, setErreur] = useState(false);
+  const [pret, setPret] = useState(false);
+  const [exceptions, setExceptions] = useState([]);
+  useEffect(() => { axios.get(`${API}/direction/tableau-de-bord`).then(r => setD(r.data)).catch(() => setErreur(true)); }, []);
+  useEffect(() => { if (!d) return undefined; const t = setTimeout(() => setPret(true), 80); return () => clearTimeout(t); }, [d]);
+  const chargerExceptions = () => axios.get(`${API}/dbm/exceptions-fifo?statut=en_attente`).then(r => setExceptions(Array.isArray(r.data) ? r.data : [])).catch(() => {});
+  useEffect(() => { chargerExceptions(); }, []);
+  const decider = async (id, accord) => {
+    try {
+      if (accord) await axios.post(`${API}/dbm/exceptions-fifo/${id}/approuver`);
+      else { const motif = (await saisir('Motif du refus :')); if (!motif) return; await axios.post(`${API}/dbm/exceptions-fifo/${id}/refuser`, { motif }); }
+      chargerExceptions();
+    } catch (e) { window.alert(e.response?.data?.error || 'Erreur'); }
+  };
+  if (erreur) return <div style={{ color:'#b91c1c', fontSize:13, marginBottom:16 }}>Tableau de bord de la direction indisponible.</div>;
+  if (!d) return <div style={{ color:'#6b7280', fontSize:13, marginBottom:16 }}>Chargement du tableau de bord…</div>;
+
+  const fcfa = n => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
+  const of = Number(d.ce_qui_marche.of_en_cours) || 0;
+  const retard = Number(d.ce_qui_marche.of_en_retard) || 0;
+  const aLHeure = of > 0 ? Math.round(((of - retard) / of) * 100) : null;
+  const C = 2 * Math.PI * 44;
+  const postes = d.argent.depenses_mois_par_poste || [];
+  const maxPoste = Math.max(1, ...postes.map(p => Number(p.montant) || 0));
+
+  const kpi = [
+    { icone:'🏭', titre:'OF en cours', valeur: of, couleur:'#245b96', fond:'#e0ecf7' },
+    { icone:'⏱️', titre:'OF en retard', valeur: retard, couleur: retard ? '#dc2626' : '#15803d', fond: retard ? '#fee2e2' : '#dcfce7' },
+    { icone:'♻️', titre:'Taux de rebut du mois', valeur: `${d.ce_qui_marche.taux_rebut_mois_pct} %`, couleur:'#374151', fond:'#f1f5f9' },
+    { icone:'📦', titre:'Articles sous le stock mini', valeur: Number(d.ce_qui_marche.articles_sous_stock_mini) || 0, couleur: d.ce_qui_marche.articles_sous_stock_mini ? '#dc2626' : '#15803d', fond: d.ce_qui_marche.articles_sous_stock_mini ? '#fee2e2' : '#dcfce7' },
+  ];
+  const attention = [
+    { icone:'📝', titre:'Bons à valider', n: d.a_traiter.bons_a_valider, sous: fcfa(d.a_traiter.montant_bons_a_valider), couleur:'#dc2626', fond:'#fee2e2' },
+    { icone:'🛒', titre:"Demandes d'achat en attente", n: d.a_traiter.demandes_en_attente, couleur:'#d97706', fond:'#fef3c7' },
+    { icone:'⚠️', titre:'Non-conformités ouvertes', n: d.a_traiter.non_conformites_ouvertes, couleur:'#d97706', fond:'#fef3c7' },
+    { icone:'🔧', titre:'Pannes non réglées', n: d.a_traiter.pannes_non_reglees, couleur: d.a_traiter.pannes_non_reglees ? '#dc2626' : '#15803d', fond: d.a_traiter.pannes_non_reglees ? '#fee2e2' : '#dcfce7' },
+  ];
+
+  return (
+    <div style={{ marginBottom: 22 }}>
+      <div className="naido-dir-grid">
+        <div>
+          {/* Carte d'accueil */}
+          <div className="naido-hero" style={{ marginBottom: 16 }}>
+            <div>
+              <div style={{ fontSize:11, opacity:.8, letterSpacing:'.08em', textTransform:'uppercase', fontWeight:700 }}>Ateliers en cours</div>
+              <div style={{ fontSize:38, fontWeight:800, letterSpacing:'-.03em', marginTop:4, fontVariantNumeric:'tabular-nums' }}><AnimatedCounter valeur={of} /> OF</div>
+              <div style={{ fontSize:13, opacity:.9, marginTop:6 }}>
+                {retard} en retard · {d.a_traiter.bons_a_valider} bon(s) à valider · rebut du mois {d.ce_qui_marche.taux_rebut_mois_pct} %
+              </div>
+            </div>
+            <div style={{ position:'relative', width:108, height:108, flexShrink:0 }}>
+              <svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">
+                <circle cx="54" cy="54" r="44" fill="none" stroke="#ffffff33" strokeWidth="10" />
+                <circle cx="54" cy="54" r="44" fill="none" stroke="#ffffff" strokeWidth="10" strokeLinecap="round"
+                  strokeDasharray={C}
+                  strokeDashoffset={pret && aLHeure !== null ? C * (1 - aLHeure / 100) : C}
+                  transform="rotate(-90 54 54)"
+                  style={{ transition:'stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)' }} />
+              </svg>
+              <div style={{ position:'absolute', inset:0, display:'grid', placeItems:'center', textAlign:'center' }}>
+                <div>
+                  <div style={{ fontSize:20, fontWeight:800 }}>{aLHeure === null ? '—' : `${aLHeure} %`}</div>
+                  <div style={{ fontSize:10, opacity:.85 }}>à l'heure</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* KPI */}
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))', gap:12, marginBottom:16 }}>
+            {kpi.map(k => (
+              <AnimatedCard key={k.titre} className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', padding:16, position:'relative', overflow:'hidden' }}>
+                <span className="naido-pastille" style={{ background:k.fond }}>{k.icone}</span>
+                <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em', marginTop:10 }}>{k.titre}</div>
+                <div style={{ fontSize:28, fontWeight:800, color:k.couleur, marginTop:4, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>
+                  {typeof k.valeur === 'number' ? <AnimatedCounter valeur={k.valeur} /> : k.valeur}
+                </div>
+              </AnimatedCard>
+            ))}
+          </div>
+
+          {exceptions.length > 0 && (
+            <div style={{ background:'#fff', borderRadius:20, border:'1px solid #fde68a', padding:14, marginBottom:14 }}>
+              <div className="naido-carte-titre">Exceptions FIFO à approuver</div>
+              {exceptions.map(x => (
+                <div key={x.id} className="naido-ligne" style={{ justifyContent:'space-between', fontSize:12 }}>
+                  <span>{x.article_code || ''} · sortir {x.lot_demande} ({Number(x.qte).toLocaleString('fr-FR')} kg) au lieu de {x.lot_plus_ancien} · « {x.motif} »</span>
+                  <span style={{ display:'flex', gap:6 }}>
+                    <button onClick={() => decider(x.id, true)} style={{ background:'#dcfce7', color:'#15803d', border:'none', borderRadius:8, padding:'5px 12px', cursor:'pointer', fontWeight:600 }}>Approuver</button>
+                    <button onClick={() => decider(x.id, false)} style={{ background:'#fee2e2', color:'#dc2626', border:'none', borderRadius:8, padding:'5px 12px', cursor:'pointer', fontWeight:600 }}>Refuser</button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {d.a_traiter.bons_liste.length > 0 && (
+            <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee', padding:14, marginBottom:14 }}>
+              <div className="naido-carte-titre">Bons en attente de votre validation</div>
+              {d.a_traiter.bons_liste.map(b => (
+                <div key={b.id} className="naido-ligne" style={{ justifyContent:'space-between', fontSize:12 }}>
+                  <span>{b.fournisseur || '—'} · {b.numero_of ? `OF ${b.numero_of}` : (b.libelle_frais || '—')}</span>
+                  <b>{fcfa(b.montant_ttc)}</b>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          {/* Ce qui demande votre attention */}
+          <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', padding:14, marginBottom:16 }}>
+            <div className="naido-carte-titre">🔔 Ce qui demande votre attention</div>
+            {attention.map(a => (
+              <div key={a.titre} className="naido-ligne">
+                <span className="naido-pastille" style={{ background:a.fond }}>{a.icone}</span>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontSize:13, fontWeight:600 }}>{a.titre}</div>
+                  {a.sous && <div style={{ fontSize:11, color:'#586a7e' }}>{a.sous}</div>}
+                </div>
+                <span style={{ fontSize:18, fontWeight:800, color:a.couleur, fontVariantNumeric:'tabular-nums' }}>{a.n}</span>
+                <span style={{ color:'#94a3b8', fontSize:18 }}>›</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Argent du mois */}
+          <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', padding:18 }}>
+            <div className="naido-carte-titre">💰 Argent (ce mois)</div>
+            <div style={{ fontSize:28, fontWeight:800, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>{fcfa(d.argent.total_depenses_mois)}</div>
+            <div style={{ fontSize:11, color:'#586a7e', marginTop:2, marginBottom:14 }}>Dépenses validées par la direction, par libellé de frais ou par OF</div>
+            {postes.length === 0 && <div style={{ fontSize:12, color:'#94a3b8' }}>Aucune dépense validée ce mois.</div>}
+            {postes.map(p => (
+              <div key={p.poste} style={{ marginBottom:10 }}>
+                <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, marginBottom:4 }}>
+                  <span style={{ fontWeight:600 }}>{p.poste}</span><span style={{ color:'#586a7e' }}>{fcfa(p.montant)} · {p.n}</span>
+                </div>
+                <BarreAnimee pourcent={((Number(p.montant) || 0) / maxPoste) * 100} couleur="#7c3aed" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
