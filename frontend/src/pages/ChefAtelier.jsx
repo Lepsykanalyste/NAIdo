@@ -10676,7 +10676,21 @@ function RH() {
               + Nouvel employé
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBottom:14}}>
+            {[
+              {label:'Employés',value:employes.length,icone:'👥',fond:'#e0f2fe',couleur:'#0891b2'},
+              {label:'Actifs',value:employes.filter(e=>e.statut==='actif').length,icone:'✅',fond:'#dcfce7',couleur:'#15803d'},
+              {label:'En congé',value:employes.filter(e=>e.statut==='conge').length,icone:'🏖',fond:'#dbeafe',couleur:'#1d4ed8'},
+              {label:'Suspendus / sortis',value:employes.filter(e=>['suspendu','demissionne','licencie','retraite'].includes(e.statut)).length,icone:'⏸',fond:'#fef3c7',couleur:'#92400e'},
+            ].map(k=>(
+              <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+                <span className="naido-pastille" style={{background:k.fond}}>{k.icone}</span>
+                <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+                <div style={{fontSize:28,fontWeight:800,color:k.couleur,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+              </AnimatedCard>
+            ))}
+          </div>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
               <thead>
                 <tr style={{background:'#e0f2fe'}}>
@@ -10825,7 +10839,7 @@ function RH() {
               + Générer bulletin
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
               <thead>
                 <tr style={{background:'#e0f2fe'}}>
