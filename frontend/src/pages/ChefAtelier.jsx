@@ -5724,7 +5724,7 @@ function QHSE() {
               + Nouvelle NC
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
               <thead>
                 <tr style={{background:'#fffbeb'}}>
@@ -5890,7 +5890,7 @@ function QHSE() {
           )}
 
           {/* Tableau documents */}
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:800}}>
               <thead>
                 <tr style={{background:'#fffbeb'}}>
@@ -5999,7 +5999,7 @@ function QHSE() {
               + Nouveau risque/opportunité
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:600}}>
               <thead>
                 <tr style={{background:'#fffbeb'}}>
@@ -6103,7 +6103,7 @@ function QHSE() {
               🚨 Déclarer un accident/incident
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:600}}>
               <thead>
                 <tr style={{background:'#fef2f2'}}>
@@ -6155,7 +6155,7 @@ function QHSE() {
               + Nouvelle habilitation
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:600}}>
               <thead>
                 <tr style={{background:'#fffbeb'}}>
@@ -6980,7 +6980,7 @@ function Utilisateurs() {
       </div>
 
       {/* Tableau */}
-      <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:800}}>
           <thead>
             <tr style={{background:'#f0f4ff'}}>
@@ -8719,7 +8719,7 @@ function ParametresSysteme() {
       {/* ══ LOGS ACTIVITÉ ══ */}
       {onglet==='logs' && (
         <div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:12,minWidth:700}}>
               <thead>
                 <tr style={{background:'#1e1b4b'}}>
@@ -10741,7 +10741,7 @@ function RH() {
               + Nouveau contrat
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:600}}>
               <thead>
                 <tr style={{background:'#e0f2fe'}}>
@@ -10789,7 +10789,7 @@ function RH() {
               + Demande de congé
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:600}}>
               <thead>
                 <tr style={{background:'#e0f2fe'}}>
@@ -10982,7 +10982,7 @@ function RH() {
 
           {/* Historique mensuel */}
           {consoMensuelle.length > 0 && (
-            <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+            <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
               <div style={{padding:'14px 16px',fontWeight:700,color:'#1d4ed8',borderBottom:'1px solid #e5e7eb'}}>📅 Historique mensuel par machine</div>
               <table style={{width:'100%',borderCollapse:'collapse',fontSize:12,minWidth:600}}>
                 <thead>
@@ -11547,7 +11547,7 @@ function GMAO() {
               + Nouvelle pièce
             </button>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:600}}>
               <thead>
                 <tr style={{background:'#f0fdf4'}}>
@@ -11586,7 +11586,7 @@ function GMAO() {
       {/* ══ HISTORIQUE PANNES ══ */}
       {onglet==='pannes' && (
         <div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
               <thead>
                 <tr style={{background:'#fef2f2'}}>
@@ -11722,7 +11722,7 @@ function GMAO() {
 
           {/* Historique mensuel */}
           {consoMensuelle.length > 0 && (
-            <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto'}}>
+            <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto'}}>
               <div style={{padding:'14px 16px',fontWeight:700,color:'#1d4ed8',borderBottom:'1px solid #e5e7eb'}}>📅 Historique mensuel par machine</div>
               <table style={{width:'100%',borderCollapse:'collapse',fontSize:12,minWidth:600}}>
                 <thead>
