@@ -7899,12 +7899,18 @@ function Stock() {
           { label:'Lots actifs', value: resume.nb_lots_actifs || lots.filter(l=>l.statut==='disponible').length, color:'#15803d', bg:'#dcfce7', icon:'🏷' },
           { label:'Lots expirés', value: resume.nb_lots_expires || lotsExpires, color: (resume.nb_lots_expires||lotsExpires)>0?'#dc2626':'#15803d', bg: (resume.nb_lots_expires||lotsExpires)>0?'#fee2e2':'#dcfce7', icon:'⏰' },
           { label:'DLC < 30 jours', value: resume.nb_lots_proches || lotsProches, color: (resume.nb_lots_proches||lotsProches)>0?'#d97706':'#15803d', bg: (resume.nb_lots_proches||lotsProches)>0?'#fef3c7':'#dcfce7', icon:'📅' },
-        ].map(k => (
-          <div key={k.label} style={{ background:k.bg, borderRadius:12, padding:'14px 16px' }}>
-            <div style={{ fontSize:11, color:'#6b7280', marginBottom:4 }}>{k.icon} {k.label}</div>
-            <div style={{ fontSize:k.label==='Valeur totale'?14:26, fontWeight:800, color:k.color }}>{k.value}</div>
-          </div>
-        ))}
+        ].map(k => {
+          const texte = k.label === 'Valeur totale';
+          return (
+            <AnimatedCard key={k.label} className="naido-kpi" style={{ background:'#fff', '--kpi-bg':'#fff', borderRadius:20, border:'1px solid #e1e7ee', boxShadow:'0 2px 10px #223a5312', padding:16 }}>
+              <span className="naido-pastille" style={{ background:k.bg }}>{k.icon}</span>
+              <div style={{ fontSize:11, color:'#586a7e', fontWeight:700, textTransform:'uppercase', letterSpacing:'.04em', marginTop:10 }}>{k.label}</div>
+              <div style={{ fontSize:texte?18:28, fontWeight:800, color:k.color, marginTop:4, letterSpacing:'-.03em', fontVariantNumeric:'tabular-nums' }}>
+                {texte ? k.value : <AnimatedCounter valeur={Number(k.value) || 0}/>}
+              </div>
+            </AnimatedCard>
+          );
+        })}
       </div>
 
       {/* Barre actions */}
