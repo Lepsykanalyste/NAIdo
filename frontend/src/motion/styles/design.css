@@ -1,0 +1,79 @@
+/* NAIdo — couche design (reprise des démonstrations Standard et Immersif).
+   Couleurs et formes communes ; le verre et le fond dégradé sont réservés à Immersif. */
+
+:root {
+  --naido-bg: #edf1f5;
+  --naido-surface: #ffffff;
+  --naido-line: #e1e7ee;
+  --naido-text: #18283a;
+  --naido-muted: #586a7e;
+  --naido-accent: #245b96;
+  --naido-nav: #14263a;
+  --naido-radius: 15px;
+  --naido-ombre: 0 2px 8px #223a5310;
+  --naido-ombre-forte: 0 10px 22px #203a5520;
+}
+
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--naido-bg);
+  color: var(--naido-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Barre latérale : bleu nuit, ombre douce */
+aside {
+  background: var(--naido-nav) !important;
+  box-shadow: 4px 0 24px #0f1e2f30 !important;
+}
+
+/* En-tête : surface claire, bordure fine */
+header {
+  border-bottom: 1px solid var(--naido-line) !important;
+  box-shadow: 0 1px 6px #223a5308 !important;
+}
+
+/* Cartes KPI : coins arrondis, ombre et bordure communes */
+.naido-kpi {
+  border-radius: var(--naido-radius) !important;
+  box-shadow: var(--naido-ombre) !important;
+  border: 1px solid var(--naido-line) !important;
+}
+
+/* Tableaux : en-têtes sobres en majuscules */
+table th {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+  color: var(--naido-muted);
+}
+
+/* Fenêtres : coins plus doux */
+.naido-modal {
+  border-radius: 16px !important;
+}
+
+/* Standard et Immersif : soulèvement des cartes déjà géré par motion.css ; ombre partagée */
+html[data-motion="standard"] .naido-kpi:hover,
+html[data-motion="immersif"] .naido-kpi:hover {
+  box-shadow: var(--naido-ombre-forte) !important;
+}
+
+/* Immersif : fond en dégradé doux et en-tête translucide, comme la démonstration */
+html[data-motion="immersif"] body {
+  background:
+    radial-gradient(ellipse at 92% 2%, #c4dcef 0, transparent 52%),
+    radial-gradient(ellipse at 8% 95%, #cce1dc 0, transparent 48%),
+    var(--naido-bg);
+  background-attachment: fixed;
+}
+html[data-motion="immersif"] header {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Mode sombre : l'inversion est gardée ; le fond reste dans la même famille de bleus */
+html[data-theme="sombre"] body {
+  background: #101a27;
+}
