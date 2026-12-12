@@ -408,16 +408,17 @@ function GestionDevis() {
   if(vue==='liste') return (
     <div>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
-        <div style={{display:'flex',gap:10}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,flex:1,marginRight:16}}>
           {[
-            {label:'Total',value:devis.length,color:'#0891b2',bg:'#e0f2fe',icon:'📋'},
-            {label:'Envoyés',value:devis.filter(d=>d.statut==='envoye').length,color:'#0369a1',bg:'#dbeafe',icon:'📤'},
-            {label:'Acceptés',value:devis.filter(d=>d.statut==='accepte').length,color:'#15803d',bg:'#dcfce7',icon:'✅'},
+            {label:'Total',value:devis.length,color:'#0891b2',fond:'#e0f2fe',icon:'📋'},
+            {label:'Envoyés',value:devis.filter(d=>d.statut==='envoye').length,color:'#0369a1',fond:'#dbeafe',icon:'📤'},
+            {label:'Acceptés',value:devis.filter(d=>d.statut==='accepte').length,color:'#15803d',fond:'#dcfce7',icon:'✅'},
           ].map(k=>(
-            <div key={k.label} style={{background:k.bg,borderRadius:10,padding:'10px 16px'}}>
-              <div style={{fontSize:10,color:'#6b7280',marginBottom:2}}>{k.icon} {k.label}</div>
-              <div style={{fontSize:18,fontWeight:800,color:k.color}}>{k.value}</div>
-            </div>
+            <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:14}}>
+              <span className="naido-pastille" style={{background:k.fond}}>{k.icon}</span>
+              <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:8}}>{k.label}</div>
+              <div style={{fontSize:26,fontWeight:800,color:k.color,marginTop:2,fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+            </AnimatedCard>
           ))}
         </div>
         <button onClick={()=>setVue('nouveau')} style={{background:'#0891b2',color:'#fff',border:'none',borderRadius:8,padding:'10px 20px',cursor:'pointer',fontWeight:700,fontSize:13}}>
