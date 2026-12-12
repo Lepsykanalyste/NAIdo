@@ -1645,7 +1645,7 @@ function ModuleMouvements() {
           style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '7px 12px', fontSize: 12, flex: 1, maxWidth: 200 }} />
       </div>
 
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'hidden' }}>
+      <div style={{ background: '#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
           <thead>
             <tr style={{ background: '#f8fafc' }}>

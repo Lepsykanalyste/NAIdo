@@ -1085,7 +1085,7 @@ export function ModuleStockAT3() {
       </div>
 
       {onglet === 'stock' && (
-        <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+        <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
             <thead>
               <tr style={{ background:'#f0fdf4' }}>
@@ -1120,7 +1120,7 @@ export function ModuleStockAT3() {
       )}
 
       {onglet === 'mouvements' && (
-        <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+        <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
             <thead>
               <tr style={{ background:'#f8fafc' }}>
@@ -1559,7 +1559,7 @@ export function ModuleStockMP() {
       )}
 
       {/* Tableau stock */}
-      <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', overflow:'hidden', marginBottom:16 }}>
+      <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden', marginBottom:16 }}>
         <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
           <thead>
             <tr style={{ background:'#e0f2fe' }}>

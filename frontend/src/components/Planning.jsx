@@ -159,7 +159,7 @@ export default function Planning({ machines = [], ofs = [] }) {
 
       {/* Vue Gantt */}
       {vue === 'gantt' && (
-        <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+        <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
           {/* En-tête heures */}
           <div style={{ display:'flex', borderBottom:'2px solid #e5e7eb', background:'#f9fafb' }}>
             <div style={{ width:120, minWidth:120, padding:'8px 12px', fontSize:11, fontWeight:700, color:'#374151', borderRight:'1px solid #e5e7eb' }}>MACHINE</div>

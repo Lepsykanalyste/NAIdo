@@ -153,7 +153,7 @@ export default function RapportJournalier({ userRole = 'chef_atelier' }) {
             </div>
           )}
 
-          <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+          <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
             <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
               <thead>
                 <tr style={{ background:'#f0fdf4' }}>

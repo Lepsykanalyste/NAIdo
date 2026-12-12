@@ -104,7 +104,7 @@ export default function Rapports() {
       </div>
 
       {/* Liste rapports */}
-      <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+      <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
         <div style={{ padding:'16px 20px', borderBottom:'1px solid #e5e7eb', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
           <h4 style={{ margin:0, fontSize:14, fontWeight:700, color:'#374151' }}>Rapports générés ({rapports.length})</h4>
         </div>

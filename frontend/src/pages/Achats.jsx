@@ -755,7 +755,7 @@ function PanneauDemandes({ peutTransformer, onBonCree }) {
         </div>
         <Btn plein onClick={() => setNouvelle(true)}>+ Nouvelle demande</Btn>
       </div>
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead><tr>{['N° demande', 'Demandeur', 'Date', 'Articles', 'Statut', 'Bon de commande', 'Actions'].map(h => <th key={h} style={thStyle}>{h}</th>)}</tr></thead>
           <tbody>
@@ -941,7 +941,7 @@ function AchatsStandard() {
             <span>{cmdFiltrees.length} commande(s) affichée(s) sur {commandes.length}</span>
             {Object.values(colF).some(v => v !== '') && <button onClick={() => setColF(colVide)} style={{ border: 'none', background: 'none', color: '#6d28d9', cursor: 'pointer', fontWeight: 700, fontSize: 12 }}>✕ Effacer les filtres</button>}
           </div>
-          <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'auto' }}>
+          <div style={{ background: '#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>{['N° commande', 'Fournisseur', 'Date', 'Livraison', 'Montant TTC', 'Statut', 'Actions'].map(h => <th key={h} style={thStyle}>{h}</th>)}</tr>
@@ -1123,7 +1123,7 @@ export function ArticlesDivers() {
         <input placeholder="🔍 Code, désignation, fournisseur..." value={recherche} onChange={e => setRecherche(e.target.value)} style={{ ...inputStyle, maxWidth: 340 }} />
         <Btn plein onClick={() => ouvrir(null)}>+ Nouvel article divers</Btn>
       </div>
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead><tr>{['Code', 'Désignation', 'Fournisseur', 'Prix achat', 'Prix moyen', 'Stock actuel', 'Stock mini', 'Stock maxi', 'Actions'].map(h => <th key={h} style={thStyle}>{h}</th>)}</tr></thead>
           <tbody>
@@ -1269,7 +1269,7 @@ export function SectionStockBas() {
   return (
     <div style={{ marginTop: 20 }}>
       <h3 style={{ margin: '0 0 10px', fontSize: 15, fontWeight: 700, color: '#0369a1' }}>📦 Articles sous stock mini ({lignes.length})</h3>
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'auto' }}><TableStockBas lignes={lignes} /></div>
+      <div style={{ background: '#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow: 'auto' }}><TableStockBas lignes={lignes} /></div>
     </div>
   );
 }

@@ -284,7 +284,7 @@ function HistoriqueBobines({ user }) {
   );
 
   return(
-    <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+    <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
       <div style={{background:'#1c1917',color:'#fff',padding:'12px 16px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
         <div style={{fontWeight:700,fontSize:13,color:'#f59e0b'}}>📋 Mes bobines récentes</div>
         <button onClick={()=>setOuvert(false)} style={{background:'transparent',border:'none',color:'#a8a29e',cursor:'pointer',fontSize:16}}>✕</button>

@@ -2489,8 +2489,8 @@ function DashboardComptable() {
     <div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:20}}>
         {cartes.map(k=>(
-          <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'16px'}}>
-            <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
+          <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
             <div style={{fontSize:18,fontWeight:800,color:k.color}}>{k.value}</div>
           </div>
         ))}
@@ -2548,8 +2548,8 @@ function DashboardRH() {
     <div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:12,marginBottom:20}}>
         {cartes.map(k=>(
-          <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'16px'}}>
-            <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
+          <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
             <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
           </div>
         ))}
@@ -2606,8 +2606,8 @@ function DashboardQualite() {
     <div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:20}}>
         {cartes.map(k=>(
-          <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'16px'}}>
-            <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
+          <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
             <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
           </div>
         ))}
@@ -2679,8 +2679,8 @@ function DashboardMagasin() {
     <div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:20}}>
         {cartes.map(k=>(
-          <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'16px'}}>
-            <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
+          <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
             <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
           </div>
         ))}
@@ -2940,7 +2940,7 @@ function Section({ titre, badge, defaultOuvert = false, children }) {
   const [ouvert, setOuvert] = useState(defaultOuvert);
   const { effets } = useMotion();
   return (
-    <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden', marginBottom:16 }}>
+    <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden', marginBottom:16 }}>
       <button onClick={() => setOuvert(o => !o)} style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'14px 20px', background:'#fff', border:'none', borderBottom: ouvert ? '1px solid #e5e7eb' : 'none', cursor:'pointer', textAlign:'left', fontWeight:700, fontSize:14 }}>
         <span style={{ fontSize:12, color:'#6b7280' }}>{ouvert ? '▾' : '▸'}</span>
         <span>{titre}</span>
@@ -3122,8 +3122,8 @@ function DashboardCommercial() {
     <div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:20}}>
         {cartes.map(k=>(
-          <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'16px'}}>
-            <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
+          <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
             <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
           </div>
         ))}
@@ -3343,7 +3343,7 @@ function Dashboard() {
               {icon:'🔴',label:'Arrêts actifs',nombre:Number(data.arrets_actifs)||0,color:data.arrets_actifs>0?'#dc2626':'#15803d',bg:data.arrets_actifs>0?'#fee2e2':'#dcfce7'},
             ].map(k=>(
               <div key={k.label} className="naido-kpi" style={{background:k.bg,'--kpi-bg':k.bg,borderRadius:12,padding:'14px 16px'}}>
-                <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
+                <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
                 <div style={{fontSize:22,fontWeight:800,color:k.color}}><AnimatedCounter valeur={k.nombre} decimales={k.decimales||0} suffixe={k.suffixe||''}/></div>
               </div>
             ))}
@@ -3496,8 +3496,8 @@ function Dashboard() {
               {icon:'🔴',label:'Arrêts',value:data.arrets_actifs||0,color:data.arrets_actifs>0?'#dc2626':'#15803d',bg:data.arrets_actifs>0?'#fee2e2':'#dcfce7'},
               {icon:'🏭',label:'Pannes GMAO',value:dashGeneral.equipements_en_panne||0,color:dashGeneral.equipements_en_panne>0?'#dc2626':'#15803d',bg:dashGeneral.equipements_en_panne>0?'#fee2e2':'#dcfce7'},
             ].map(k=>(
-              <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
-                <div style={{fontSize:10,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
+              <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+                <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}><span style={{marginRight:6}}>{k.icon}</span>{k.label}</div>
                 <div style={{fontSize:22,fontWeight:800,color:k.color}}>{k.value}</div>
               </div>
             ))}
@@ -3772,7 +3772,7 @@ function RapportsJournaliers() {
         </div>
       )}
 
-      <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+      <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
           <thead>
             <tr style={{ background:'#f0fdf4' }}>
@@ -5369,7 +5369,7 @@ function BonsCession() {
       )}
 
       {/* Liste bons */}
-      <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', overflow:'auto' }}>
+      <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'auto' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13, minWidth:700 }}>
           <thead>
             <tr style={{ background:'#eef2ff' }}>
@@ -7359,7 +7359,7 @@ function ImportSage() {
       </div>
 
       {historique.length > 0 && (
-        <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+        <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
           <div style={{ padding:'14px 20px', borderBottom:'1px solid #e5e7eb', fontWeight:700, fontSize:14 }}>Historique des imports</div>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
             <thead>
@@ -7448,7 +7448,7 @@ function Referentiels() {
             ))}
             <button onClick={creerFamille} style={{ background:'#14532d', color:'#fff', border:'none', padding:'9px 18px', borderRadius:8, cursor:'pointer', fontWeight:600, flexShrink:0 }}>+ Ajouter</button>
           </div>
-          <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+          <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
             <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
               <thead><tr style={{ background:'#f0fdf4' }}>{['Code','Libellé','Nb articles'].map(h => <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontWeight:600, color:'#14532d', borderBottom:'2px solid #dcfce7' }}>{h}</th>)}</tr></thead>
               <tbody>{familles.map((f,i) => <tr key={f.id} style={{ borderBottom:'1px solid #f0fdf4', background:i%2===0?'#fff':'#f9fefb' }}><td style={{ padding:'10px 14px', fontFamily:'monospace', fontWeight:700 }}>{f.code}</td><td style={{ padding:'10px 14px' }}>{f.libelle}</td><td style={{ padding:'10px 14px', color:'#6b7280' }}>{f.nb_articles}</td></tr>)}</tbody>
@@ -7488,7 +7488,7 @@ function Referentiels() {
               💡 Exemple : Famille = "Matières Premières" → Groupe = "Résine PP" → Articles = PP-EXXO, PP-LOTRENE, PP-SHELL
             </div>
           </div>
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
               <thead><tr style={{background:'#f0fdf4'}}>
                 {['Famille','Code Groupe','Libellé Groupe','Nb MP'].map(h=>(
@@ -7691,7 +7691,7 @@ function Referentiels() {
                     Afficher tous (actifs + inactifs)
                   </button>
                 </div>
-                <div style={{ background:'#fff', borderRadius:12, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+                <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
                   <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
                     <thead>
                       <tr style={{ background:'#f0fdf4' }}>
@@ -7817,7 +7817,7 @@ function KPIRapports() {
       </div>
 
       {rapports.length > 0 && (
-        <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden', marginTop:20 }}>
+        <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden', marginTop:20 }}>
           <div style={{ padding:'14px 20px', borderBottom:'1px solid #e5e7eb', fontWeight:700, fontSize:14 }}>Rapports générés</div>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
             <thead><tr style={{ background:'#fdf2f8' }}>{['Type','Période','Généré le','Télécharger'].map(h => <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontWeight:600, color:'#be185d', borderBottom:'2px solid #fbcfe8' }}>{h}</th>)}</tr></thead>
@@ -8150,7 +8150,7 @@ function Stock() {
 
       {/* ── INVENTAIRE ── */}
       {onglet === 'inventaire' && (
-        <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'auto' }}>
+        <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'auto' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13, minWidth:700 }}>
             <thead>
               <tr style={{ background:'#eff6ff' }}>
@@ -8220,7 +8220,7 @@ function Stock() {
               }}>{s}</button>
             ))}
           </div>
-          <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'auto' }}>
+          <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'auto' }}>
             <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13, minWidth:800 }}>
               <thead>
                 <tr style={{ background:'#eff6ff' }}>
@@ -8297,7 +8297,7 @@ function Stock() {
 
       {/* ── MOUVEMENTS ── */}
       {onglet === 'mouvements' && (
-        <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'auto' }}>
+        <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'auto' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13, minWidth:700 }}>
             <thead>
               <tr style={{ background:'#eff6ff' }}>
@@ -8338,7 +8338,7 @@ function Stock() {
       {/* ── EMPLACEMENTS ── */}
       {onglet === 'emplacements' && (
         <div>
-          <div style={{ background:'#fff', borderRadius:14, border:'1px solid #e5e7eb', overflow:'hidden' }}>
+          <div style={{ background:'#fff', borderRadius:20, border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312', overflow:'hidden' }}>
             <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
               <thead>
                 <tr style={{ background:'#eff6ff' }}>
@@ -9454,7 +9454,7 @@ function OrdresLivraison() {
         ))}
       </div>
       {loading?<div style={{textAlign:'center',padding:40,color:'#6b7280'}}>Chargement...</div>:(
-        <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+        <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
             <thead><tr style={{background:'#f9fafb'}}>
               {['N° OL','BC origine','Client','Articles','Livraison','Statut','Dérogatoire','Actions'].map(h=>(
@@ -10904,7 +10904,7 @@ function RH() {
               {icon:'⏱',label:'Heures de marche',value:`${parseFloat(energieDash.total_heures||0).toLocaleString('fr-FR')} h`,color:'#92400e',bg:'#fef3c7'},
               {icon:'📊',label:'Tarif kWh',value:`${parseFloat(energieDash.tarif_kwh||105).toFixed(0)} FCFA`,color:'#374151',bg:'#f3f4f6'},
             ].map(k=>(
-              <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
+              <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
                 <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
                 <div style={{fontSize:k.label.includes('Consommation')||k.label.includes('Coût')||k.label.includes('Heures')?13:24,fontWeight:800,color:k.color}}>{k.value}</div>
               </div>
@@ -10968,7 +10968,7 @@ function RH() {
           </div>
 
           {/* Tableau des relevés */}
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto',marginBottom:20}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto',marginBottom:20}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
               <thead>
                 <tr style={{background:'#eff6ff'}}>
@@ -11645,7 +11645,7 @@ function GMAO() {
               {icon:'⏱',label:'Heures de marche',value:`${parseFloat(energieDash.total_heures||0).toLocaleString('fr-FR')} h`,color:'#92400e',bg:'#fef3c7'},
               {icon:'📊',label:'Tarif kWh',value:`${parseFloat(energieDash.tarif_kwh||105).toFixed(0)} FCFA`,color:'#374151',bg:'#f3f4f6'},
             ].map(k=>(
-              <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
+              <div key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
                 <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
                 <div style={{fontSize:k.label.includes('Consommation')||k.label.includes('Coût')||k.label.includes('Heures')?13:24,fontWeight:800,color:k.color}}>{k.value}</div>
               </div>
@@ -11709,7 +11709,7 @@ function GMAO() {
           </div>
 
           {/* Tableau des relevés */}
-          <div style={{background:'#fff',borderRadius:12,border:'1px solid #e5e7eb',overflow:'auto',marginBottom:20}}>
+          <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'auto',marginBottom:20}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:700}}>
               <thead>
                 <tr style={{background:'#eff6ff'}}>
