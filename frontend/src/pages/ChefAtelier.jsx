@@ -5621,10 +5621,11 @@ function QHSE() {
               {icon:'📄',label:'Docs à réviser',value:dashboard.docs_revision||0,color:'#6d28d9',bg:'#f5f3ff'},
               {icon:'🗺',label:'Processus actifs',value:dashboard.nb_processus||0,color:'#15803d',bg:'#dcfce7'},
             ].map(k=>(
-              <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
-                <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
-                <div style={{fontSize:28,fontWeight:800,color:k.color}}>{k.value}</div>
-              </div>
+              <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+                <span className="naido-pastille" style={{background:k.bg}}>{k.icon}</span>
+                <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+                <div style={{fontSize:28,fontWeight:800,color:k.color,marginTop:4,fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={Number(k.value)||0}/></div>
+              </AnimatedCard>
             ))}
           </div>
           {/* Normes */}
@@ -10655,10 +10656,11 @@ function RH() {
               {icon:'⚠',label:'Contrats expirant',value:dashboard.contrats_expiration||0,color:dashboard.contrats_expiration>0?'#dc2626':'#15803d',bg:dashboard.contrats_expiration>0?'#fee2e2':'#dcfce7'},
               {icon:'💰',label:'Masse salariale mois',value:`${parseFloat(dashboard.masse_salariale_mois||0).toLocaleString('fr-FR')} FCFA`,color:'#0891b2',bg:'#e0f2fe'},
             ].map(k=>(
-              <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
-                <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
-                <div style={{fontSize:k.label.includes('salariale')?13:26,fontWeight:800,color:k.color}}>{k.value}</div>
-              </div>
+              <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+                <span className="naido-pastille" style={{background:k.bg}}>{k.icon}</span>
+                <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+                <div style={{fontSize:k.label.includes('salariale')?15:26,fontWeight:800,color:k.color,marginTop:4,fontVariantNumeric:'tabular-nums'}}>{typeof k.value==='string'?k.value:<AnimatedCounter valeur={Number(k.value)||0}/>}</div>
+              </AnimatedCard>
             ))}
           </div>
           <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
@@ -11313,10 +11315,11 @@ function GMAO() {
               {icon:'📅',label:'MP à planifier',value:dashboard.maintenances_a_planifier||0,color:dashboard.maintenances_a_planifier>0?'#d97706':'#15803d',bg:dashboard.maintenances_a_planifier>0?'#fef3c7':'#dcfce7'},
               {icon:'🔩',label:'Pièces en alerte',value:dashboard.pieces_en_alerte||0,color:dashboard.pieces_en_alerte>0?'#dc2626':'#15803d',bg:dashboard.pieces_en_alerte>0?'#fee2e2':'#dcfce7'},
             ].map(k=>(
-              <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'14px 16px'}}>
-                <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>{k.icon} {k.label}</div>
-                <div style={{fontSize:26,fontWeight:800,color:k.color}}>{k.value}</div>
-              </div>
+              <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+                <span className="naido-pastille" style={{background:k.bg}}>{k.icon}</span>
+                <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+                <div style={{fontSize:26,fontWeight:800,color:k.color,marginTop:4,fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={Number(k.value)||0}/></div>
+              </AnimatedCard>
             ))}
           </div>
           <div style={{background:'#f0fdf4',borderRadius:12,padding:16,marginBottom:16,border:'1px solid #bbf7d0'}}>
