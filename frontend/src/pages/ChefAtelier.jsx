@@ -902,16 +902,17 @@ function GestionBC() {
   return (
     <div>
       {/* KPIs */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10,marginBottom:16}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:16}}>
         {[
-          {label:'BC reçus',value:bcs.length,color:'#0369a1',bg:'#e0f2fe',icon:'📦'},
-          {label:'En attente DF',value:bcs.filter(b=>b.statut==='recu').length,color:'#d97706',bg:'#fef3c7',icon:'⏳'},
-          {label:'Transformés → DF',value:bcs.filter(b=>b.statut==='transforme_df').length,color:'#15803d',bg:'#dcfce7',icon:'✅'},
+          {label:'BC reçus',value:bcs.length,color:'#0369a1',fond:'#e0f2fe',icon:'📦'},
+          {label:'En attente DF',value:bcs.filter(b=>b.statut==='recu').length,color:'#d97706',fond:'#fef3c7',icon:'⏳'},
+          {label:'Transformés → DF',value:bcs.filter(b=>b.statut==='transforme_df').length,color:'#15803d',fond:'#dcfce7',icon:'✅'},
         ].map(k=>(
-          <div key={k.label} style={{background:k.bg,borderRadius:12,padding:'12px 14px'}}>
-            <div style={{fontSize:10,color:'#6b7280',marginBottom:3}}>{k.icon} {k.label}</div>
-            <div style={{fontSize:20,fontWeight:800,color:k.color}}>{k.value}</div>
-          </div>
+          <AnimatedCard key={k.label} className="naido-kpi" style={{background:'#fff','--kpi-bg':'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',padding:16}}>
+            <span className="naido-pastille" style={{background:k.fond}}>{k.icon}</span>
+            <div style={{fontSize:11,color:'#586a7e',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',marginTop:10}}>{k.label}</div>
+            <div style={{fontSize:28,fontWeight:800,color:k.color,marginTop:4,letterSpacing:'-.03em',fontVariantNumeric:'tabular-nums'}}><AnimatedCounter valeur={k.value}/></div>
+          </AnimatedCard>
         ))}
       </div>
 
@@ -986,7 +987,7 @@ function GestionBC() {
         </div>
       )}
 
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',overflow:'hidden'}}>
+      <div style={{background:'#fff',borderRadius:20,border:'1px solid #e1e7ee',boxShadow:'0 2px 10px #223a5312',overflow:'hidden'}}>
         {bcs.length===0 ? (
           <div style={{padding:40,textAlign:'center',color:'#6b7280'}}>
             <div style={{fontSize:32,marginBottom:8}}>📦</div>
