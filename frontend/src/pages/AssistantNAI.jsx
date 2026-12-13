@@ -8,7 +8,7 @@ const API = '/api';
 const VERT = '#1e73be';          // bleu NAI (boutons, courbe, barres)
 const VERT_FONCE = '#011627';    // bleu marine NAI (titres, textes forts)
 const ROUGE = '#d94948';         // rouge NAI (second axe, alertes)
-const PERIODES = [
+export const PERIODES = [
   { id: 'month', label: 'Ce mois' },
   { id: 'last_month', label: 'Mois précédent' },
   { id: 'days30', label: '30 jours' },
@@ -16,9 +16,9 @@ const PERIODES = [
 ];
 const SUGGESTIONS_DEFAUT = ['CA du mois', 'Achats du mois', 'Combien de bons à envoyer ?', 'Graphique des ventes du mois', 'Mes droits'];
 const MESSAGE_ACCUEIL = { role: 'assistant', content: "Bonjour. Je peux répondre sur votre activité : chiffre d'affaires, achats, ventes, graphiques. Précisez une période si vous voulez, par exemple « en février 2026 »." };
-const fcfa = (n) => (n === null || n === undefined ? '—' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
+export const fcfa = (n) => (n === null || n === undefined ? '—' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
 
-function Graphique({ graph }) {
+export function Graphique({ graph }) {
   const max = Math.max(1, ...graph.values);
   return (
     <div style={{ marginTop: 10 }}>
@@ -40,7 +40,7 @@ function Graphique({ graph }) {
 const COULEURS = [VERT, ROUGE, VERT_FONCE, '#f59e0b', '#0d9488', '#7c3aed'];
 
 // Courbe d'evolution (SVG) : ligne, zone colorée, axe des valeurs et des dates, comme le graphique LEINAD
-function Courbe({ graph }) {
+export function Courbe({ graph }) {
   const W = 640, H = 230, PG = 58, PD = 14, PH = 16, PB = 28;
   const max0 = Math.max(1, ...graph.values, ...(graph.encaisse || [0]));
   const pas = Math.pow(10, Math.floor(Math.log10(max0)));
@@ -94,7 +94,7 @@ function Courbe({ graph }) {
 }
 
 // Barres horizontales : produits les plus vendus
-function BarresH({ items }) {
+export function BarresH({ items }) {
   const max = Math.max(1, ...items.map((i) => i.valeur));
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -114,7 +114,7 @@ function BarresH({ items }) {
 }
 
 // Anneau : modes de paiement
-function Anneau({ items }) {
+export function Anneau({ items }) {
   const total = items.reduce((a, b) => a + b.valeur, 0) || 1;
   let cumul = 0;
   const R = 40, C = 2 * Math.PI * R;

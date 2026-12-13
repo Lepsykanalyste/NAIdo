@@ -3,6 +3,7 @@ import axios from 'axios';
 import JournalActivite from './JournalActivite';
 import { ouvrirFichier, ImageFichier } from '../utils/fichiers.jsx';
 import AssistantNAI from './AssistantNAI.jsx';
+import AssistantV2 from '../v2/AssistantV2.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -196,7 +197,7 @@ const MENU = [
 
 
   { id:'journal',     label:'Journal',             icon:'file-text',   color:'#475569' },
-  { id:'parametres',  label:'⚙ Paramètres', icon:'settings', color:'#1e1b4b' },
+  { id:'parametres',  label:'Paramètres', icon:'settings', color:'#1e1b4b' },
   { id:'referentiels',label:'Référentiels',        icon:'articles',    color:'#6b7280' },
 ];
 
@@ -9393,7 +9394,7 @@ export default function ChefAtelier() {
     { id:'kpi',         label:'KPI & Rapports',            icon:'bar-chart',   color:'#1d4ed8' },
     { id:'ia',          label:'Assistant IA',              icon:'cpu',         color:'#7c3aed' },
     { id:'utilisateurs',label:'Utilisateurs',              icon:'users',       color:'#6d28d9' },
-    { id:'parametres',  label:'⚙ Paramètres Système',     separator:false,    icon:'settings',    color:'#1e1b4b' },
+    { id:'parametres',  label:'Paramètres Système',     separator:false,    icon:'settings',    color:'#1e1b4b' },
     { id:'separator6',  label:'RÉFÉRENTIELS',              separator:true },
     { id:'alertes',     label:'Alertes',                   icon:'bell',        color:'#dc2626' },
   { id:'referentiels',label:'Référentiels',              icon:'database',    color:'#374151' },
@@ -9690,7 +9691,7 @@ function OrdresLivraison() {
       case 'gmao': return <GMAO />;
       case 'kpi': return <KPIRapports />;
       case 'parametres': return <ParametresSysteme />;
-      case 'ia': return <AssistantNAI />;
+      case 'ia': return interfaceV2Active() ? <AssistantV2 /> : <AssistantNAI />;
       case 'users': return <UtilisateursModule />;
       case 'import': return <ImportSage />;
       case 'alertes': return <Alertes onOuvrir={setOngletActif} />;
