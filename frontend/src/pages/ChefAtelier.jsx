@@ -16,6 +16,7 @@ import HeaderV2 from '../v2/HeaderV2.jsx';
 import DashboardV2 from '../v2/DashboardV2.jsx';
 import UtilisateursV2 from '../v2/UtilisateursV2.jsx';
 import StockV2 from '../v2/StockV2.jsx';
+import VentesV2 from '../v2/VentesV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -9701,7 +9702,7 @@ function OrdresLivraison() {
       case 'matieres': return <MatieresPremières />;
       case 'stock': return <StockModule />;
       case 'clients': return <Clients />;
-      case 'vente': return <Vente />;
+      case 'vente': return <VenteModule />;
       case 'fournisseurs': return <Fournisseurs />;
       case 'achat': return <AchatsV2 />;
       case 'articles_divers': return <Articles typeFixe="article_divers" />;
@@ -10234,6 +10235,23 @@ function Fournisseurs() {
 // ══════════════════════════════════════════════════════════════
 // MODULE VENTE — inspiré de Leinad Sale
 // ══════════════════════════════════════════════════════════════
+// Module Ventes : vue V2 par défaut, gestion avancée (classique) à la demande
+function VenteModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <VentesV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <Vente />
+    </div>
+  );
+}
+
 function Vente() {
   const { user } = useAuth();
   const [onglet, setOnglet] = useState('liste');
