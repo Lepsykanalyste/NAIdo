@@ -113,19 +113,44 @@ const ICONS = {
   planning:   "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
   articles:   "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
   stock:      "M5 8h14M5 8a2 2 0 1 0-4 0v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8m-4 0V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v3",
-  cession:    "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 0-2-2",
+  cession:    "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4",
   rapport:    "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z",
   qhse:       "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
   gmao:       "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
-  ia:         "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v4l3 3",
+  ia:         "M7 7h10v10H7zM10 2v5M14 2v5M10 17v5M14 17v5M2 10h5M2 14h5M17 10h5M17 14h5",
   users:      "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
   import:     "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
   alertes:    "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
   kpi:        "M18 20V10M12 20V4M6 20v-6",
   logout:     "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   clipboard:  "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z",
+  devis:      "M6 2h8l5 5v15H6zM14 2v5h5M9 12h7M9 16h7",
+  bc:         "M3 4h2l2.5 11h10.5l2-7H7M8 19a1 1 0 1 0 2 0 1 1 0 1 0-2 0M16 19a1 1 0 1 0 2 0 1 1 0 1 0-2 0",
+  df:         "M14 2H6v20h12V8zM14 2v6h6M12 11v6M9 14h6",
+  of:         "M2 20h20M4 20V10l5 4V10l5 4V6h6v14",
+  quarantaine:"M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5zM12 8v5M12 16v.5",
+  rapportjour:"M7 3h10v18H7zM10 7h4M10 11h4M10 15h2",
+  matieres:   "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5",
+  articles_divers:"M3 12V3h9l9 9-9 9zM7.5 7.5h.01",
+  dbm:        "M12 3v18M6 21h12M4 7h16M4 7l-2 6a2 2 0 0 0 4 0zM20 7l-2 6a2 2 0 0 0 4 0z",
+  stock_at3:  "M4 5c0-1.7 3.6-3 8-3s8 1.3 8 3v14c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 5c0 1.7 3.6 3 8 3s8-1.3 8-3M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  stock_mp:   "M2 8h20v11H2zM6 8V5h12v3M2 12h20",
+  ol:         "M2 6h12v10H2zM14 10h4l4 3v3h-8M4 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  clients:    "M3 7h18v13H3zM9 7V4h6v3M3 12h18",
+  vente:      "M3 17l6-6 4 4 8-8M15 7h6v6",
+  fournisseurs:"M4 21V4h10v17M14 9h6v12M3 21h18M7 8h2M7 12h2M7 16h2",
+  achat:      "M5 7h14l-1 13H6zM9 7V5a3 3 0 0 1 6 0v2",
+  ronde:      "M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zM10 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  nc:         "M12 3l10 18H2zM12 10v5M12 18v.5",
+  cession_ctrl:"M3 3h18v18H3zM7 12l3 3 7-7",
+  rh:         "M3 5h18v14H3zM8 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 16a3 3 0 0 1 6 0M15 10h3M15 14h3",
+  journal:    "M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z",
+  referentiels:"M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 4v12",
   settings:   "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
 };
+
+// Chaque entrée de menu a son propre symbole (clé = id du menu), sinon l'icône de sa famille
+const iconeItem = (item) => ICONS[item.id] || iconeItem(item);
 
 const MENU = [
   { id:'dashboard',   label:'Tableau de bord',    icon:'dashboard',   color:'#14532d' },
@@ -9680,7 +9705,7 @@ function OrdresLivraison() {
             ongletActif={ongletActif}
             onSelect={(id) => { changerVueAnime(() => setOngletActif(id), effets.transitions); if (mobile) setSidebarOuverte(false); }}
             badgeMenu={badgeMenu}
-            renderIcon={(item) => <Icon d={ICONS[item.icon]} size={16}/>}
+            renderIcon={(item) => <Icon d={iconeItem(item)} size={16}/>}
             user={user} photoUrl={photoProfil}
             onProfil={() => setProfilSection('compte')}
             onSuggestions={() => setSugModal('mes')}
@@ -9728,7 +9753,7 @@ function OrdresLivraison() {
                     style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'9px 14px', border:'none', background: actif ? '#1f2937' : 'none',
                       borderLeft: actif ? `3px solid ${item.color}` : '3px solid transparent', color: actif ? '#fff' : '#9ca3af', cursor:'pointer',
                       fontSize:13, fontWeight: actif ? 600 : 400, textAlign:'left' }}>
-                    <span style={{ color: actif ? item.color : '#6b7280', flexShrink:0 }}><Icon d={ICONS[item.icon]} size={16}/></span>
+                    <span style={{ color: actif ? item.color : '#6b7280', flexShrink:0 }}><Icon d={iconeItem(item)} size={16}/></span>
                     {sidebarOuverte && <span style={{ whiteSpace:'nowrap', flex:1 }}>{item.label}</span>}
                     {badge > 0 && (
                       <span style={{ background:'#dc2626', color:'#fff', borderRadius:'50%', width:18, height:18, fontSize:10, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700, flexShrink:0 }}>
@@ -9803,7 +9828,7 @@ function OrdresLivraison() {
                   textAlign:'left', transition:'all .15s', position:'relative'
                 }}>
                 <span style={{ color: actif ? item.color : '#6b7280', flexShrink:0 }}>
-                  <Icon d={ICONS[item.icon]} size={16}/>
+                  <Icon d={iconeItem(item)} size={16}/>
                 </span>
                 {sidebarOuverte && <span style={{ whiteSpace:'nowrap', flex:1 }}>{item.label}</span>}
                 {badgeMenu(item.id) > 0 && (
