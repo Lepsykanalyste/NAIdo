@@ -171,9 +171,21 @@ router.get('/series', auth, async (req, res) => {
       stockMini = [];
     }
 
+    // Dates renvoyées en texte AAAA-MM-JJ (évite les dates JavaScript mal interprétées côté navigateur).
+    const aujourdhui = await db.query(`SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS d`);
+    const p2 = (n) => String(n).padStart(2, '0');
+    const enTexte = (lignes) => lignes.map(r => ({
+      ...r,
+      jour: r.jour instanceof Date
+        ? `${r.jour.getFullYear()}-${p2(r.jour.getMonth() + 1)}-${p2(r.jour.getDate())}`
+        : String(r.jour).slice(0, 10),
+    }));
+
     res.json({
-      jours, trs: trs.rows, production: prod.rows,
-      non_conformites: nc.rows, depenses: depenses.rows, of: of.rows, stock_mini: stockMini,
+      jours, aujourdhui: aujourdhui.rows[0].d,
+      trs: enTexte(trs.rows), production: enTexte(prod.rows),
+      non_conformites: enTexte(nc.rows), depenses: enTexte(depenses.rows), of: enTexte(of.rows),
+      stock_mini: enTexte(stockMini),
     });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });

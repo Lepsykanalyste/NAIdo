@@ -43,7 +43,7 @@ export default function CourbesV2({ jours = 30 }) {
   useEffect(() => {
     axios.get('/api/kpi/series', { params: { jours } })
       .then(({ data }) => {
-        const index = (liste, champ) => new Map((liste || []).map(r => [String(r.jour).slice(0, 10), r]));
+        const index = (liste) => new Map((liste || []).map(r => [String(r.jour).slice(0, 10), r]));
         const trs = index(data.trs);
         const prod = index(data.production);
         const nc = index(data.non_conformites);
@@ -51,13 +51,12 @@ export default function CourbesV2({ jours = 30 }) {
         const of = index(data.of);
         const sm = index(data.stock_mini);
         // Une entrée par jour sur toute la période (même sans donnée), pour un axe régulier.
+        // Fin de période = date du serveur (même référence que les données), et non l'horloge du navigateur.
+        const [an, mo, jo] = String(data.aujourdhui || new Date().toISOString().slice(0, 10)).split('-').map(Number);
         const cles = [];
-        const aujourdhui = new Date();
         for (let i = jours - 1; i >= 0; i -= 1) {
-          const d = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate() - i);
-          const mois = String(d.getMonth() + 1).padStart(2, '0');
-          const jour = String(d.getDate()).padStart(2, '0');
-          cles.push(`${d.getFullYear()}-${mois}-${jour}`);
+          const d = new Date(an, mo - 1, jo - i);
+          cles.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
         }
         setSerie(cles.map(j => ({
           jour: `${j.slice(8)}/${j.slice(5, 7)}`,
