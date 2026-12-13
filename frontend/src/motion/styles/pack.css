@@ -1,0 +1,49 @@
+/* NAIdo — reprises du pack CodeXR (Dashboard v55 et barres glassy).
+   Seuls le style et les effets sont repris ; aucune logique ni donnée n'est modifiée.
+   Standard et Immersif uniquement, sauf les règles de base (transitions douces). */
+
+:root {
+  --naido-ressort: cubic-bezier(0.34, 1.46, 0.5, 1);
+  --naido-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --naido-pilule: 999px;
+}
+
+/* Barre latérale : entrée active en pastille douce, qui glisse au survol */
+aside nav button,
+aside nav a {
+  border-radius: var(--naido-pilule) !important;
+  transition: background-color 0.3s var(--naido-ease), color 0.3s var(--naido-ease), transform 0.3s var(--naido-ressort);
+}
+aside nav button:hover,
+aside nav a:hover {
+  transform: translateX(3px);
+}
+aside nav button:active,
+aside nav a:active {
+  transform: scale(0.97);
+}
+
+/* Boutons principaux : pilule, appui à ressort (comme les onglets du pack) */
+main button {
+  transition: transform 0.25s var(--naido-ressort), box-shadow 0.25s var(--naido-ease), background-color 0.25s var(--naido-ease);
+}
+main button:hover:not(:disabled) {
+  box-shadow: var(--naido-ombre);
+}
+
+/* Cartes KPI : verre dépoli en Immersif seulement (comme le pack, sans effet sur fond clair) */
+html[data-motion="immersif"] .naido-kpi {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* Réduction du mouvement : respect du réglage système */
+@media (prefers-reduced-motion: reduce) {
+  aside nav button,
+  aside nav a,
+  main button {
+    transition: none !important;
+    transform: none !important;
+  }
+}

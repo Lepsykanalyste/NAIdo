@@ -8,6 +8,7 @@ import './motion/styles/motion.css';
 import './motion/styles/design.css';
 import './motion/styles/direction.css';
 import './motion/styles/global.css';
+import './motion/styles/pack.css';
 import './utils/legendesIcones.js';
 import { MotionProvider } from './motion/MotionProvider.jsx';
 
