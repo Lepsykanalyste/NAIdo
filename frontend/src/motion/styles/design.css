@@ -21,10 +21,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Barre latérale : bleu nuit, ombre douce */
+/* Barre latérale : bleu nuit en dégradé (jamais gris), reflet fin sur le bord, ombre douce */
 aside {
-  background: var(--naido-nav) !important;
-  box-shadow: 4px 0 24px #0f1e2f30 !important;
+  background: linear-gradient(180deg, #15304c 0%, #10283e 45%, #071726 100%) !important;
+  box-shadow: 4px 0 24px #0f1e2f30, inset -1px 0 0 #ffffff14 !important;
 }
 
 /* En-tête : surface claire, bordure fine */
