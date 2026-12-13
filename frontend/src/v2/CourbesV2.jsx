@@ -50,9 +50,17 @@ export default function CourbesV2({ jours = 30 }) {
         const dep = index(data.depenses);
         const of = index(data.of);
         const sm = index(data.stock_mini);
-        const cles = [...new Set([...trs.keys(), ...prod.keys(), ...nc.keys(), ...dep.keys(), ...of.keys(), ...sm.keys()])].sort();
+        // Une entrée par jour sur toute la période (même sans donnée), pour un axe régulier.
+        const cles = [];
+        const aujourdhui = new Date();
+        for (let i = jours - 1; i >= 0; i -= 1) {
+          const d = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate() - i);
+          const mois = String(d.getMonth() + 1).padStart(2, '0');
+          const jour = String(d.getDate()).padStart(2, '0');
+          cles.push(`${d.getFullYear()}-${mois}-${jour}`);
+        }
         setSerie(cles.map(j => ({
-          jour: j.slice(5),
+          jour: `${j.slice(8)}/${j.slice(5, 7)}`,
           trs: trs.get(j) ? Number(trs.get(j).trs_moyen) : null,
           rebut: trs.get(j) ? Number(trs.get(j).rebus_moyen) : null,
           net: prod.get(j) ? Number(prod.get(j).poids_net_kg) : 0,
