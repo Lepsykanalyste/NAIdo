@@ -113,7 +113,21 @@ router.get('/series', auth, async (req, res) => {
       GROUP BY DATE(created_at)
       ORDER BY jour
     `, [jours]);
-    res.json({ jours, trs: trs.rows, production: prod.rows });
+    const nc = await db.query(`
+      SELECT DATE(created_at) AS jour, COUNT(*)::int AS nb
+      FROM non_conformites
+      WHERE created_at >= CURRENT_DATE - ($1::int - 1)
+      GROUP BY DATE(created_at)
+      ORDER BY jour
+    `, [jours]);
+    const depenses = await db.query(`
+      SELECT date_commande::date AS jour, COALESCE(SUM(montant_ttc),0) AS montant_ttc
+      FROM commandes_achat
+      WHERE date_commande::date >= CURRENT_DATE - ($1::int - 1) AND statut <> 'annule'
+      GROUP BY date_commande::date
+      ORDER BY jour
+    `, [jours]);
+    res.json({ jours, trs: trs.rows, production: prod.rows, non_conformites: nc.rows, depenses: depenses.rows });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

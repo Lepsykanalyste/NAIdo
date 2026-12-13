@@ -106,13 +106,17 @@ function Courbes({ jours = 30 }) {
       .then(({ data }) => {
         const trs = new Map((data.trs || []).map(r => [String(r.jour).slice(0, 10), r]));
         const prod = new Map((data.production || []).map(r => [String(r.jour).slice(0, 10), r]));
-        const cles = [...new Set([...trs.keys(), ...prod.keys()])].sort();
+        const nc = new Map((data.non_conformites || []).map(r => [String(r.jour).slice(0, 10), r]));
+        const dep = new Map((data.depenses || []).map(r => [String(r.jour).slice(0, 10), r]));
+        const cles = [...new Set([...trs.keys(), ...prod.keys(), ...nc.keys(), ...dep.keys()])].sort();
         setSerie(cles.map(j => ({
           jour: j.slice(5),
           trs: trs.get(j) ? Number(trs.get(j).trs_moyen) : null,
           rebut: trs.get(j) ? Number(trs.get(j).rebus_moyen) : null,
           net: prod.get(j) ? Number(prod.get(j).poids_net_kg) : 0,
           dechets: prod.get(j) ? Number(prod.get(j).poids_dechets_kg) : 0,
+          nc: nc.get(j) ? Number(nc.get(j).nb) : 0,
+          depenses: dep.get(j) ? Number(dep.get(j).montant_ttc) : 0,
         })));
         setErreur(false);
       })
@@ -150,6 +154,21 @@ function Courbes({ jours = 30 }) {
             <Legend />
             <Bar dataKey="net" name="Net" fill="#15803d" radius={[4, 4, 0, 0]} />
             <Bar dataKey="dechets" name="Déchets" fill="#d97706" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <div style={{ height: 260 }}>
+        <p className="v2-assist-sous" style={{ margin: '0 0 6px' }}>Non-conformités ouvertes par jour et dépenses d'achat (FCFA TTC)</p>
+        <ResponsiveContainer width="100%" height="90%">
+          <BarChart data={serie}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="jour" tick={{ fontSize: 11 }} />
+            <YAxis yAxisId="nc" tick={{ fontSize: 11 }} allowDecimals={false} />
+            <YAxis yAxisId="dep" orientation="right" tick={{ fontSize: 11 }} />
+            <Tooltip />
+            <Legend />
+            <Bar yAxisId="nc" dataKey="nc" name="Non-conformités" fill="#dc2626" radius={[4, 4, 0, 0]} />
+            <Bar yAxisId="dep" dataKey="depenses" name="Dépenses" fill="#6d28d9" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
