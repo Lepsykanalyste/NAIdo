@@ -33,6 +33,7 @@ import { QuarantaineV2, MatieresPremieresV2 } from '../v2/QuarantaineMPV2.jsx';
 import { NonConformitesV2, RondesV2, ControleCessionV2 } from '../v2/QualiteV2.jsx';
 import { SuiviProductionV2, PlanningMachinesV2, RapportsJournauxV2 } from '../v2/ProductionV2.jsx';
 import ParametresV2 from '../v2/ParametresV2.jsx';
+import CommandesAchatV2 from '../v2/CommandesAchatV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
@@ -9948,7 +9949,7 @@ function OrdresLivraison() {
       case 'clients': return <ClientsModule />;
       case 'vente': return <VenteModule />;
       case 'fournisseurs': return <FournisseursModule />;
-      case 'achat': return <AchatsV2 />;
+      case 'achat': return <ModuleV2 Vue={CommandesAchatV2} Classique={AchatsV2} />;
       case 'articles_divers': return <Articles typeFixe="article_divers" />;
       case 'demandes_achat': return <DemandesAchatAtelier />;
       case 'cession': return <BonsCessionModule />;
