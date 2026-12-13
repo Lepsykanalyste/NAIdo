@@ -125,7 +125,45 @@ function Processus({ donnees, erreur }) {
   );
 }
 
+// Sections personnalisables (ordre et affichage), mémorisées sur ce poste
+const SECTIONS = [
+  { id: 'indicateurs', titre: 'Indicateurs précis (8)' },
+  { id: 'graphes', titre: 'OF, rebut et dépenses (graphiques)' },
+  { id: 'repartition', titre: 'Répartition des dépenses et bons en attente' },
+  { id: 'exceptions', titre: 'Exceptions FIFO à approuver' },
+  { id: 'processus', titre: 'Processus du devis à la livraison' },
+  { id: 'postes', titre: 'Tous les postes' },
+  { id: 'evolutions', titre: 'Évolutions dans le temps' },
+];
+const CLE_DASH = 'naido_v2_dash';
+const TITRE_SECTION = Object.fromEntries(SECTIONS.map(s => [s.id, s.titre]));
+
+function lireDash() {
+  const ids = SECTIONS.map(s => s.id);
+  try {
+    const s = JSON.parse(localStorage.getItem(CLE_DASH) || '{}');
+    const ordre = (Array.isArray(s.ordre) ? s.ordre : []).filter(i => ids.includes(i));
+    ids.forEach(i => { if (!ordre.includes(i)) ordre.push(i); });
+    const masques = (Array.isArray(s.masques) ? s.masques : []).filter(i => ids.includes(i));
+    return { ordre, masques };
+  } catch {
+    return { ordre: ids, masques: [] };
+  }
+}
+
 export default function DashboardV2({ d, erreur, exceptions, decider }) {
+  const [dash, setDash] = useState(lireDash);
+  const [perso, setPerso] = useState(false);
+  useEffect(() => { localStorage.setItem(CLE_DASH, JSON.stringify(dash)); }, [dash]);
+  const deplacer = (id, sens) => setDash(p => {
+    const i = p.ordre.indexOf(id); const j = i + sens;
+    if (i < 0 || j < 0 || j >= p.ordre.length) return p;
+    const o = [...p.ordre]; [o[i], o[j]] = [o[j], o[i]];
+    return { ...p, ordre: o };
+  });
+  const basculer = (id) => setDash(p => ({ ...p, masques: p.masques.includes(id) ? p.masques.filter(x => x !== id) : [...p.masques, id] }));
+  const reinitialiser = () => setDash({ ordre: SECTIONS.map(s => s.id), masques: [] });
+
   const [tous, setTous] = useState(null);
   const [erreurTous, setErreurTous] = useState(false);
   useEffect(() => {
@@ -145,9 +183,8 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
   const totalPostes = postes.reduce((s, p) => s + p.montant, 0);
   const sousStock = Number(cm.articles_sous_stock_mini) || 0;
 
-  return (
-    <div className="v2-dash">
-      {/* Indicateurs précis */}
+  const blocs = {
+    indicateurs: (
       <div className="v2-stats-grille">
         <Indicateur libelle="OF en cours" valeur={of} couleur="#087eaf" ecran="of" />
         <Indicateur libelle="OF en retard" valeur={retard} couleur="#dc2626" alerte={retard > 0} ecran="of" />
@@ -158,7 +195,8 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
         <Indicateur libelle="Non-conformités" valeur={Number(at.non_conformites_ouvertes) || 0} couleur="#f59e0b" aide="ouvertes" ecran="nc" />
         <Indicateur libelle="Pannes" valeur={Number(at.pannes_non_reglees) || 0} couleur="#dc2626" aide="non réglées" alerte={Number(at.pannes_non_reglees) > 0} ecran="gmao" />
       </div>
-
+    ),
+    graphes: (
       <div className="v2-ligne-2">
         <Carte titre="Situation des OF" sous="Part des OF livrés dans les délais">
           <div className="v2-graph-court">
@@ -200,7 +238,8 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
               </ResponsiveContainer>}
         </Carte>
       </div>
-
+    ),
+    repartition: (
       <div className="v2-ligne-2">
         <Carte titre="Répartition des dépenses" sous="Part de chaque poste dans le total">
           {postes.length === 0 ? <p className="v2-msg">Aucune dépense validée.</p> : (
@@ -235,8 +274,8 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
           )}
         </Carte>
       </div>
-
-      {exceptions.length > 0 && (
+    ),
+    exceptions: exceptions.length > 0 && (
         <Carte titre="Exceptions FIFO à approuver" sous={`${exceptions.length} en attente`}>
           <ul className="v2-liste">
             {exceptions.map(x => (
@@ -250,22 +289,56 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
             ))}
           </ul>
         </Carte>
-      )}
-
+      ),
+    processus: (
       <Carte titre="Processus, du devis à la livraison" sous="Nombre d'enregistrements par étape" className="v2-pleine">
         <Processus donnees={tous} erreur={erreurTous} />
       </Carte>
-
+    ),
+    postes: (
       <Carte titre="Tous les postes" sous="Indicateurs réels de chaque poste" className="v2-pleine">
         <Postes donnees={tous} erreur={erreurTous} />
       </Carte>
-
+    ),
+    evolutions: (
       <Carte titre="Évolutions dans le temps" sous="Courbes par jour et par mois" className="v2-pleine">
         <div className="v2-historique-vide">
           <p>Les courbes (OF en cours et en retard, rebut, stock minimum, pannes, non-conformités, dépenses par poste) demandent un historique journalier.</p>
           <p>Le serveur ne fournit pas encore cet historique. Pour l'activer, il faut une route en lecture seule qui renvoie les séries par jour, à valider avant ajout côté backend. Aucune courbe n'est affichée tant qu'elle n'est pas alimentée par de vraies données.</p>
         </div>
       </Carte>
+    ),
+  };
+
+  const visibles = dash.ordre.filter(id => !dash.masques.includes(id));
+
+  return (
+    <div className="v2-dash">
+      <div className="v2-perso-barre">
+        <button type="button" className="v2-btn" onClick={() => setPerso(p => !p)} aria-expanded={perso}>
+          {perso ? 'Terminer la personnalisation' : 'Personnaliser le tableau de bord'}
+        </button>
+        {perso && <button type="button" className="v2-btn" onClick={reinitialiser}>Réinitialiser</button>}
+      </div>
+
+      {perso && (
+        <ul className="v2-perso-liste" aria-label="Sections du tableau de bord">
+          {dash.ordre.map((id, i) => (
+            <li key={id}>
+              <label>
+                <input type="checkbox" checked={!dash.masques.includes(id)} onChange={() => basculer(id)} />
+                <span>{TITRE_SECTION[id]}</span>
+              </label>
+              <span className="v2-perso-fleches">
+                <button type="button" className="v2-btn" onClick={() => deplacer(id, -1)} disabled={i === 0} aria-label={`Monter : ${TITRE_SECTION[id]}`}>↑</button>
+                <button type="button" className="v2-btn" onClick={() => deplacer(id, 1)} disabled={i === dash.ordre.length - 1} aria-label={`Descendre : ${TITRE_SECTION[id]}`}>↓</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {visibles.map(id => <div key={id} className="v2-section" style={{ display: 'contents' }}>{blocs[id]}</div>)}
     </div>
   );
 }
