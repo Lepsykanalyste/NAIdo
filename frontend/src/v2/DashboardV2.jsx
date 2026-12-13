@@ -108,9 +108,13 @@ function Courbes({ jours = 30 }) {
         const prod = new Map((data.production || []).map(r => [String(r.jour).slice(0, 10), r]));
         const nc = new Map((data.non_conformites || []).map(r => [String(r.jour).slice(0, 10), r]));
         const dep = new Map((data.depenses || []).map(r => [String(r.jour).slice(0, 10), r]));
-        const cles = [...new Set([...trs.keys(), ...prod.keys(), ...nc.keys(), ...dep.keys()])].sort();
+        const of = new Map((data.of || []).map(r => [String(r.jour).slice(0, 10), r]));
+        const cles = [...new Set([...trs.keys(), ...prod.keys(), ...nc.keys(), ...dep.keys(), ...of.keys()])].sort();
         setSerie(cles.map(j => ({
           jour: j.slice(5),
+          ofCours: of.get(j) ? Number(of.get(j).of_en_cours) : 0,
+          ofRetard: of.get(j) ? Number(of.get(j).of_en_retard) : 0,
+          pannes: of.get(j) ? Number(of.get(j).pannes) : 0,
           trs: trs.get(j) ? Number(trs.get(j).trs_moyen) : null,
           rebut: trs.get(j) ? Number(trs.get(j).rebus_moyen) : null,
           net: prod.get(j) ? Number(prod.get(j).poids_net_kg) : 0,
@@ -169,6 +173,32 @@ function Courbes({ jours = 30 }) {
             <Legend />
             <Bar yAxisId="nc" dataKey="nc" name="Non-conformités" fill="#dc2626" radius={[4, 4, 0, 0]} />
             <Bar yAxisId="dep" dataKey="depenses" name="Dépenses" fill="#6d28d9" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <div style={{ height: 260 }}>
+        <p className="v2-assist-sous" style={{ margin: '0 0 6px' }}>OF en cours et en retard par jour</p>
+        <ResponsiveContainer width="100%" height="90%">
+          <LineChart data={serie}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="jour" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+            <Tooltip />
+            <Legend />
+            <Line type="monotone" dataKey="ofCours" name="En cours" stroke="#15803d" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="ofRetard" name="En retard" stroke="#dc2626" strokeWidth={2} dot={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <div style={{ height: 260 }}>
+        <p className="v2-assist-sous" style={{ margin: '0 0 6px' }}>Pannes par jour</p>
+        <ResponsiveContainer width="100%" height="90%">
+          <BarChart data={serie}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="jour" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+            <Tooltip />
+            <Bar dataKey="pannes" name="Pannes" fill="#b45309" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

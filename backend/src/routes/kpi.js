@@ -127,7 +127,30 @@ router.get('/series', auth, async (req, res) => {
       GROUP BY date_commande::date
       ORDER BY jour
     `, [jours]);
-    res.json({ jours, trs: trs.rows, production: prod.rows, non_conformites: nc.rows, depenses: depenses.rows });
+    // OF en cours, OF en retard et pannes reconstruits à partir des dates enregistrées
+    // (pas d'historique de statut : un OF annulé est exclu, les dates de fin manquantes comptent comme ouvertes).
+    const of = await db.query(`
+      WITH jours AS (
+        SELECT generate_series(CURRENT_DATE - ($1::int - 1), CURRENT_DATE, interval '1 day')::date AS jour
+      )
+      SELECT j.jour,
+        (SELECT COUNT(*) FROM ordres_fabrication o
+          WHERE o.statut <> 'annule' AND o.date_debut_reel IS NOT NULL
+            AND o.date_debut_reel::date <= j.jour
+            AND (o.date_fin_reel IS NULL OR o.date_fin_reel::date >= j.jour))::int AS of_en_cours,
+        (SELECT COUNT(*) FROM ordres_fabrication o
+          WHERE o.statut <> 'annule' AND o.date_livraison_prevue < j.jour
+            AND o.created_at::date <= j.jour
+            AND (o.date_fin_reel IS NULL OR o.date_fin_reel::date > j.jour))::int AS of_en_retard,
+        (SELECT COUNT(*) FROM historique_pannes h WHERE h.date_panne::date = j.jour)::int AS pannes
+      FROM jours j
+      ORDER BY j.jour
+    `, [jours]);
+
+    res.json({
+      jours, trs: trs.rows, production: prod.rows,
+      non_conformites: nc.rows, depenses: depenses.rows, of: of.rows,
+    });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

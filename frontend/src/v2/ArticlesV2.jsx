@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 
 const FILTRES = [
@@ -20,31 +20,57 @@ const fcfa = (n) => `${parseFloat(n || 0).toLocaleString('fr-FR')} FCFA`;
 // Création, modification, composition et densité restent dans la gestion avancée (règles métier inchangées).
 export default function ArticlesV2({ onAvance }) {
   const [articles, setArticles] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState(false);
   const [recherche, setRecherche] = useState('');
   const [type, setType] = useState('produit_fini');
-  const [nb, setNb] = useState(PAGE);
+  const [compteurs, setCompteurs] = useState({ produits: 0, divers: 0, sansDensite: 0 });
 
-  const charger = async () => {
+  // Requête paginée côté serveur : filtres par type et recherche appliqués par l'API.
+  const parametres = (offset) => {
+    const p = { exclure_mp: 'true', limit: PAGE, offset };
+    if (type !== 'tous') p.type_article = type;
+    if (recherche.trim()) p.search = recherche.trim();
+    return p;
+  };
+
+  const charger = async (reinitialiser) => {
+    const offset = reinitialiser ? 0 : articles.length;
+    setChargement(true);
     try {
-      const { data } = await axios.get('/api/articles?exclure_mp=true');
-      setArticles(Array.isArray(data) ? data : []);
+      const { data } = await axios.get('/api/articles', { params: parametres(offset) });
+      const lignes = Array.isArray(data) ? data : [];
+      setArticles(reinitialiser ? lignes : [...articles, ...lignes]);
+      setTotal(lignes.length ? parseInt(lignes[0].total_count, 10) || 0 : (reinitialiser ? 0 : total));
       setErreur(false);
     } catch {
       setErreur(true);
+    } finally {
+      setChargement(false);
     }
   };
-  useEffect(() => { charger(); }, []);
 
-  const visibles = useMemo(() => articles.filter(a => {
-    if (type !== 'tous' && a.type_article !== type) return false;
-    if (!recherche) return true;
-    return `${a.code || ''} ${a.designation || ''} ${a.famille_libelle || ''}`.toLowerCase().includes(recherche.toLowerCase());
-  }), [articles, type, recherche]);
+  // Recharge la première page à chaque changement de filtre ou de recherche.
+  useEffect(() => { charger(true); }, [type, recherche]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nbProduits = articles.filter(a => a.type_article === 'produit_fini').length;
-  const nbDivers = articles.filter(a => a.type_article === 'article_divers').length;
-  const nbSansDensite = articles.filter(a => a.type_article === 'produit_fini' && !a.densite).length;
+  // Indicateurs : totaux exacts demandés au serveur (limit=1 ne renvoie qu'une ligne, mais total_count compte tout).
+  useEffect(() => {
+    const compter = async (params) => {
+      const { data } = await axios.get('/api/articles', { params: { exclure_mp: 'true', limit: 1, offset: 0, ...params } });
+      return Array.isArray(data) && data.length ? parseInt(data[0].total_count, 10) || 0 : 0;
+    };
+    Promise.all([
+      compter({ type_article: 'produit_fini' }),
+      compter({ type_article: 'article_divers' }),
+      compter({ type_article: 'produit_fini', sans_densite: 'true' }),
+    ]).then(([produits, divers, sansDensite]) => setCompteurs({ produits, divers, sansDensite }))
+      .catch(() => {});
+  }, []);
+
+  const nbProduits = compteurs.produits;
+  const nbDivers = compteurs.divers;
+  const nbSansDensite = compteurs.sansDensite;
 
   return (
     <div className="v2-stock">
@@ -74,21 +100,21 @@ export default function ArticlesV2({ onAvance }) {
       </div>
 
       <div className="v2-filtres">
-        <input className="v2-champ" type="search" value={recherche} onChange={e => { setRecherche(e.target.value); setNb(PAGE); }}
+        <input className="v2-champ" type="search" value={recherche} onChange={e => setRecherche(e.target.value)}
           placeholder="Rechercher un code, une désignation, une famille" aria-label="Rechercher un article" />
         <div className="v2-chips-periode" role="group" aria-label="Filtrer par type">
           {FILTRES.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={type === id}
-              className={'v2-chip' + (type === id ? ' v2-chip--actif' : '')} onClick={() => { setType(id); setNb(PAGE); }}>{label}</button>
+              className={'v2-chip' + (type === id ? ' v2-chip--actif' : '')} onClick={() => setType(id)}>{label}</button>
           ))}
         </div>
       </div>
 
-      {!erreur && articles.length === 0 && <p className="v2-msg">Chargement des articles…</p>}
-      {!erreur && articles.length > 0 && visibles.length === 0 && <p className="v2-msg">Aucun article ne correspond au filtre.</p>}
+      {!erreur && chargement && articles.length === 0 && <p className="v2-msg">Chargement des articles…</p>}
+      {!erreur && !chargement && articles.length === 0 && <p className="v2-msg">Aucun article ne correspond au filtre.</p>}
 
       <div className="v2-stock-grille">
-        {visibles.slice(0, nb).map(a => {
+        {articles.map(a => {
           const st = STYLE_TYPE[a.type_article] || STYLE_TYPE.produit_fini;
           return (
           <article key={a.id} className="v2-bloc v2-stock-carte" style={{ boxShadow: `inset 6px 0 0 ${st.c}, 0 2px 10px #223a5312` }}>
@@ -113,10 +139,10 @@ export default function ArticlesV2({ onAvance }) {
           );
         })}
       </div>
-      {visibles.length > nb && (
+      {articles.length < total && (
         <div style={{ textAlign: 'center', marginTop: 16 }}>
-          <button type="button" className="v2-btn" onClick={() => setNb(n => n + PAGE)}>
-            Afficher plus ({visibles.length - nb} restants)
+          <button type="button" className="v2-btn" disabled={chargement} onClick={() => charger(false)}>
+            {chargement ? 'Chargement…' : `Afficher plus (${total - articles.length} restants)`}
           </button>
         </div>
       )}
