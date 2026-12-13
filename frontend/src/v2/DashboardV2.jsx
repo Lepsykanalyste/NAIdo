@@ -38,11 +38,15 @@ function Indicateur({ libelle, valeur, couleur, alerte, aide }) {
 function Postes({ donnees, erreur }) {
   if (erreur) return <p className="v2-msg v2-msg--erreur">Indicateurs des postes indisponibles.</p>;
   if (!donnees) return <p className="v2-msg">Chargement des postes…</p>;
+  const tous = [
+    ...donnees.postes.map(p => ({ cle: p.poste, titre: LIBELLES_POSTE[p.poste] || p.poste, blocs: p.blocs })),
+    ...(donnees.ateliers || []).map(a => ({ cle: 'atelier-' + a.poste, titre: a.libelle, blocs: a.blocs })),
+  ];
   return (
     <div className="v2-postes">
-      {donnees.postes.map(p => (
-        <section key={p.poste} className="v2-bloc v2-poste">
-          <header className="v2-bloc-entete"><div><h2>{LIBELLES_POSTE[p.poste] || p.poste}</h2></div></header>
+      {tous.map(p => (
+        <section key={p.cle} className="v2-bloc v2-poste">
+          <header className="v2-bloc-entete"><div><h2>{p.titre}</h2></div></header>
           {p.blocs.length === 0 && <p className="v2-msg">Aucun indicateur disponible pour ce poste.</p>}
           {p.blocs.map(b => (
             <div key={b.titre} className="v2-poste-bloc">
@@ -72,6 +76,11 @@ function Processus({ donnees, erreur }) {
         <div key={e.etape} className="v2-etape">
           <div className="v2-etape-total">{e.total}</div>
           <div className="v2-etape-libelle">{e.etape}</div>
+          {e.detail && e.detail.length > 0 && (
+            <ul className="v2-etape-detail">
+              {e.detail.map(d => <li key={d.label}><span>{d.label}</span><b>{d.valeur}</b></li>)}
+            </ul>
+          )}
           {i < donnees.processus.length - 1 && <span className="v2-fleche" aria-hidden="true">→</span>}
         </div>
       ))}

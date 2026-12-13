@@ -122,15 +122,42 @@ router.get('/tous', auth, async (req, res) => {
       if (cle === 'operateur') continue; // indicateurs personnels : pas de sens pour la direction
       postes.push({ poste: cle, blocs: await fn(null) });
     }
-    const compte = async (table) => n(`SELECT COUNT(*)::int AS n FROM ${table}`);
+    // Ateliers actifs : indicateurs de production par atelier (ordres_fabrication.atelier_id = ateliers.code)
+    const ateliers = [];
+    const liste = (await db.query(`SELECT code, libelle, type FROM ateliers WHERE actif = true ORDER BY code`)).rows;
+    for (const a of liste) {
+      ateliers.push({
+        poste: a.code, libelle: a.libelle, type: a.type,
+        blocs: [{ titre: 'Production', indicateurs: [
+          { ecran: 'of', label: 'OF en cours', valeur: await n(`SELECT COUNT(*)::int AS n FROM ordres_fabrication WHERE atelier_id = $1 AND statut IN ('lance','en_cours','en_attente_regleur','pause')`, [a.code]), couleur: '#1d4ed8' },
+          { ecran: 'of', label: 'OF en retard', valeur: await n(`SELECT COUNT(*)::int AS n FROM ordres_fabrication WHERE atelier_id = $1 AND date_livraison_prevue < CURRENT_DATE AND statut NOT IN ('termine','annule','pret_livraison')`, [a.code]), couleur: '#dc2626' },
+          { ecran: 'of', label: 'OF terminés', valeur: await n(`SELECT COUNT(*)::int AS n FROM ordres_fabrication WHERE atelier_id = $1 AND statut = 'termine'`, [a.code]), couleur: '#15803d' },
+        ] }],
+      });
+    }
+
+    // Processus : étapes du devis à la livraison, avec le détail par statut quand il est connu
+    const n2 = (sql, p = []) => n(sql, p);
     const processus = [
-      { etape: 'Devis', total: await compte('devis') },
-      { etape: 'Bons de commande', total: await compte('bons_commande') },
-      { etape: 'Demandes de fabrication', total: await compte('demandes_fabrication') },
-      { etape: 'Ordres de fabrication', total: await compte('ordres_fabrication') },
-      { etape: 'Ordres de livraison', total: await compte('ordres_livraison') },
+      { etape: 'Devis', total: await n2('SELECT COUNT(*)::int AS n FROM devis'), detail: [
+        { label: 'En cours (brouillon ou envoyé)', valeur: await n2(`SELECT COUNT(*)::int AS n FROM devis WHERE statut IN ('brouillon','envoye')`) },
+        { label: 'Acceptés ou transformés', valeur: await n2(`SELECT COUNT(*)::int AS n FROM devis WHERE statut IN ('accepte','transforme')`) },
+        { label: 'Refusés', valeur: await n2(`SELECT COUNT(*)::int AS n FROM devis WHERE statut = 'refuse'`) },
+      ] },
+      { etape: 'Bons de commande', total: await n2('SELECT COUNT(*)::int AS n FROM bons_commande'), detail: [] },
+      { etape: 'Demandes de fabrication', total: await n2('SELECT COUNT(*)::int AS n FROM demandes_fabrication'), detail: [
+        { label: 'En attente de validation', valeur: await n2(`SELECT COUNT(*)::int AS n FROM demandes_fabrication WHERE statut = 'en_attente'`) },
+        { label: 'Validées en OF', valeur: await n2(`SELECT COUNT(*)::int AS n FROM demandes_fabrication WHERE statut = 'validee'`) },
+        { label: 'Refusées', valeur: await n2(`SELECT COUNT(*)::int AS n FROM demandes_fabrication WHERE statut = 'refusee'`) },
+      ] },
+      { etape: 'Ordres de fabrication', total: await n2('SELECT COUNT(*)::int AS n FROM ordres_fabrication'), detail: [
+        { label: 'Planifiés', valeur: await n2(`SELECT COUNT(*)::int AS n FROM ordres_fabrication WHERE statut = 'planifie'`) },
+        { label: 'En production', valeur: await n2(`SELECT COUNT(*)::int AS n FROM ordres_fabrication WHERE statut IN ('lance','en_cours','en_attente_regleur','pause')`) },
+        { label: 'Terminés', valeur: await n2(`SELECT COUNT(*)::int AS n FROM ordres_fabrication WHERE statut = 'termine'`) },
+      ] },
+      { etape: 'Ordres de livraison', total: await n2('SELECT COUNT(*)::int AS n FROM ordres_livraison'), detail: [] },
     ];
-    res.json({ postes, processus });
+    res.json({ postes, ateliers, processus });
   } catch (e) {
     console.error('[POSTE] erreur tous', e.message);
     res.status(500).json({ error: 'Tableau des postes indisponible' });
