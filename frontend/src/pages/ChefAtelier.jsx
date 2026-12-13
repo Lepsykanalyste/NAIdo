@@ -29,6 +29,7 @@ import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
 import JournalV2 from '../v2/JournalV2.jsx';
+import ReferentielsV2 from '../v2/ReferentielsV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -7557,6 +7558,23 @@ function ImportSage() {
   );
 }
 
+// Module Référentiels : vue V2 par défaut, gestion avancée (classique) pour ajouter ou modifier
+function ReferentielsModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <ReferentielsV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <Referentiels />
+    </div>
+  );
+}
+
 function Referentiels() {
   const [onglet, setOnglet] = useState('familles');
   const [familles, setFamilles] = useState([]);
@@ -9873,7 +9891,7 @@ function OrdresLivraison() {
       case 'ronde': return <RondeChef />;
       case 'nc': return <NonConformite />;
       case 'cession_ctrl': return <ControleAvantCession />;
-      case 'referentiels': return <Referentiels />;
+      case 'referentiels': return <ReferentielsModule />;
       default: return <Dashboard />;
     }
   };
