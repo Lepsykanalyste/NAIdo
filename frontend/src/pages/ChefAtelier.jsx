@@ -9957,7 +9957,7 @@ function OrdresLivraison() {
         </header>}
 
         {/* Zone de contenu */}
-        <main style={{ flex:1, overflow:'auto', padding: mobile ? 12 : 24, minWidth:0 }}>
+        <main className={interfaceV2 ? 'v2-zone' : undefined} style={{ flex:1, overflow:'auto', padding: mobile ? 12 : 24, minWidth:0 }}>
           {/* Changement de module : fondu d'entrée, clé = module actif */}
           <AnimatedPage key={ongletActif}>
             {getSection(ongletActif) || <Dashboard />}
