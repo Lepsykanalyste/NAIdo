@@ -9920,7 +9920,7 @@ function OrdresLivraison() {
             onSuggestions={() => setSugModal('mes')}
             onLogout={handleLogout}
             nbReponsesSugg={nbReponsesSugg}
-            ouverte={sidebarOuverte} onToggle={() => setSidebarOuverte(o => !o)}
+            ouverte={sidebarOuverte} onToggle={() => setSidebarOuverte(o => !o)} mobile={mobile}
           />
         );
       })()}

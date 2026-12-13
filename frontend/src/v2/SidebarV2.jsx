@@ -6,8 +6,15 @@ import './v2.css';
 
 export default function SidebarV2({
   menuBase, perso, top, groupes, ongletActif, onSelect, badgeMenu, renderIcon,
-  user, photoUrl, onProfil, onSuggestions, onLogout, nbReponsesSugg, ouverte, onToggle,
+  user, photoUrl, onProfil, onSuggestions, onLogout, nbReponsesSugg, ouverte, onToggle, mobile,
 }) {
+  // Mobile : le menu n'existe à l'écran que lorsqu'il est ouvert (tiroir par-dessus le contenu).
+  // Les styles sont donnés en ligne pour ne dépendre ni de l'ordre des feuilles de style ni de la transformation.
+  if (mobile && !ouverte) return null;
+  const styleMobile = mobile ? {
+    position: 'fixed', top: 0, left: 0, bottom: 0, height: '100vh', width: 264, margin: 0,
+    borderRadius: '0 24px 24px 0', zIndex: 1000, transform: 'none',
+  } : undefined;
   const bouton = (item) => {
     const actif = ongletActif === item.id;
     const badge = badgeMenu(item.id);
@@ -46,7 +53,7 @@ export default function SidebarV2({
       ));
 
   return (
-    <aside className={'v2-barre' + (ouverte ? '' : ' v2-barre--reduite')} aria-label="Menu principal">
+    <aside className={'v2-barre' + (ouverte ? '' : ' v2-barre--reduite')} aria-label="Menu principal" style={styleMobile}>
       <div className="v2-entete">
         <div className="v2-logo">N</div>
         {ouverte && <div className="v2-marque"><strong>NAIdo</strong><span>ERP / MES</span></div>}
