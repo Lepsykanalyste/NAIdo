@@ -31,7 +31,8 @@ import KpiV2 from '../v2/KpiV2.jsx';
 import JournalV2 from '../v2/JournalV2.jsx';
 import ReferentielsV2 from '../v2/ReferentielsV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
-const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
+// V2 = seule interface de l'application
+const interfaceV2Active = () => true;
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
 import { AnimatedCard } from '../motion/components/index.jsx';
@@ -9487,8 +9488,9 @@ export default function ChefAtelier() {
     return () => window.removeEventListener('naido:ouvrir', ouvrir);
   }, []);
   // Interface : « classique » (par défaut) ou « v2 » (nouvelle barre latérale), mémorisée sur ce poste
-  const [interfaceV2, setInterfaceV2] = useState(() => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2');
-  useEffect(() => { localStorage.setItem('naido_interface', interfaceV2 ? 'v2' : 'classique'); }, [interfaceV2]);
+  // L'interface V2 est la seule interface : plus de bascule vers l'ancienne présentation
+  const interfaceV2 = true;
+  useEffect(() => { localStorage.setItem('naido_interface', 'v2'); }, []);
   // Mobile (moins de 768 px) : barre latérale fermée par défaut, en panneau par-dessus le contenu
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
   const [sidebarOuverte, setSidebarOuverte] = useState(() => !(typeof window !== 'undefined' && window.innerWidth < 768));
@@ -10113,7 +10115,7 @@ function OrdresLivraison() {
       <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden' }}>
         {interfaceV2 && <HeaderV2 titre={menuItem && !menuItem.separator ? menuItem.label : ''} nbAlertes={nbAlertes} onAlertes={() => setOngletActif('alertes')}
           sombre={themeResolu(theme) === 'sombre'} onTheme={(e) => changerTheme(themeResolu(theme) === 'sombre' ? 'clair' : 'sombre', { x: e.clientX, y: e.clientY })}
-          interfaceV2={interfaceV2} onToggleInterface={() => setInterfaceV2(v => !v)} mobile={mobile} onOpenMenu={() => setSidebarOuverte(true)} />}
+          mobile={mobile} onOpenMenu={() => setSidebarOuverte(true)} />}
         {/* Header */}
         {!interfaceV2 && <header style={{ background:'#fff', borderBottom:'1px solid #e5e7eb', padding: mobile ? '0 12px' : '0 24px', height:56, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0, gap:8 }}>
           <div style={{ display:'flex', alignItems:'center', gap:8, minWidth:0 }}>
@@ -10123,10 +10125,6 @@ function OrdresLivraison() {
             </span>
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
-            <button onClick={() => setInterfaceV2(v => !v)} title={interfaceV2 ? 'Revenir à l’interface classique' : 'Passer à la nouvelle interface V2'}
-              style={{ background:'none', border:'1px solid #e5e7eb', borderRadius:20, padding:'4px 10px', cursor:'pointer', fontSize:12, lineHeight:1, color:'#245b96', fontWeight:600 }}>
-              {interfaceV2 ? 'Interface classique' : 'Interface V2'}
-            </button>
             <button onClick={(e) => changerTheme(themeResolu(theme) === 'sombre' ? 'clair' : 'sombre', { x: e.clientX, y: e.clientY })}
               aria-label="Changer de thème clair ou sombre" title="Thème clair / sombre"
               style={{ background:'none', border:'1px solid #e5e7eb', borderRadius:20, padding:'4px 10px', cursor:'pointer', fontSize:14, lineHeight:1 }}>

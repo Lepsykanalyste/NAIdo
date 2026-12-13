@@ -333,3 +333,43 @@
   .v2-barre, .v2-item { transition: none; }
   .v2-item:hover, .v2-item:active { transform: none; }
 }
+
+/* Mobile (moins de 768 px) : menu en tiroir, contenu en une colonne */
+@media (max-width: 767px) {
+  .v2-barre {
+    position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; width: 264px;
+    margin: 0; border-radius: 0 24px 24px 0; z-index: 1000;
+    transform: translateX(0); transition: transform 0.25s ease;
+  }
+  .v2-barre.v2-barre--reduite { width: 264px; transform: translateX(-105%); pointer-events: none; }
+  .v2-barre--reduite .v2-libelle, .v2-barre--reduite .v2-titre { display: revert; }
+
+  .v2-haut { margin: 8px; padding: 10px 12px; height: auto; flex-wrap: wrap; gap: 8px; border-radius: 18px; }
+  .v2-haut-gauche { min-width: 0; flex: 1 1 60%; gap: 8px; }
+  .v2-haut-droite { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+  .v2-titre-page { font-size: 15px; }
+  .v2-alerte, .v2-pill { font-size: 12px; padding: 6px 10px; }
+
+  .v2-zone { padding: 0; }
+  .v2-stock, .v2-assist, .v2-users { padding: 10px 10px 24px; }
+  .v2-stats-grille, .v2-stock-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .v2-stat { padding: 12px; border-radius: 16px; }
+  .v2-stat-valeur { font-size: 20px; }
+  .v2-stat-libelle { font-size: 10px; }
+
+  .v2-stock-grille { grid-template-columns: 1fr; gap: 10px; }
+  .v2-stock-entete, .v2-assist-entete, .v2-users-entete { flex-direction: column; align-items: stretch; }
+  .v2-stock-entete .v2-btn, .v2-assist-entete .v2-btn, .v2-users-entete .v2-btn,
+  .v2-user-actions .v2-btn { width: 100%; }
+  .v2-filtres { flex-direction: column; align-items: stretch; gap: 8px; }
+  .v2-filtres .v2-champ, .v2-filtres .v2-btn { width: 100%; }
+  .v2-chips-periode { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .v2-chips-periode .v2-chip { flex-shrink: 0; }
+
+  .v2-form-grille { grid-template-columns: 1fr; }
+  .v2-stock-form { padding: 12px; }
+  .v2-assist-grille { grid-template-columns: 1fr; }
+  .v2-assist-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-assist-chat { min-height: 380px; }
+  .v2-zone table { display: block; overflow-x: auto; white-space: nowrap; }
+}

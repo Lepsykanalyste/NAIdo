@@ -50,7 +50,7 @@ export default function SidebarV2({
       <div className="v2-entete">
         <div className="v2-logo">N</div>
         {ouverte && <div className="v2-marque"><strong>NAIdo</strong><span>ERP / MES</span></div>}
-        <button type="button" className="v2-bascule" onClick={onToggle} aria-label={ouverte ? 'Réduire le menu' : 'Ouvrir le menu'}>☰</button>
+        <button type="button" className="v2-bascule" onClick={onToggle} aria-label={ouverte ? 'Réduire le menu' : 'Ouvrir le menu'} data-sans-legende>☰</button>
       </div>
 
       <nav className="v2-nav">{corps}</nav>
