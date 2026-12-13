@@ -354,7 +354,8 @@
   .v2-titre-page { font-size: 15px; }
   .v2-alerte, .v2-pill { font-size: 12px; padding: 6px 10px; }
 
-  .v2-zone { padding: 0; }
+  .v2-zone { padding: 0; zoom: 0.85; }
+  .v2-haut-gauche .v2-titre-page { font-size: 14px; }
   .v2-stock, .v2-assist, .v2-users { padding: 10px 10px 24px; }
   .v2-stats-grille, .v2-stock-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .v2-stat { padding: 12px; border-radius: 16px; }
