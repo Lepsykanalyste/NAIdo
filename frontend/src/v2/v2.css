@@ -342,7 +342,6 @@
     transform: translateX(0); transition: transform 0.25s ease;
   }
   .v2-barre.v2-barre--reduite { width: 264px; transform: translateX(-105%); pointer-events: none; }
-  .v2-barre--reduite .v2-libelle, .v2-barre--reduite .v2-titre { display: revert; }
 
   .v2-haut { margin: 8px; padding: 10px 12px; height: auto; flex-wrap: wrap; gap: 8px; border-radius: 18px; }
   .v2-haut-gauche { min-width: 0; flex: 1 1 60%; gap: 8px; }
