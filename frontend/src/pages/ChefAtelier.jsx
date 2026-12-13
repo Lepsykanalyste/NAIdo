@@ -25,6 +25,7 @@ import OrdresFabricationV2 from '../v2/OrdresFabricationV2.jsx';
 import DevisV2 from '../v2/DevisV2.jsx';
 import DemandesFabricationV2 from '../v2/DemandesFabricationV2.jsx';
 import QhseV2 from '../v2/QhseV2.jsx';
+import AlertesV2 from '../v2/AlertesV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
@@ -5580,6 +5581,23 @@ function BonsCession() {
   );
 }
 
+// Module Alertes : vue V2 par défaut, gestion avancée (suggestions) en classique
+function AlertesModule({ onOuvrir }) {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <AlertesV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <Alertes onOuvrir={onOuvrir} />
+    </div>
+  );
+}
+
 // Module QHSE : vue V2 par défaut, gestion avancée (classique) pour tous les onglets
 function QHSEModule() {
   const [avance, setAvance] = useState(false);
@@ -9884,7 +9902,7 @@ function OrdresLivraison() {
       case 'ia': return interfaceV2Active() ? <AssistantV2 /> : <AssistantNAI />;
       case 'users': return <UtilisateursModule />;
       case 'import': return <ImportSage />;
-      case 'alertes': return <Alertes onOuvrir={setOngletActif} />;
+      case 'alertes': return <AlertesModule onOuvrir={setOngletActif} />;
       case 'journal': return <JournalModule admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} />;
       case 'at3flux': return <Atelier3Flux />;
       case 'dbm': return <DBM_StockAT3 />;
