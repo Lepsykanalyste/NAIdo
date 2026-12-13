@@ -20,6 +20,7 @@ import VentesV2 from '../v2/VentesV2.jsx';
 import ClientsV2 from '../v2/ClientsV2.jsx';
 import FournisseursV2 from '../v2/FournisseursV2.jsx';
 import ArticlesV2 from '../v2/ArticlesV2.jsx';
+import BonsCommandeV2 from '../v2/BonsCommandeV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -830,6 +831,23 @@ function GestionDevis() {
 // ══════════════════════════════════════════════════════════════
 // MODULE BONS DE COMMANDE
 // ══════════════════════════════════════════════════════════════
+// Module Bons de commande : vue V2 par défaut, gestion avancée (classique) pour créer et transformer
+function BCModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <BonsCommandeV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <GestionBC />
+    </div>
+  );
+}
+
 function GestionBC() {
   const { user } = useAuth();
   const [bcs, setBcs] = useState([]);
@@ -9709,7 +9727,7 @@ function OrdresLivraison() {
   const getSection = (id) => {
     switch(id) {
       case 'devis': return <GestionDevis />;
-      case 'bc': return <GestionBC />;
+      case 'bc': return <BCModule />;
       case 'df': return <DemandesFabrication />;
       case 'ol': return <OrdresLivraison />;
       case 'of': return <OrdresFabrication setOngletActif={setOngletActif} />;
