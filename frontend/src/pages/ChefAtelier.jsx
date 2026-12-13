@@ -23,6 +23,7 @@ import ArticlesV2 from '../v2/ArticlesV2.jsx';
 import BonsCommandeV2 from '../v2/BonsCommandeV2.jsx';
 import OrdresFabricationV2 from '../v2/OrdresFabricationV2.jsx';
 import DevisV2 from '../v2/DevisV2.jsx';
+import DemandesFabricationV2 from '../v2/DemandesFabricationV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -1303,6 +1304,23 @@ function MenuActionsDF({ df, isDir, user, onValider, onRefuser, onAnnuler, onMod
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Module Demandes de fabrication : vue V2 par défaut, gestion avancée (classique) pour valider ou refuser
+function DFModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <DemandesFabricationV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <DemandesFabrication />
     </div>
   );
 }
@@ -9764,7 +9782,7 @@ function OrdresLivraison() {
     switch(id) {
       case 'devis': return <DevisModule />;
       case 'bc': return <BCModule />;
-      case 'df': return <DemandesFabrication />;
+      case 'df': return <DFModule />;
       case 'ol': return <OrdresLivraison />;
       case 'of': return <OFModule setOngletActif={setOngletActif} />;
       case 'quarantaine': return <QuarantaineAT3 />;
