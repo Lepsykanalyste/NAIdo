@@ -345,6 +345,7 @@
 
   .v2-haut { margin: 8px; padding: 10px 12px; height: auto; flex-wrap: wrap; gap: 8px; border-radius: 18px; }
   .v2-haut-gauche { min-width: 0; flex: 1 1 60%; gap: 8px; }
+  .v2-haut-gauche .v2-bascule { margin-left: 0; flex-shrink: 0; }
   .v2-haut-droite { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
   .v2-titre-page { font-size: 15px; }
   .v2-alerte, .v2-pill { font-size: 12px; padding: 6px 10px; }
