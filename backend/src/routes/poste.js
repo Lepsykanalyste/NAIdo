@@ -124,7 +124,8 @@ router.get('/tous', auth, async (req, res) => {
     }
     // Ateliers actifs : indicateurs de production par atelier (ordres_fabrication.atelier_id = ateliers.code)
     const ateliers = [];
-    const liste = (await db.query(`SELECT code, libelle, type FROM ateliers WHERE actif = true ORDER BY code`)).rows;
+    // Seuls les ateliers qui fabriquent ont un bloc Production (pas Direction, RH, Achat, Vente, QHSE, Transit)
+    const liste = (await db.query(`SELECT code, libelle, type FROM ateliers WHERE actif = true AND type IN ('production','mecanique','technique') ORDER BY code`)).rows;
     for (const a of liste) {
       ateliers.push({
         poste: a.code, libelle: a.libelle, type: a.type,
