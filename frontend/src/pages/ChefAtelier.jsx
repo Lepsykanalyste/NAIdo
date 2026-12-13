@@ -28,6 +28,7 @@ import QhseV2 from '../v2/QhseV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
+import JournalV2 from '../v2/JournalV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -7915,6 +7916,23 @@ function Referentiels() {
   );
 }
 
+// Module Journal : vue V2 par défaut, journal classique à la demande
+function JournalModule({ admin }) {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <JournalV2 admin={admin} onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <JournalActivite admin={admin} embarque />
+    </div>
+  );
+}
+
 // Module KPI : vue V2 par défaut, gestion avancée (classique) pour générer les rapports
 function KPIModule() {
   const [avance, setAvance] = useState(false);
@@ -9847,7 +9865,7 @@ function OrdresLivraison() {
       case 'users': return <UtilisateursModule />;
       case 'import': return <ImportSage />;
       case 'alertes': return <Alertes onOuvrir={setOngletActif} />;
-      case 'journal': return <JournalActivite admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} embarque />;
+      case 'journal': return <JournalModule admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} />;
       case 'at3flux': return <Atelier3Flux />;
       case 'dbm': return <DBM_StockAT3 />;
       case 'stock_at3': return <ModuleStockAT3 />;

@@ -16,7 +16,7 @@ const MODULES = {
   cession: 'cession', qhse: 'QHSE', rh: 'RH', gmao: 'GMAO', parametres: 'paramètre', profil: 'profil',
   'rapports-journaliers': 'rapport journalier', ateliers: 'atelier', referentiels: 'référentiel',
 };
-function libelleAction(action) {
+export function libelleAction(action) {
   if (!action) return '—';
   if (action === 'Connexion') return 'Connexion';
   const m = /^(POST|PUT|PATCH|DELETE) \/api\/([^/?]+)(\/[^?]*)?/.exec(action);
