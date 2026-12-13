@@ -95,8 +95,14 @@ export function MatieresPremieresV2({ onAvance }) {
       </div>
       <div className="v2-stock-grille">
         {filtres.map(a => (
-          <article key={a.id} className="v2-stock-carte">
-            <div className="v2-stock-carte-tete"><strong>{a.code || '—'}</strong>{a.famille_libelle && <small style={{ marginLeft: 'auto', color: '#586a7e' }}>{a.famille_libelle}</small>}</div>
+          <article key={a.id} className="v2-stock-carte" style={{ boxShadow: 'inset 6px 0 0 #b45309, 0 2px 10px #223a5312' }}>
+            <div className="v2-stock-carte-tete">
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 10, background: '#fef3c7', display: 'grid', placeItems: 'center', fontSize: 18 }}>🧱</span>
+                <strong>{a.code || '—'}</strong>
+              </div>
+              <span className="v2-pill" style={{ background: '#fef3c7', color: '#b45309', borderColor: '#b45309' }}>Matière première</span>
+            </div>
             <p style={{ margin: '6px 0 0', fontSize: 13, color: '#17415d' }}>{a.designation || '—'}</p>
           </article>
         ))}
