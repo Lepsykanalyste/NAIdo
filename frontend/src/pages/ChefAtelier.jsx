@@ -19,6 +19,7 @@ import StockV2 from '../v2/StockV2.jsx';
 import VentesV2 from '../v2/VentesV2.jsx';
 import ClientsV2 from '../v2/ClientsV2.jsx';
 import FournisseursV2 from '../v2/FournisseursV2.jsx';
+import ArticlesV2 from '../v2/ArticlesV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -3892,6 +3893,23 @@ function ListeMultiple({ label, valeur, onChange, options, aide }) {
 }
 
 const COULEURS_ARTICLE = ['Naturel', 'Blanc', 'Noir', 'Bleu', 'Rouge', 'Vert', 'Jaune', 'Gris', 'Transparent', 'Imprimé multicolore'];
+
+// Module Articles : vue V2 par défaut (liste), gestion avancée (classique) pour créer ou modifier
+function ArticlesModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <ArticlesV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <Articles />
+    </div>
+  );
+}
 
 function Articles({ typeFixe = null } = {}) {
   const [articles, setArticles] = useState([]);
@@ -9700,7 +9718,7 @@ function OrdresLivraison() {
       case 'production': return <SuiviProduction />;
       case 'planning': return <PlanningMachines />;
       case 'rapportjour': return <RapportsJournaliers />;
-      case 'articles': return <Articles />;
+      case 'articles': return <ArticlesModule />;
       case 'matieres': return <MatieresPremières />;
       case 'stock': return <StockModule />;
       case 'clients': return <ClientsModule />;
