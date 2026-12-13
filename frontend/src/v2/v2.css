@@ -34,7 +34,7 @@
   background: rgba(255, 255, 255, 0.08); color: #e8f7ff; cursor: pointer;
 }
 
-.v2-nav { flex: 1; overflow-y: auto; padding: 4px 2px; scrollbar-width: thin; }
+.v2-nav { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 2px; scrollbar-width: thin; }
 .v2-section { margin-bottom: 6px; }
 .v2-titre {
   padding: 12px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
@@ -337,7 +337,7 @@
 /* Mobile (moins de 768 px) : menu en tiroir, contenu en une colonne */
 @media (max-width: 767px) {
   .v2-barre {
-    position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; width: 264px;
+    position: fixed; top: 0; left: 0; bottom: 0; height: auto; width: 264px; min-height: 0;
     margin: 0; border-radius: 0 24px 24px 0; z-index: 1000;
     transform: translateX(0); transition: transform 0.25s ease;
   }

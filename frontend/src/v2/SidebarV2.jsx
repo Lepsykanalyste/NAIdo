@@ -12,7 +12,7 @@ export default function SidebarV2({
   // Les styles sont donnés en ligne pour ne dépendre ni de l'ordre des feuilles de style ni de la transformation.
   if (mobile && !ouverte) return null;
   const styleMobile = mobile ? {
-    position: 'fixed', top: 0, left: 0, bottom: 0, height: '100vh', width: 264, margin: 0,
+    position: 'fixed', top: 0, left: 0, bottom: 0, height: 'auto', width: 264, margin: 0,
     borderRadius: '0 24px 24px 0', zIndex: 1000, transform: 'none',
   } : undefined;
   const bouton = (item) => {
