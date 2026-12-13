@@ -5,18 +5,25 @@ import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tool
 // Courbes du tableau de bord « 2 en 1 » : chaque carte affiche la valeur du dernier jour
 // et sa courbe. Un clic (ou Entrée) agrandit la courbe ; un second clic la réduit.
 
+// ecran : identifiant de l'écran ouvert par le bouton « Ouvrir le module » (même événement que le reste du tableau de bord).
 const DEFINITIONS = [
-  { id: 'trs', titre: 'TRS moyen', unite: ' %', type: 'ligne', k: 'trs', n: 'TRS', c: '#087eaf' },
-  { id: 'rebut', titre: 'Taux de rebut', unite: ' %', type: 'ligne', k: 'rebut', n: 'Rebut', c: '#dc2626' },
-  { id: 'net', titre: 'Production nette', unite: ' kg', type: 'barre', k: 'net', n: 'Net (kg)', c: '#15803d' },
-  { id: 'dechets', titre: 'Déchets', unite: ' kg', type: 'barre', k: 'dechets', n: 'Déchets (kg)', c: '#d97706' },
-  { id: 'nc', titre: 'Non-conformités', unite: '', type: 'barre', k: 'nc', n: 'Non-conformités', c: '#dc2626' },
-  { id: 'dep', titre: 'Dépenses d\'achat', unite: ' FCFA', type: 'barre', k: 'depenses', n: 'Dépenses (FCFA)', c: '#6d28d9' },
-  { id: 'ofc', titre: 'OF en cours', unite: '', type: 'ligne', k: 'ofCours', n: 'OF en cours', c: '#15803d' },
-  { id: 'ofr', titre: 'OF en retard', unite: '', type: 'ligne', k: 'ofRetard', n: 'OF en retard', c: '#dc2626' },
-  { id: 'pannes', titre: 'Pannes', unite: '', type: 'barre', k: 'pannes', n: 'Pannes', c: '#b45309' },
-  { id: 'stock', titre: 'Articles sous stock mini', unite: '', type: 'ligne', k: 'stockMini', n: 'Sous stock mini', c: '#d97706' },
+  { id: 'trs', titre: 'TRS moyen', unite: ' %', type: 'ligne', k: 'trs', n: 'TRS', c: '#087eaf', ecran: 'production', module: 'Suivi production' },
+  { id: 'rebut', titre: 'Taux de rebut', unite: ' %', type: 'ligne', k: 'rebut', n: 'Rebut', c: '#dc2626', ecran: 'production', module: 'Suivi production' },
+  { id: 'net', titre: 'Production nette', unite: ' kg', type: 'barre', k: 'net', n: 'Net (kg)', c: '#15803d', ecran: 'production', module: 'Suivi production' },
+  { id: 'dechets', titre: 'Déchets', unite: ' kg', type: 'barre', k: 'dechets', n: 'Déchets (kg)', c: '#d97706', ecran: 'production', module: 'Suivi production' },
+  { id: 'nc', titre: 'Non-conformités', unite: '', type: 'barre', k: 'nc', n: 'Non-conformités', c: '#dc2626', ecran: 'nc', module: 'Non-conformités' },
+  { id: 'dep', titre: 'Dépenses d\'achat', unite: ' FCFA', type: 'barre', k: 'depenses', n: 'Dépenses (FCFA)', c: '#6d28d9', ecran: 'achat', module: 'Commandes d\'achat' },
+  { id: 'ofc', titre: 'OF en cours', unite: '', type: 'ligne', k: 'ofCours', n: 'OF en cours', c: '#15803d', ecran: 'production', module: 'Suivi production' },
+  { id: 'ofr', titre: 'OF en retard', unite: '', type: 'ligne', k: 'ofRetard', n: 'OF en retard', c: '#dc2626', ecran: 'production', module: 'Suivi production' },
+  { id: 'pannes', titre: 'Pannes', unite: '', type: 'barre', k: 'pannes', n: 'Pannes', c: '#b45309', ecran: 'gmao', module: 'GMAO / Maintenance' },
+  { id: 'stock', titre: 'Articles sous stock mini', unite: '', type: 'ligne', k: 'stockMini', n: 'Sous stock mini', c: '#d97706', ecran: 'stock', module: 'Stock' },
 ];
+
+// Même mécanisme que le reste du tableau de bord : demande au menu d'ouvrir l'écran.
+const ouvrirModule = (e, id) => {
+  e.stopPropagation();
+  window.dispatchEvent(new CustomEvent('naido:ouvrir', { detail: id }));
+};
 
 const fmt = (v) => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
@@ -112,8 +119,18 @@ export default function CourbesV2({ jours = 30 }) {
                 )}
               </ResponsiveContainer>
             </div>
-            <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 4 }}>
-              {estOuverte ? 'Cliquer pour réduire' : 'Cliquer pour agrandir'}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 4 }}>
+              <span style={{ fontSize: 11, color: '#9ca3af' }}>
+                {estOuverte ? 'Cliquer pour réduire' : 'Cliquer pour agrandir'}
+              </span>
+              <button
+                type="button"
+                className="v2-btn"
+                onClick={(e) => ouvrirModule(e, d.ecran)}
+                style={{ fontSize: 12, padding: '4px 10px' }}
+              >
+                Ouvrir : {d.module} →
+              </button>
             </div>
           </div>
         );
