@@ -27,6 +27,7 @@ import DemandesFabricationV2 from '../v2/DemandesFabricationV2.jsx';
 import QhseV2 from '../v2/QhseV2.jsx';
 import AlertesV2 from '../v2/AlertesV2.jsx';
 import OrdresLivraisonV2 from '../v2/OrdresLivraisonV2.jsx';
+import BonsCessionV2 from '../v2/BonsCessionV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
@@ -5616,6 +5617,23 @@ function OrdresLivraisonModule() {
   );
 }
 
+// Module Bons de cession : vue V2 par défaut (lecture), création et validation en classique
+function BonsCessionModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <BonsCessionV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <BonsCession />
+    </div>
+  );
+}
+
 // Module QHSE : vue V2 par défaut, gestion avancée (classique) pour tous les onglets
 function QHSEModule() {
   const [avance, setAvance] = useState(false);
@@ -9911,7 +9929,7 @@ function OrdresLivraison() {
       case 'achat': return <AchatsV2 />;
       case 'articles_divers': return <Articles typeFixe="article_divers" />;
       case 'demandes_achat': return <DemandesAchatAtelier />;
-      case 'cession': return <BonsCession />;
+      case 'cession': return <BonsCessionModule />;
       case 'qhse': return <QHSEModule />;
       case 'rh': return <RHModule />;
       case 'gmao': return <GMAOModule />;
