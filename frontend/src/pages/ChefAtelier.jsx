@@ -27,6 +27,7 @@ import DemandesFabricationV2 from '../v2/DemandesFabricationV2.jsx';
 import QhseV2 from '../v2/QhseV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
+import KpiV2 from '../v2/KpiV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -7914,6 +7915,23 @@ function Referentiels() {
   );
 }
 
+// Module KPI : vue V2 par défaut, gestion avancée (classique) pour générer les rapports
+function KPIModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <KpiV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <KPIRapports />
+    </div>
+  );
+}
+
 function KPIRapports() {
   const { effets } = useMotion();
   const perms = usePerms();
@@ -9823,7 +9841,7 @@ function OrdresLivraison() {
       case 'qhse': return <QHSEModule />;
       case 'rh': return <RHModule />;
       case 'gmao': return <GMAOModule />;
-      case 'kpi': return <KPIRapports />;
+      case 'kpi': return <KPIModule />;
       case 'parametres': return <ParametresSysteme />;
       case 'ia': return interfaceV2Active() ? <AssistantV2 /> : <AssistantNAI />;
       case 'users': return <UtilisateursModule />;
