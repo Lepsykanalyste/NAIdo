@@ -334,6 +334,9 @@
   .v2-item:hover, .v2-item:active { transform: none; }
 }
 
+/* Hauteur de l'écran utile : 100dvh exclut la barre du navigateur mobile (sinon le bas est coupé) */
+.v2-racine { height: 100vh; height: 100dvh; }
+
 /* Mobile (moins de 768 px) : menu en tiroir, contenu en une colonne */
 @media (max-width: 767px) {
   .v2-barre {

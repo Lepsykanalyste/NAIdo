@@ -9902,7 +9902,7 @@ function OrdresLivraison() {
 
   return (
     <PermissionsContext.Provider value={perms}>
-    <div style={{ display:'flex', height:'100vh', fontFamily:'system-ui,sans-serif', background:'#f8fafc' }}>
+    <div className="v2-racine" style={{ display:'flex', fontFamily:'system-ui,sans-serif', background:'#f8fafc' }}>
 
       {/* ── SIDEBAR ── */}
       {mobile && sidebarOuverte && <div onClick={() => setSidebarOuverte(false)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.4)', zIndex:999 }} />}
