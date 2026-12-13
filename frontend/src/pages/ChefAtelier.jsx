@@ -28,6 +28,7 @@ import QhseV2 from '../v2/QhseV2.jsx';
 import AlertesV2 from '../v2/AlertesV2.jsx';
 import OrdresLivraisonV2 from '../v2/OrdresLivraisonV2.jsx';
 import BonsCessionV2 from '../v2/BonsCessionV2.jsx';
+import { StockMPV2, StockAT3V2, DbmV2 } from '../v2/StocksMagasinV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
@@ -5617,6 +5618,23 @@ function OrdresLivraisonModule() {
   );
 }
 
+// Modèle commun : vue V2 par défaut, écran classique accessible via « Gestion avancée »
+function ModuleV2({ Vue, Classique }) {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <Vue onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <Classique />
+    </div>
+  );
+}
+
 // Module Bons de cession : vue V2 par défaut (lecture), création et validation en classique
 function BonsCessionModule() {
   const [avance, setAvance] = useState(false);
@@ -9941,9 +9959,9 @@ function OrdresLivraison() {
       case 'alertes': return <AlertesModule onOuvrir={setOngletActif} />;
       case 'journal': return <JournalModule admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} />;
       case 'at3flux': return <Atelier3Flux />;
-      case 'dbm': return <DBM_StockAT3 />;
-      case 'stock_at3': return <ModuleStockAT3 />;
-      case 'stock_mp': return <ModuleStockMP />;
+      case 'dbm': return <ModuleV2 Vue={DbmV2} Classique={DBM_StockAT3} />;
+      case 'stock_at3': return <ModuleV2 Vue={StockAT3V2} Classique={ModuleStockAT3} />;
+      case 'stock_mp': return <ModuleV2 Vue={StockMPV2} Classique={ModuleStockMP} />;
       case 'ronde': return <RondeChef />;
       case 'nc': return <NonConformite />;
       case 'cession_ctrl': return <ControleAvantCession />;
