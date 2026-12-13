@@ -150,7 +150,7 @@ const ICONS = {
 };
 
 // Chaque entrée de menu a son propre symbole (clé = id du menu), sinon l'icône de sa famille
-const iconeItem = (item) => ICONS[item.id] || iconeItem(item);
+const iconeItem = (item) => ICONS[item.id] || ICONS[item.icon];
 
 const MENU = [
   { id:'dashboard',   label:'Tableau de bord',    icon:'dashboard',   color:'#14532d' },
