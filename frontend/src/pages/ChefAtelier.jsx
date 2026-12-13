@@ -30,6 +30,7 @@ import OrdresLivraisonV2 from '../v2/OrdresLivraisonV2.jsx';
 import BonsCessionV2 from '../v2/BonsCessionV2.jsx';
 import { StockMPV2, StockAT3V2, DbmV2 } from '../v2/StocksMagasinV2.jsx';
 import { QuarantaineV2, MatieresPremieresV2 } from '../v2/QuarantaineMPV2.jsx';
+import { NonConformitesV2, RondesV2, ControleCessionV2 } from '../v2/QualiteV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
@@ -9963,9 +9964,9 @@ function OrdresLivraison() {
       case 'dbm': return <ModuleV2 Vue={DbmV2} Classique={DBM_StockAT3} />;
       case 'stock_at3': return <ModuleV2 Vue={StockAT3V2} Classique={ModuleStockAT3} />;
       case 'stock_mp': return <ModuleV2 Vue={StockMPV2} Classique={ModuleStockMP} />;
-      case 'ronde': return <RondeChef />;
-      case 'nc': return <NonConformite />;
-      case 'cession_ctrl': return <ControleAvantCession />;
+      case 'ronde': return <ModuleV2 Vue={RondesV2} Classique={RondeChef} />;
+      case 'nc': return <ModuleV2 Vue={NonConformitesV2} Classique={NonConformite} />;
+      case 'cession_ctrl': return <ModuleV2 Vue={ControleCessionV2} Classique={ControleAvantCession} />;
       case 'referentiels': return <ReferentielsModule />;
       default: return <Dashboard />;
     }
