@@ -106,6 +106,26 @@
 .v2-pill:hover { box-shadow: 0 6px 14px -8px rgba(8, 126, 175, 0.6); transform: translateY(-1px); }
 .v2-pill--accent { background: #087eaf; border-color: #087eaf; color: #fff; }
 
+/* Tableau de bord Direction V2 : graphiques et indicateurs */
+.v2-stats-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.v2-stat-aide { font-size: 11px; color: #586a7e; margin-top: 2px; }
+.v2-ligne-2 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.v2-pleine { grid-column: 1 / -1; }
+.v2-bloc-entete small { display: block; font-size: 11px; color: #586a7e; margin-top: 2px; }
+.v2-graph-court { position: relative; }
+.v2-centre-anneau {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 800; color: #10283e; pointer-events: none;
+}
+.v2-centre-anneau small { font-size: 11px; font-weight: 600; color: #586a7e; }
+.v2-legende { list-style: none; margin: 8px 0 0; padding: 0; }
+.v2-legende li { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; color: #17415d; }
+.v2-legende i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.v2-legende span { flex: 1; }
+.v2-legende b { font-variant-numeric: tabular-nums; }
+.v2-historique-vide p { font-size: 13px; color: #586a7e; margin: 6px 0; }
+.v2-historique-vide { padding: 18px; border: 1px dashed #c6d6e3; border-radius: 16px; background: #f8fbfd; }
+
 /* Contenu V2 : tableau de bord et modules */
 .v2-dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; padding: 16px 20px 28px; }
 .v2-bloc {

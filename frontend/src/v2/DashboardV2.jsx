@@ -1,15 +1,28 @@
-// NAIdo V2 — tableau de bord Direction. Mêmes données que l'ancien (réponse de
-// /direction/tableau-de-bord), mêmes actions (approuver / refuser une exception FIFO).
-// Aucun calcul métier ici : on ne fait que présenter les chiffres reçus du serveur.
+// NAIdo V2 — tableau de bord Direction / Administration.
+// Données : réponse de /direction/tableau-de-bord uniquement (aucune valeur inventée).
+// Les courbes d'évolution demandent un historique que le serveur ne fournit pas encore :
+// elles sont signalées comme indisponibles tant que la route d'historique n'est pas validée.
+import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, RadialBarChart, RadialBar } from 'recharts';
 import { AnimatedCounter } from '../motion/components/Donnees.jsx';
 
 const fcfa = n => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
+const PALETTE = ['#087eaf', '#8bd6ff', '#7c3aed', '#f59e0b', '#15803d', '#dc2626', '#0f766e', '#1e40af'];
 
-function Stat({ libelle, valeur, alerte }) {
+function Carte({ titre, sous, children, className = '' }) {
   return (
-    <div className={'v2-stat' + (alerte ? ' v2-stat--alerte' : '')}>
+    <section className={'v2-bloc ' + className}>
+      <header className="v2-bloc-entete"><div><h2>{titre}</h2>{sous && <small>{sous}</small>}</div></header>
+      {children}
+    </section>
+  );
+}
+
+function Indicateur({ libelle, valeur, couleur, alerte, aide }) {
+  return (
+    <div className={'v2-stat' + (alerte ? ' v2-stat--alerte' : '')} style={{ borderTopColor: couleur }}>
       <div className="v2-stat-libelle">{libelle}</div>
       <div className="v2-stat-valeur">{typeof valeur === 'number' ? <AnimatedCounter valeur={valeur} /> : valeur}</div>
+      {aide && <div className="v2-stat-aide">{aide}</div>}
     </div>
   );
 }
@@ -20,37 +33,107 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
 
   const cm = d.ce_qui_marche;
   const at = d.a_traiter;
-  const postes = d.argent.depenses_mois_par_poste || [];
-  const maxPoste = Math.max(1, ...postes.map(p => Number(p.montant) || 0));
+  const of = Number(cm.of_en_cours) || 0;
+  const retard = Number(cm.of_en_retard) || 0;
+  const aLHeure = of > 0 ? Math.round(((of - retard) / of) * 100) : null;
+  const rebut = Number(cm.taux_rebut_mois_pct) || 0;
+  const postes = (d.argent.depenses_mois_par_poste || []).map(p => ({ ...p, montant: Number(p.montant) || 0 }));
+  const totalPostes = postes.reduce((s, p) => s + p.montant, 0);
+  const sousStock = Number(cm.articles_sous_stock_mini) || 0;
 
   return (
     <div className="v2-dash">
-      <section className="v2-bloc">
-        <header className="v2-bloc-entete">
-          <h2>Vue d'ensemble</h2>
-          <span>{cm.of_en_retard ? `${cm.of_en_retard} OF en retard` : 'Aucun OF en retard'}</span>
-        </header>
-        <div className="v2-stats">
-          <Stat libelle="OF en cours" valeur={Number(cm.of_en_cours) || 0} />
-          <Stat libelle="OF en retard" valeur={Number(cm.of_en_retard) || 0} alerte={Number(cm.of_en_retard) > 0} />
-          <Stat libelle="Taux de rebut du mois" valeur={`${cm.taux_rebut_mois_pct} %`} />
-          <Stat libelle="Articles sous le stock mini" valeur={Number(cm.articles_sous_stock_mini) || 0} alerte={Number(cm.articles_sous_stock_mini) > 0} />
-        </div>
-      </section>
+      {/* Indicateurs précis */}
+      <div className="v2-stats-grille">
+        <Indicateur libelle="OF en cours" valeur={of} couleur="#087eaf" />
+        <Indicateur libelle="OF en retard" valeur={retard} couleur="#dc2626" alerte={retard > 0} />
+        <Indicateur libelle="Taux de rebut du mois" valeur={`${rebut} %`} couleur="#7c3aed" />
+        <Indicateur libelle="Articles sous stock mini" valeur={sousStock} couleur="#f59e0b" alerte={sousStock > 0} />
+        <Indicateur libelle="Bons à valider" valeur={Number(at.bons_a_valider) || 0} couleur="#dc2626" aide={fcfa(at.montant_bons_a_valider)} alerte={Number(at.bons_a_valider) > 0} />
+        <Indicateur libelle="Demandes d'achat" valeur={Number(at.demandes_en_attente) || 0} couleur="#f59e0b" aide="en attente" />
+        <Indicateur libelle="Non-conformités" valeur={Number(at.non_conformites_ouvertes) || 0} couleur="#f59e0b" aide="ouvertes" />
+        <Indicateur libelle="Pannes" valeur={Number(at.pannes_non_reglees) || 0} couleur="#dc2626" aide="non réglées" alerte={Number(at.pannes_non_reglees) > 0} />
+      </div>
 
-      <section className="v2-bloc">
-        <header className="v2-bloc-entete"><h2>À traiter</h2></header>
-        <ul className="v2-liste">
-          <li><span>Bons à valider</span><small>{fcfa(at.montant_bons_a_valider)}</small><b>{at.bons_a_valider}</b></li>
-          <li><span>Demandes d'achat en attente</span><b>{at.demandes_en_attente}</b></li>
-          <li><span>Non-conformités ouvertes</span><b>{at.non_conformites_ouvertes}</b></li>
-          <li><span>Pannes non réglées</span><b>{at.pannes_non_reglees}</b></li>
-        </ul>
-      </section>
+      <div className="v2-ligne-2">
+        <Carte titre="Situation des OF" sous="Part des OF livrés dans les délais">
+          <div className="v2-graph-court">
+            <ResponsiveContainer width="100%" height={200}>
+              <PieChart>
+                <Pie data={[{ n: 'À l’heure', v: aLHeure === null ? 0 : aLHeure }, { n: 'En retard', v: aLHeure === null ? 100 : 100 - aLHeure }]}
+                  dataKey="v" innerRadius={62} outerRadius={86} startAngle={90} endAngle={-270} stroke="none">
+                  <Cell fill="#087eaf" /><Cell fill="#e6eef5" />
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="v2-centre-anneau">{aLHeure === null ? '—' : `${aLHeure} %`}<small>à l’heure</small></div>
+          </div>
+        </Carte>
+
+        <Carte titre="Taux de rebut du mois" sous="Valeur exacte, sans seuil inventé">
+          <div className="v2-graph-court">
+            <ResponsiveContainer width="100%" height={200}>
+              <RadialBarChart innerRadius="70%" outerRadius="100%" data={[{ n: 'Rebut', v: Math.min(rebut, 100) }]} startAngle={90} endAngle={-270}>
+                <RadialBar dataKey="v" fill="#7c3aed" background={{ fill: '#ede9fe' }} cornerRadius={12} />
+              </RadialBarChart>
+            </ResponsiveContainer>
+            <div className="v2-centre-anneau">{rebut} %<small>rebut</small></div>
+          </div>
+        </Carte>
+
+        <Carte titre="Dépenses validées ce mois" sous={fcfa(d.argent.total_depenses_mois)}>
+          {postes.length === 0
+            ? <p className="v2-msg">Aucune dépense validée ce mois.</p>
+            : <ResponsiveContainer width="100%" height={Math.max(180, postes.length * 40)}>
+                <BarChart data={postes} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <XAxis type="number" hide />
+                  <YAxis type="category" dataKey="poste" width={130} tick={{ fontSize: 12, fill: '#17415d' }} axisLine={false} tickLine={false} />
+                  <Tooltip formatter={(v) => fcfa(v)} cursor={{ fill: '#eef6fb' }} />
+                  <Bar dataKey="montant" radius={[0, 8, 8, 0]}>
+                    {postes.map((p, i) => <Cell key={p.poste} fill={PALETTE[i % PALETTE.length]} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>}
+        </Carte>
+      </div>
+
+      <div className="v2-ligne-2">
+        <Carte titre="Répartition des dépenses" sous="Part de chaque poste dans le total">
+          {postes.length === 0 ? <p className="v2-msg">Aucune dépense validée.</p> : (
+            <div className="v2-graph-court">
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={postes} dataKey="montant" nameKey="poste" innerRadius={55} outerRadius={90} paddingAngle={2} stroke="none">
+                    {postes.map((p, i) => <Cell key={p.poste} fill={PALETTE[i % PALETTE.length]} />)}
+                  </Pie>
+                  <Tooltip formatter={(v) => fcfa(v)} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          <ul className="v2-legende">
+            {postes.map((p, i) => (
+              <li key={p.poste}><i style={{ background: PALETTE[i % PALETTE.length] }} /><span>{p.poste}</span><b>{totalPostes ? Math.round((p.montant / totalPostes) * 100) : 0} %</b></li>
+            ))}
+          </ul>
+        </Carte>
+
+        <Carte titre="Bons en attente de validation" sous={`${at.bons_liste.length} affiché(s)`}>
+          {at.bons_liste.length === 0 ? <p className="v2-msg">Aucun bon en attente.</p> : (
+            <ul className="v2-liste">
+              {at.bons_liste.map(b => (
+                <li key={b.id}>
+                  <span>{b.fournisseur || '—'} · {b.numero_of ? `OF ${b.numero_of}` : (b.libelle_frais || '—')}</span>
+                  <b>{fcfa(b.montant_ttc)}</b>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Carte>
+      </div>
 
       {exceptions.length > 0 && (
-        <section className="v2-bloc">
-          <header className="v2-bloc-entete"><h2>Exceptions FIFO à approuver</h2></header>
+        <Carte titre="Exceptions FIFO à approuver" sous={`${exceptions.length} en attente`}>
           <ul className="v2-liste">
             {exceptions.map(x => (
               <li key={x.id}>
@@ -62,36 +145,15 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
               </li>
             ))}
           </ul>
-        </section>
+        </Carte>
       )}
 
-      {at.bons_liste.length > 0 && (
-        <section className="v2-bloc">
-          <header className="v2-bloc-entete"><h2>Bons en attente de votre validation</h2></header>
-          <ul className="v2-liste">
-            {at.bons_liste.map(b => (
-              <li key={b.id}>
-                <span>{b.fournisseur || '—'} · {b.numero_of ? `OF ${b.numero_of}` : (b.libelle_frais || '—')}</span>
-                <b>{fcfa(b.montant_ttc)}</b>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="v2-bloc">
-        <header className="v2-bloc-entete">
-          <h2>Dépenses du mois</h2>
-          <span>{fcfa(d.argent.total_depenses_mois)}</span>
-        </header>
-        {postes.length === 0 && <p className="v2-msg">Aucune dépense validée ce mois.</p>}
-        {postes.map(p => (
-          <div key={p.poste} className="v2-barre-poste">
-            <div><span>{p.poste}</span><small>{fcfa(p.montant)} · {p.n}</small></div>
-            <div className="v2-piste"><div className="v2-remplissage" style={{ width: `${((Number(p.montant) || 0) / maxPoste) * 100}%` }} /></div>
-          </div>
-        ))}
-      </section>
+      <Carte titre="Évolutions dans le temps" sous="Courbes par jour et par mois" className="v2-pleine">
+        <div className="v2-historique-vide">
+          <p>Les courbes (OF en cours et en retard, rebut, stock minimum, pannes, non-conformités, dépenses par poste) demandent un historique journalier.</p>
+          <p>Le serveur ne fournit pas encore cet historique. Pour l'activer, il faut une route en lecture seule qui renvoie les séries par jour, à valider avant ajout côté backend. Aucune courbe n'est affichée tant qu'elle n'est pas alimentée par de vraies données.</p>
+        </div>
+      </Carte>
     </div>
   );
 }
