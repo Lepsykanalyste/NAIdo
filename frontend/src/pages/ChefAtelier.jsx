@@ -12,6 +12,9 @@ import { changerVueAnime } from '../motion/transitions.js';
 import { AnimatedPage } from '../motion/components/index.jsx';
 import SidebarV2 from '../v2/SidebarV2.jsx';
 import HeaderV2 from '../v2/HeaderV2.jsx';
+import DashboardV2 from '../v2/DashboardV2.jsx';
+// Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
+const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
 import { AnimatedCard } from '../motion/components/index.jsx';
