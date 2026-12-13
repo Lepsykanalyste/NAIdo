@@ -36,19 +36,31 @@ function Indicateur({ libelle, valeur, couleur, alerte, aide }) {
 }
 
 function Postes({ donnees, erreur }) {
+  const [choisi, setChoisi] = useState(null);
   if (erreur) return <p className="v2-msg v2-msg--erreur">Indicateurs des postes indisponibles.</p>;
   if (!donnees) return <p className="v2-msg">Chargement des postes…</p>;
   const tous = [
     ...donnees.postes.map(p => ({ cle: p.poste, titre: LIBELLES_POSTE[p.poste] || p.poste, blocs: p.blocs })),
     ...(donnees.ateliers || []).map(a => ({ cle: 'atelier-' + a.poste, titre: a.libelle, blocs: a.blocs })),
   ];
+  const actif = tous.find(p => p.cle === choisi);
   return (
-    <div className="v2-postes">
-      {tous.map(p => (
-        <section key={p.cle} className="v2-bloc v2-poste">
-          <header className="v2-bloc-entete"><div><h2>{p.titre}</h2></div></header>
-          {p.blocs.length === 0 && <p className="v2-msg">Aucun indicateur disponible pour ce poste.</p>}
-          {p.blocs.map(b => (
+    <div>
+      <div className="v2-chips" role="tablist" aria-label="Postes">
+        {tous.map(p => (
+          <button key={p.cle} type="button" role="tab" aria-selected={choisi === p.cle}
+            className={'v2-chip' + (choisi === p.cle ? ' v2-chip--actif' : '')}
+            onClick={() => setChoisi(choisi === p.cle ? null : p.cle)}>
+            {p.titre}
+          </button>
+        ))}
+      </div>
+      {!actif && <p className="v2-msg v2-chips-aide">Cliquez sur un poste pour voir ses indicateurs.</p>}
+      {actif && (
+        <section className="v2-bloc v2-poste v2-poste--ouvert">
+          <header className="v2-bloc-entete"><div><h2>{actif.titre}</h2></div></header>
+          {actif.blocs.length === 0 && <p className="v2-msg">Aucun indicateur disponible pour ce poste.</p>}
+          {actif.blocs.map(b => (
             <div key={b.titre} className="v2-poste-bloc">
               <div className="v2-poste-titre">{b.titre}</div>
               <ul className="v2-liste">
@@ -62,7 +74,7 @@ function Postes({ donnees, erreur }) {
             </div>
           ))}
         </section>
-      ))}
+      )}
     </div>
   );
 }

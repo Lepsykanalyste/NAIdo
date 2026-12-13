@@ -137,6 +137,15 @@
 .v2-etape-detail { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid #e1e7ee; }
 .v2-etape-detail li { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: #586a7e; padding: 2px 0; }
 .v2-etape-detail b { color: #10283e; font-variant-numeric: tabular-nums; }
+.v2-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.v2-chip {
+  padding: 7px 14px; border: 1px solid #d5e3ee; border-radius: 999px; background: #fff; color: #17415d;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.46, 0.5, 1);
+}
+.v2-chip:hover { background: #eef6fb; transform: translateY(-1px); }
+.v2-chip--actif { background: #087eaf; border-color: #087eaf; color: #fff; }
+.v2-chips-aide { margin: 0; }
+.v2-poste--ouvert { margin-top: 4px; }
 .v2-fleche { position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: #8bd6ff; font-weight: 800; }
 .v2-postes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .v2-poste { padding: 14px; }

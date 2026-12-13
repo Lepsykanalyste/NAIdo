@@ -3268,6 +3268,9 @@ function Dashboard() {
   const trsColor = (v) => v>=85?'#15803d':v>=70?'#d97706':'#dc2626';
   const trsLabel = (v) => v>=85?'Excellent':v>=70?'Acceptable':'Critique';
 
+  // V2 : la direction voit uniquement son tableau de bord V2 (sans barre de postes ni bloc OF classique)
+  if (interfaceV2Active() && ['super_admin','directeur'].includes(user?.role||'')) return <DashboardDirectionV2 />;
+
   return (
     <div className="naido-cascade">
       {['directeur','super_admin'].includes(user?.role||'') && <Section titre="🏭 Ordres de fabrication" badge={ofs.length}><TableauOF /></Section>}
