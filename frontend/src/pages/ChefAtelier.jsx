@@ -10,6 +10,7 @@ import { useMotion } from '../motion/MotionProvider.jsx';
 import { themeResolu } from '../motion/theme.js';
 import { changerVueAnime } from '../motion/transitions.js';
 import { AnimatedPage } from '../motion/components/index.jsx';
+import SidebarV2 from '../v2/SidebarV2.jsx';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
 import { AnimatedCard } from '../motion/components/index.jsx';
@@ -9237,6 +9238,9 @@ export default function ChefAtelier() {
   };
   const navigate = useNavigate();
   const [ongletActif, setOngletActif] = useState('dashboard');
+  // Interface : « classique » (par défaut) ou « v2 » (nouvelle barre latérale), mémorisée sur ce poste
+  const [interfaceV2, setInterfaceV2] = useState(() => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2');
+  useEffect(() => { localStorage.setItem('naido_interface', interfaceV2 ? 'v2' : 'classique'); }, [interfaceV2]);
   // Mobile (moins de 768 px) : barre latérale fermée par défaut, en panneau par-dessus le contenu
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
   const [sidebarOuverte, setSidebarOuverte] = useState(() => !(typeof window !== 'undefined' && window.innerWidth < 768));
@@ -9652,7 +9656,25 @@ function OrdresLivraison() {
 
       {/* ── SIDEBAR ── */}
       {mobile && sidebarOuverte && <div onClick={() => setSidebarOuverte(false)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.4)', zIndex:999 }} />}
-      <aside style={{
+      {interfaceV2 && (() => {
+        const e = etatMenu();
+        return (
+          <SidebarV2
+            menuBase={e.base} perso={e.perso} top={e.top} groupes={e.groupes}
+            ongletActif={ongletActif}
+            onSelect={(id) => { changerVueAnime(() => setOngletActif(id), effets.transitions); if (mobile) setSidebarOuverte(false); }}
+            badgeMenu={badgeMenu}
+            renderIcon={(item) => <Icon d={ICONS[item.icon]} size={16}/>}
+            user={user} photoUrl={photoProfil}
+            onProfil={() => setProfilSection('compte')}
+            onSuggestions={() => setSugModal('mes')}
+            onLogout={handleLogout}
+            nbReponsesSugg={nbReponsesSugg}
+            ouverte={sidebarOuverte} onToggle={() => setSidebarOuverte(o => !o)}
+          />
+        );
+      })()}
+      {!interfaceV2 && <aside style={{
         width: mobile ? (sidebarOuverte ? 260 : 0) : (sidebarOuverte ? 240 : 60), flexShrink:0,
         ...(mobile ? { position:'fixed', top:0, left:0, bottom:0, zIndex:1000 } : {}),
         background:'#111827', color:'#fff',
@@ -9830,7 +9852,14 @@ function OrdresLivraison() {
             </>
           )}
         </div>
-      </aside>
+      </aside>}
+      {interfaceV2 && (
+        <>
+          {profilSection && <MonEmail section={profilSection} onClose={() => setProfilSection(null)} photo={photoProfil} onPhotoChange={setPhotoProfil} />}
+          {sugModal === 'mes' && <ModalMesSuggestions onClose={() => setSugModal(null)} />}
+          {sugModal && sugModal !== 'mes' && <ModalSuggestions mode={sugModal} onClose={() => setSugModal(null)} />}
+        </>
+      )}
 
       {/* ── CONTENU PRINCIPAL ── */}
       <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden' }}>
@@ -9843,6 +9872,10 @@ function OrdresLivraison() {
             </span>
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+            <button onClick={() => setInterfaceV2(v => !v)} title={interfaceV2 ? 'Revenir à l’interface classique' : 'Passer à la nouvelle interface V2'}
+              style={{ background:'none', border:'1px solid #e5e7eb', borderRadius:20, padding:'4px 10px', cursor:'pointer', fontSize:12, lineHeight:1, color:'#245b96', fontWeight:600 }}>
+              {interfaceV2 ? 'Interface classique' : 'Interface V2'}
+            </button>
             <button onClick={(e) => changerTheme(themeResolu(theme) === 'sombre' ? 'clair' : 'sombre', { x: e.clientX, y: e.clientY })}
               aria-label="Changer de thème clair ou sombre" title="Thème clair / sombre"
               style={{ background:'none', border:'1px solid #e5e7eb', borderRadius:20, padding:'4px 10px', cursor:'pointer', fontSize:14, lineHeight:1 }}>
