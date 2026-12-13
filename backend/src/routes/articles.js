@@ -54,7 +54,8 @@ router.get('/', auth, async (req, res) => {
         f.libelle AS famille_libelle, f.code AS famille_code,
         sf.libelle AS groupe_libelle, sf.code AS groupe_code,
         um.code AS unite_code, um.libelle AS unite_libelle,
-        COALESCE(SUM(sa.qte_disponible),0) AS stock_total
+        COALESCE(SUM(sa.qte_disponible),0) AS stock_total,
+        COUNT(*) OVER() AS total_count
       FROM articles a
       LEFT JOIN familles_articles f ON f.id=a.famille_id
       LEFT JOIN sous_familles_articles sf ON sf.id=a.sous_famille_id
@@ -64,6 +65,7 @@ router.get('/', auth, async (req, res) => {
     `;
     const params = [];
     if (exclure_mp==='true') q += ` AND a.type_article!='matiere_premiere'`;
+    if (req.query.sans_densite==='true') q += ` AND a.densite IS NULL`;
     if (req.user.role === 'commercial_at3') q += ` AND a.type_article='produit_fini'`;
     if (famille_id) { params.push(famille_id); q+=` AND a.famille_id=$${params.length}`; }
     if (type_article) { params.push(type_article); q+=` AND a.type_article=$${params.length}`; }
@@ -72,6 +74,14 @@ router.get('/', auth, async (req, res) => {
       q+=` AND (a.code ILIKE $${params.length} OR a.designation ILIKE $${params.length} OR COALESCE(a.fournisseur,'') ILIKE $${params.length})`;
     }
     q+=' GROUP BY a.id,f.libelle,f.code,sf.code,sf.libelle,um.code,um.libelle ORDER BY a.type_article,a.code';
+    // Pagination optionnelle : sans limit, la réponse reste la liste complète (comportement inchangé).
+    const limite = parseInt(req.query.limit, 10);
+    if (limite > 0) {
+      params.push(Math.min(limite, 500));
+      q += ` LIMIT $${params.length}`;
+      params.push(Math.max(parseInt(req.query.offset, 10) || 0, 0));
+      q += ` OFFSET $${params.length}`;
+    }
     const { rows } = await db.query(q, params);
     res.json(rows);
   } catch(err) { console.error('GET articles:',err.message); res.status(500).json({ error:err.message }); }
