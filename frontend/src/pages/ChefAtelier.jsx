@@ -18,6 +18,7 @@ import UtilisateursV2 from '../v2/UtilisateursV2.jsx';
 import StockV2 from '../v2/StockV2.jsx';
 import VentesV2 from '../v2/VentesV2.jsx';
 import ClientsV2 from '../v2/ClientsV2.jsx';
+import FournisseursV2 from '../v2/FournisseursV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -9704,7 +9705,7 @@ function OrdresLivraison() {
       case 'stock': return <StockModule />;
       case 'clients': return <ClientsModule />;
       case 'vente': return <VenteModule />;
-      case 'fournisseurs': return <Fournisseurs />;
+      case 'fournisseurs': return <FournisseursModule />;
       case 'achat': return <AchatsV2 />;
       case 'articles_divers': return <Articles typeFixe="article_divers" />;
       case 'demandes_achat': return <DemandesAchatAtelier />;
@@ -10144,6 +10145,23 @@ function Clients() {
 // ══════════════════════════════════════════════════════════════
 // MODULE FOURNISSEURS
 // ══════════════════════════════════════════════════════════════
+// Module Fournisseurs : vue V2 par défaut, gestion avancée (classique) à la demande
+function FournisseursModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <FournisseursV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <Fournisseurs />
+    </div>
+  );
+}
+
 function Fournisseurs() {
   const [fournisseurs, setFournisseurs] = useState([]);
   const [search, setSearch] = useState('');
