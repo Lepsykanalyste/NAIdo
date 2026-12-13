@@ -109,9 +109,11 @@ function Courbes({ jours = 30 }) {
         const nc = new Map((data.non_conformites || []).map(r => [String(r.jour).slice(0, 10), r]));
         const dep = new Map((data.depenses || []).map(r => [String(r.jour).slice(0, 10), r]));
         const of = new Map((data.of || []).map(r => [String(r.jour).slice(0, 10), r]));
-        const cles = [...new Set([...trs.keys(), ...prod.keys(), ...nc.keys(), ...dep.keys(), ...of.keys()])].sort();
+        const sm = new Map((data.stock_mini || []).map(r => [String(r.jour).slice(0, 10), r]));
+        const cles = [...new Set([...trs.keys(), ...prod.keys(), ...nc.keys(), ...dep.keys(), ...of.keys(), ...sm.keys()])].sort();
         setSerie(cles.map(j => ({
           jour: j.slice(5),
+          stockMini: sm.get(j) ? Number(sm.get(j).nb_sous_mini) : null,
           ofCours: of.get(j) ? Number(of.get(j).of_en_cours) : 0,
           ofRetard: of.get(j) ? Number(of.get(j).of_en_retard) : 0,
           pannes: of.get(j) ? Number(of.get(j).pannes) : 0,
@@ -200,6 +202,18 @@ function Courbes({ jours = 30 }) {
             <Tooltip />
             <Bar dataKey="pannes" name="Pannes" fill="#b45309" radius={[4, 4, 0, 0]} />
           </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <div style={{ height: 260 }}>
+        <p className="v2-assist-sous" style={{ margin: '0 0 6px' }}>Articles sous leur stock mini (photo quotidienne)</p>
+        <ResponsiveContainer width="100%" height="90%">
+          <LineChart data={serie}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="jour" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+            <Tooltip />
+            <Line type="monotone" dataKey="stockMini" name="Sous stock mini" stroke="#d97706" strokeWidth={2} dot connectNulls />
+          </LineChart>
         </ResponsiveContainer>
       </div>
     </div>

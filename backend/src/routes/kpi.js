@@ -147,9 +147,33 @@ router.get('/series', auth, async (req, res) => {
       ORDER BY j.jour
     `, [jours]);
 
+    // Stock minimum : une photo du jour est enregistrée à chaque consultation (table snapshots_stock_mini).
+    // Si la table n'existe pas encore (migration non appliquée), la courbe est simplement absente.
+    let stockMini = [];
+    try {
+      await db.query(`
+        INSERT INTO snapshots_stock_mini (jour, nb_sous_mini, maj_at)
+        SELECT CURRENT_DATE, COUNT(*)::int, now() FROM (
+          SELECT a.id
+          FROM articles a LEFT JOIN stock_articles sa ON sa.article_id = a.id
+          WHERE a.actif = true AND COALESCE(a.stock_mini, 0) > 0
+          GROUP BY a.id, a.stock_mini
+          HAVING COALESCE(SUM(sa.qte_disponible), 0) < a.stock_mini
+        ) sous
+        ON CONFLICT (jour) DO UPDATE SET nb_sous_mini = EXCLUDED.nb_sous_mini, maj_at = now()
+      `);
+      const s = await db.query(`
+        SELECT jour, nb_sous_mini FROM snapshots_stock_mini
+        WHERE jour >= CURRENT_DATE - ($1::int - 1) ORDER BY jour
+      `, [jours]);
+      stockMini = s.rows;
+    } catch (e) {
+      stockMini = [];
+    }
+
     res.json({
       jours, trs: trs.rows, production: prod.rows,
-      non_conformites: nc.rows, depenses: depenses.rows, of: of.rows,
+      non_conformites: nc.rows, depenses: depenses.rows, of: of.rows, stock_mini: stockMini,
     });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
