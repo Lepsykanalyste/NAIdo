@@ -111,4 +111,30 @@ router.get('/mon-tableau', auth, async (req, res) => {
   }
 });
 
+// Lecture seule, réservée à la direction : indicateurs de tous les postes + compteurs du processus
+router.get('/tous', auth, async (req, res) => {
+  if (!['super_admin', 'directeur'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Accès réservé à la direction' });
+  }
+  try {
+    const postes = [];
+    for (const [cle, fn] of Object.entries(BLOCS)) {
+      if (cle === 'operateur') continue; // indicateurs personnels : pas de sens pour la direction
+      postes.push({ poste: cle, blocs: await fn(null) });
+    }
+    const compte = async (table) => n(`SELECT COUNT(*)::int AS n FROM ${table}`);
+    const processus = [
+      { etape: 'Devis', total: await compte('devis') },
+      { etape: 'Bons de commande', total: await compte('bons_commande') },
+      { etape: 'Demandes de fabrication', total: await compte('demandes_fabrication') },
+      { etape: 'Ordres de fabrication', total: await compte('ordres_fabrication') },
+      { etape: 'Ordres de livraison', total: await compte('ordres_livraison') },
+    ];
+    res.json({ postes, processus });
+  } catch (e) {
+    console.error('[POSTE] erreur tous', e.message);
+    res.status(500).json({ error: 'Tableau des postes indisponible' });
+  }
+});
+
 module.exports = router;

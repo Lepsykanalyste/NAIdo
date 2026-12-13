@@ -126,6 +126,20 @@
 .v2-historique-vide p { font-size: 13px; color: #586a7e; margin: 6px 0; }
 .v2-historique-vide { padding: 18px; border: 1px dashed #c6d6e3; border-radius: 16px; background: #f8fbfd; }
 
+/* Processus et postes (direction) */
+.v2-processus { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.v2-etape {
+  position: relative; flex: 1 1 0; min-width: 130px; padding: 14px; border-radius: 16px;
+  background: #f4f8fb; border-top: 3px solid #087eaf;
+}
+.v2-etape-total { font-size: 26px; font-weight: 800; color: #10283e; font-variant-numeric: tabular-nums; }
+.v2-etape-libelle { font-size: 12px; color: #586a7e; font-weight: 600; margin-top: 2px; }
+.v2-fleche { position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: #8bd6ff; font-weight: 800; }
+.v2-postes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.v2-poste { padding: 14px; }
+.v2-poste-bloc { margin-top: 8px; }
+.v2-poste-titre { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #087eaf; margin-bottom: 4px; }
+
 /* Contenu V2 : tableau de bord et modules */
 .v2-dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; padding: 16px 20px 28px; }
 .v2-bloc {

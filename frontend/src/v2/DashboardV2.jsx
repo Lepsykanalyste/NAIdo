@@ -3,7 +3,15 @@
 // Les courbes d'évolution demandent un historique que le serveur ne fournit pas encore :
 // elles sont signalées comme indisponibles tant que la route d'historique n'est pas validée.
 import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, RadialBarChart, RadialBar } from 'recharts';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 import { AnimatedCounter } from '../motion/components/Donnees.jsx';
+
+const LIBELLES_POSTE = {
+  achat: 'Service Achat', magasinier_mp: 'Magasin Matières Premières', magasinier: 'Magasin Central',
+  chef_atelier: 'Chef d’atelier', regleur: 'Régleur', technicien: 'Maintenance', qualite: 'Service QHSE',
+  commercial: 'Commercial', vente: 'Service Vente', comptable: 'Comptabilité', rh: 'Ressources humaines',
+};
 
 const fcfa = n => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 const PALETTE = ['#087eaf', '#8bd6ff', '#7c3aed', '#f59e0b', '#15803d', '#dc2626', '#0f766e', '#1e40af'];
@@ -27,7 +35,57 @@ function Indicateur({ libelle, valeur, couleur, alerte, aide }) {
   );
 }
 
+function Postes({ donnees, erreur }) {
+  if (erreur) return <p className="v2-msg v2-msg--erreur">Indicateurs des postes indisponibles.</p>;
+  if (!donnees) return <p className="v2-msg">Chargement des postes…</p>;
+  return (
+    <div className="v2-postes">
+      {donnees.postes.map(p => (
+        <section key={p.poste} className="v2-bloc v2-poste">
+          <header className="v2-bloc-entete"><div><h2>{LIBELLES_POSTE[p.poste] || p.poste}</h2></div></header>
+          {p.blocs.length === 0 && <p className="v2-msg">Aucun indicateur disponible pour ce poste.</p>}
+          {p.blocs.map(b => (
+            <div key={b.titre} className="v2-poste-bloc">
+              <div className="v2-poste-titre">{b.titre}</div>
+              <ul className="v2-liste">
+                {b.indicateurs.map(i => (
+                  <li key={i.label}>
+                    <span>{i.label}</span>
+                    <b style={{ color: i.couleur }}>{i.valeur}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Processus({ donnees, erreur }) {
+  if (erreur) return <p className="v2-msg v2-msg--erreur">Processus indisponible.</p>;
+  if (!donnees) return <p className="v2-msg">Chargement du processus…</p>;
+  return (
+    <div className="v2-processus">
+      {donnees.processus.map((e, i) => (
+        <div key={e.etape} className="v2-etape">
+          <div className="v2-etape-total">{e.total}</div>
+          <div className="v2-etape-libelle">{e.etape}</div>
+          {i < donnees.processus.length - 1 && <span className="v2-fleche" aria-hidden="true">→</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function DashboardV2({ d, erreur, exceptions, decider }) {
+  const [tous, setTous] = useState(null);
+  const [erreurTous, setErreurTous] = useState(false);
+  useEffect(() => {
+    axios.get('/api/poste/tous').then(r => setTous(r.data)).catch(() => setErreurTous(true));
+  }, []);
+
   if (erreur) return <p className="v2-msg v2-msg--erreur">Tableau de bord de la direction indisponible.</p>;
   if (!d) return <p className="v2-msg">Chargement du tableau de bord…</p>;
 
@@ -147,6 +205,14 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
           </ul>
         </Carte>
       )}
+
+      <Carte titre="Processus, du devis à la livraison" sous="Nombre d'enregistrements par étape" className="v2-pleine">
+        <Processus donnees={tous} erreur={erreurTous} />
+      </Carte>
+
+      <Carte titre="Tous les postes" sous="Indicateurs réels de chaque poste" className="v2-pleine">
+        <Postes donnees={tous} erreur={erreurTous} />
+      </Carte>
 
       <Carte titre="Évolutions dans le temps" sous="Courbes par jour et par mois" className="v2-pleine">
         <div className="v2-historique-vide">
