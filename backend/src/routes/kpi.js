@@ -91,4 +91,30 @@ router.get('/rebus', auth, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// GET /api/kpi/series?jours=30 — Séries journalières en lecture seule (courbes du tableau de bord)
+router.get('/series', auth, async (req, res) => {
+  try {
+    const jours = Math.min(Math.max(parseInt(req.query.jours, 10) || 30, 1), 366);
+    const trs = await db.query(`
+      SELECT date_session::date AS jour,
+             ROUND(AVG(trs_pct),2) AS trs_moyen,
+             ROUND(AVG(taux_rebus_pct),2) AS rebus_moyen
+      FROM vue_trs
+      WHERE date_session >= CURRENT_DATE - ($1::int - 1)
+      GROUP BY date_session::date
+      ORDER BY jour
+    `, [jours]);
+    const prod = await db.query(`
+      SELECT DATE(created_at) AS jour,
+             COALESCE(SUM(poids_net_kg),0) AS poids_net_kg,
+             COALESCE(SUM(poids_dechets_kg),0) AS poids_dechets_kg
+      FROM tickets_production
+      WHERE created_at >= CURRENT_DATE - ($1::int - 1)
+      GROUP BY DATE(created_at)
+      ORDER BY jour
+    `, [jours]);
+    res.json({ jours, trs: trs.rows, production: prod.rows });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 module.exports = router;

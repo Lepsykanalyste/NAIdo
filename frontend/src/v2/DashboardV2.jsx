@@ -2,7 +2,7 @@
 // Données : réponse de /direction/tableau-de-bord uniquement (aucune valeur inventée).
 // Les courbes d'évolution demandent un historique que le serveur ne fournit pas encore :
 // elles sont signalées comme indisponibles tant que la route d'historique n'est pas validée.
-import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, RadialBarChart, RadialBar } from 'recharts';
+import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, RadialBarChart, RadialBar, LineChart, Line, CartesianGrid, Legend } from 'recharts';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { AnimatedCounter } from '../motion/components/Donnees.jsx';
@@ -92,6 +92,67 @@ function Postes({ donnees, erreur }) {
           ))}
         </section>
       )}
+    </div>
+  );
+}
+
+// Courbes journalières (lecture seule) : TRS et rebut, production nette et déchets.
+function Courbes({ jours = 30 }) {
+  const [serie, setSerie] = useState(null);
+  const [erreur, setErreur] = useState(false);
+
+  useEffect(() => {
+    axios.get('/api/kpi/series', { params: { jours } })
+      .then(({ data }) => {
+        const trs = new Map((data.trs || []).map(r => [String(r.jour).slice(0, 10), r]));
+        const prod = new Map((data.production || []).map(r => [String(r.jour).slice(0, 10), r]));
+        const cles = [...new Set([...trs.keys(), ...prod.keys()])].sort();
+        setSerie(cles.map(j => ({
+          jour: j.slice(5),
+          trs: trs.get(j) ? Number(trs.get(j).trs_moyen) : null,
+          rebut: trs.get(j) ? Number(trs.get(j).rebus_moyen) : null,
+          net: prod.get(j) ? Number(prod.get(j).poids_net_kg) : 0,
+          dechets: prod.get(j) ? Number(prod.get(j).poids_dechets_kg) : 0,
+        })));
+        setErreur(false);
+      })
+      .catch(() => setErreur(true));
+  }, [jours]);
+
+  if (erreur) return <p className="v2-msg v2-msg--erreur">Courbes indisponibles.</p>;
+  if (serie === null) return <p className="v2-msg">Chargement des courbes…</p>;
+  if (serie.length === 0) return <p className="v2-msg">Aucune donnée enregistrée sur les {jours} derniers jours.</p>;
+
+  return (
+    <div style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+      <div style={{ height: 260 }}>
+        <p className="v2-assist-sous" style={{ margin: '0 0 6px' }}>TRS moyen et rebut (%)</p>
+        <ResponsiveContainer width="100%" height="90%">
+          <LineChart data={serie}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="jour" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} unit="%" />
+            <Tooltip />
+            <Legend />
+            <Line type="monotone" dataKey="trs" name="TRS" stroke="#087eaf" strokeWidth={2} dot={false} connectNulls />
+            <Line type="monotone" dataKey="rebut" name="Rebut" stroke="#dc2626" strokeWidth={2} dot={false} connectNulls />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <div style={{ height: 260 }}>
+        <p className="v2-assist-sous" style={{ margin: '0 0 6px' }}>Production nette et déchets (kg)</p>
+        <ResponsiveContainer width="100%" height="90%">
+          <BarChart data={serie}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="jour" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} />
+            <Tooltip />
+            <Legend />
+            <Bar dataKey="net" name="Net" fill="#15803d" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="dechets" name="Déchets" fill="#d97706" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
@@ -319,10 +380,7 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
     ),
     evolutions: (
       <Carte titre="Évolutions dans le temps" sous="Courbes par jour et par mois" className="v2-pleine">
-        <div className="v2-historique-vide">
-          <p>Les courbes (OF en cours et en retard, rebut, stock minimum, pannes, non-conformités, dépenses par poste) demandent un historique journalier.</p>
-          <p>Le serveur ne fournit pas encore cet historique. Pour l'activer, il faut une route en lecture seule qui renvoie les séries par jour, à valider avant ajout côté backend. Aucune courbe n'est affichée tant qu'elle n'est pas alimentée par de vraies données.</p>
-        </div>
+        <Courbes jours={30} />
       </Carte>
     ),
   };
