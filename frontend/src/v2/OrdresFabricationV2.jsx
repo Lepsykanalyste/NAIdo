@@ -85,7 +85,7 @@ export default function OrdresFabricationV2({ onAvance }) {
                 <span>Livraison prévue : {o.date_livraison_prevue ? new Date(o.date_livraison_prevue).toLocaleDateString('fr-FR') : '—'}</span>
                 <span>Avancement : {prod.toLocaleString('fr-FR')} / {cible.toLocaleString('fr-FR')} ({pct}%)</span>
               </div>
-              <div className="v2-barre" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Avancement ${o.numero_of}`}>
+              <div className="v2-progres" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Avancement ${o.numero_of}`}>
                 <span style={{ width: `${pct}%`, background: COULEUR[o.statut] || '#087eaf' }} />
               </div>
             </article>
