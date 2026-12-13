@@ -9248,6 +9248,12 @@ export default function ChefAtelier() {
   };
   const navigate = useNavigate();
   const [ongletActif, setOngletActif] = useState('dashboard');
+  // V2 : un nombre cliqué dans le tableau de bord ouvre le module correspondant
+  useEffect(() => {
+    const ouvrir = (e) => { if (e.detail) setOngletActif(e.detail); };
+    window.addEventListener('naido:ouvrir', ouvrir);
+    return () => window.removeEventListener('naido:ouvrir', ouvrir);
+  }, []);
   // Interface : « classique » (par défaut) ou « v2 » (nouvelle barre latérale), mémorisée sur ce poste
   const [interfaceV2, setInterfaceV2] = useState(() => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2');
   useEffect(() => { localStorage.setItem('naido_interface', interfaceV2 ? 'v2' : 'classique'); }, [interfaceV2]);

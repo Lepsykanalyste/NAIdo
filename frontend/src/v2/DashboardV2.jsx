@@ -25,13 +25,28 @@ function Carte({ titre, sous, children, className = '' }) {
   );
 }
 
-function Indicateur({ libelle, valeur, couleur, alerte, aide }) {
-  return (
-    <div className={'v2-stat' + (alerte ? ' v2-stat--alerte' : '')} style={{ borderTopColor: couleur }}>
+// Ouvre le module correspondant (id de menu), écouté par ChefAtelier
+const ouvrirEcran = (id) => { if (id) window.dispatchEvent(new CustomEvent('naido:ouvrir', { detail: id })); };
+
+// Étape du processus -> module à ouvrir
+const ECRAN_PROCESSUS = { 'Devis': 'devis', 'Bons de commande': 'bc', 'Demandes de fabrication': 'df', 'Ordres de fabrication': 'of', 'Ordres de livraison': 'ol' };
+
+function Indicateur({ libelle, valeur, couleur, alerte, aide, ecran }) {
+  const contenu = (
+    <>
       <div className="v2-stat-libelle">{libelle}</div>
       <div className="v2-stat-valeur">{typeof valeur === 'number' ? <AnimatedCounter valeur={valeur} /> : valeur}</div>
       {aide && <div className="v2-stat-aide">{aide}</div>}
-    </div>
+    </>
+  );
+  if (!ecran) {
+    return <div className={'v2-stat' + (alerte ? ' v2-stat--alerte' : '')} style={{ borderTopColor: couleur }}>{contenu}</div>;
+  }
+  return (
+    <button type="button" onClick={() => ouvrirEcran(ecran)} aria-label={`${libelle} : ouvrir le détail`}
+      className={'v2-stat v2-stat--clic' + (alerte ? ' v2-stat--alerte' : '')} style={{ borderTopColor: couleur }}>
+      {contenu}
+    </button>
   );
 }
 
@@ -66,8 +81,10 @@ function Postes({ donnees, erreur }) {
               <ul className="v2-liste">
                 {b.indicateurs.map(i => (
                   <li key={i.label}>
-                    <span>{i.label}</span>
-                    <b style={{ color: i.couleur }}>{i.valeur}</b>
+                    <button type="button" className="v2-lien" onClick={() => ouvrirEcran(i.ecran)} aria-label={`${i.label} : ouvrir le détail`}>
+                      <span>{i.label}</span>
+                      <b style={{ color: i.couleur }}>{i.valeur}</b>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -86,11 +103,19 @@ function Processus({ donnees, erreur }) {
     <div className="v2-processus">
       {donnees.processus.map((e, i) => (
         <div key={e.etape} className="v2-etape">
-          <div className="v2-etape-total">{e.total}</div>
-          <div className="v2-etape-libelle">{e.etape}</div>
+          <button type="button" className="v2-etape-cliquable" onClick={() => ouvrirEcran(ECRAN_PROCESSUS[e.etape])} aria-label={`${e.etape} : ouvrir la liste`}>
+            <div className="v2-etape-total">{e.total}</div>
+            <div className="v2-etape-libelle">{e.etape}</div>
+          </button>
           {e.detail && e.detail.length > 0 && (
             <ul className="v2-etape-detail">
-              {e.detail.map(d => <li key={d.label}><span>{d.label}</span><b>{d.valeur}</b></li>)}
+              {e.detail.map(d => (
+                <li key={d.label}>
+                  <button type="button" className="v2-lien" onClick={() => ouvrirEcran(ECRAN_PROCESSUS[e.etape])}>
+                    <span>{d.label}</span><b>{d.valeur}</b>
+                  </button>
+                </li>
+              ))}
             </ul>
           )}
           {i < donnees.processus.length - 1 && <span className="v2-fleche" aria-hidden="true">→</span>}
@@ -124,14 +149,14 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
     <div className="v2-dash">
       {/* Indicateurs précis */}
       <div className="v2-stats-grille">
-        <Indicateur libelle="OF en cours" valeur={of} couleur="#087eaf" />
-        <Indicateur libelle="OF en retard" valeur={retard} couleur="#dc2626" alerte={retard > 0} />
-        <Indicateur libelle="Taux de rebut du mois" valeur={`${rebut} %`} couleur="#7c3aed" />
-        <Indicateur libelle="Articles sous stock mini" valeur={sousStock} couleur="#f59e0b" alerte={sousStock > 0} />
-        <Indicateur libelle="Bons à valider" valeur={Number(at.bons_a_valider) || 0} couleur="#dc2626" aide={fcfa(at.montant_bons_a_valider)} alerte={Number(at.bons_a_valider) > 0} />
-        <Indicateur libelle="Demandes d'achat" valeur={Number(at.demandes_en_attente) || 0} couleur="#f59e0b" aide="en attente" />
-        <Indicateur libelle="Non-conformités" valeur={Number(at.non_conformites_ouvertes) || 0} couleur="#f59e0b" aide="ouvertes" />
-        <Indicateur libelle="Pannes" valeur={Number(at.pannes_non_reglees) || 0} couleur="#dc2626" aide="non réglées" alerte={Number(at.pannes_non_reglees) > 0} />
+        <Indicateur libelle="OF en cours" valeur={of} couleur="#087eaf" ecran="of" />
+        <Indicateur libelle="OF en retard" valeur={retard} couleur="#dc2626" alerte={retard > 0} ecran="of" />
+        <Indicateur libelle="Taux de rebut du mois" valeur={`${rebut} %`} couleur="#7c3aed" ecran="production" />
+        <Indicateur libelle="Articles sous stock mini" valeur={sousStock} couleur="#f59e0b" alerte={sousStock > 0} ecran="stock" />
+        <Indicateur libelle="Bons à valider" valeur={Number(at.bons_a_valider) || 0} couleur="#dc2626" aide={fcfa(at.montant_bons_a_valider)} alerte={Number(at.bons_a_valider) > 0} ecran="bc" />
+        <Indicateur libelle="Demandes d'achat" valeur={Number(at.demandes_en_attente) || 0} couleur="#f59e0b" aide="en attente" ecran="achat" />
+        <Indicateur libelle="Non-conformités" valeur={Number(at.non_conformites_ouvertes) || 0} couleur="#f59e0b" aide="ouvertes" ecran="nc" />
+        <Indicateur libelle="Pannes" valeur={Number(at.pannes_non_reglees) || 0} couleur="#dc2626" aide="non réglées" alerte={Number(at.pannes_non_reglees) > 0} ecran="gmao" />
       </div>
 
       <div className="v2-ligne-2">
