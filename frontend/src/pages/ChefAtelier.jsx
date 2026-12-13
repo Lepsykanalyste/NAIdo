@@ -11,6 +11,7 @@ import { themeResolu } from '../motion/theme.js';
 import { changerVueAnime } from '../motion/transitions.js';
 import { AnimatedPage } from '../motion/components/index.jsx';
 import SidebarV2 from '../v2/SidebarV2.jsx';
+import HeaderV2 from '../v2/HeaderV2.jsx';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
 import { AnimatedCard } from '../motion/components/index.jsx';
@@ -9863,8 +9864,11 @@ function OrdresLivraison() {
 
       {/* ── CONTENU PRINCIPAL ── */}
       <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden' }}>
+        {interfaceV2 && <HeaderV2 titre={menuItem && !menuItem.separator ? menuItem.label : ''} nbAlertes={nbAlertes} onAlertes={() => setOngletActif('alertes')}
+          sombre={themeResolu(theme) === 'sombre'} onTheme={(e) => changerTheme(themeResolu(theme) === 'sombre' ? 'clair' : 'sombre', { x: e.clientX, y: e.clientY })}
+          interfaceV2={interfaceV2} onToggleInterface={() => setInterfaceV2(v => !v)} mobile={mobile} onOpenMenu={() => setSidebarOuverte(true)} />}
         {/* Header */}
-        <header style={{ background:'#fff', borderBottom:'1px solid #e5e7eb', padding: mobile ? '0 12px' : '0 24px', height:56, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0, gap:8 }}>
+        {!interfaceV2 && <header style={{ background:'#fff', borderBottom:'1px solid #e5e7eb', padding: mobile ? '0 12px' : '0 24px', height:56, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0, gap:8 }}>
           <div style={{ display:'flex', alignItems:'center', gap:8, minWidth:0 }}>
             {mobile && <button onClick={() => setSidebarOuverte(true)} aria-label="Ouvrir le menu" style={{ background:'none', border:'none', fontSize:22, cursor:'pointer', padding:'0 4px', color:'#111827', lineHeight:1 }}>☰</button>}
             <span style={{ fontWeight:700, fontSize:16, color:'#111827', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
@@ -9891,7 +9895,7 @@ function OrdresLivraison() {
               </button>
             )}
           </div>
-        </header>
+        </header>}
 
         {/* Zone de contenu */}
         <main style={{ flex:1, overflow:'auto', padding: mobile ? 12 : 24, minWidth:0 }}>
