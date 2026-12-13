@@ -32,6 +32,7 @@ import { StockMPV2, StockAT3V2, DbmV2 } from '../v2/StocksMagasinV2.jsx';
 import { QuarantaineV2, MatieresPremieresV2 } from '../v2/QuarantaineMPV2.jsx';
 import { NonConformitesV2, RondesV2, ControleCessionV2 } from '../v2/QualiteV2.jsx';
 import { SuiviProductionV2, PlanningMachinesV2, RapportsJournauxV2 } from '../v2/ProductionV2.jsx';
+import ParametresV2 from '../v2/ParametresV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
@@ -9955,7 +9956,7 @@ function OrdresLivraison() {
       case 'rh': return <RHModule />;
       case 'gmao': return <GMAOModule />;
       case 'kpi': return <KPIModule />;
-      case 'parametres': return <ParametresSysteme />;
+      case 'parametres': return <ModuleV2 Vue={ParametresV2} Classique={ParametresSysteme} />;
       case 'ia': return interfaceV2Active() ? <AssistantV2 /> : <AssistantNAI />;
       case 'users': return <UtilisateursModule />;
       case 'import': return <ImportSage />;
