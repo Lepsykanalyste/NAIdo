@@ -26,6 +26,7 @@ import DevisV2 from '../v2/DevisV2.jsx';
 import DemandesFabricationV2 from '../v2/DemandesFabricationV2.jsx';
 import QhseV2 from '../v2/QhseV2.jsx';
 import AlertesV2 from '../v2/AlertesV2.jsx';
+import OrdresLivraisonV2 from '../v2/OrdresLivraisonV2.jsx';
 import GmaoV2 from '../v2/GmaoV2.jsx';
 import RhV2 from '../v2/RhV2.jsx';
 import KpiV2 from '../v2/KpiV2.jsx';
@@ -5598,6 +5599,23 @@ function AlertesModule({ onOuvrir }) {
   );
 }
 
+// Module Ordres de livraison : vue V2 par défaut, création et impression en classique
+function OrdresLivraisonModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <OrdresLivraisonV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <OrdresLivraison />
+    </div>
+  );
+}
+
 // Module QHSE : vue V2 par défaut, gestion avancée (classique) pour tous les onglets
 function QHSEModule() {
   const [avance, setAvance] = useState(false);
@@ -9877,7 +9895,7 @@ function OrdresLivraison() {
       case 'devis': return <DevisModule />;
       case 'bc': return <BCModule />;
       case 'df': return <DFModule />;
-      case 'ol': return <OrdresLivraison />;
+      case 'ol': return <OrdresLivraisonModule />;
       case 'of': return <OFModule setOngletActif={setOngletActif} />;
       case 'quarantaine': return <QuarantaineAT3 />;
       case 'dashboard': return (() => { if (user?.role === 'achat') return <DashboardAchat />; if (user?.role === 'chef_atelier') return <DashboardAT3 />; if (user?.role === 'magasinier_mp') return <DashboardMagasinMP />; if (['magasinier','magasinier_at3','magasinier_central'].includes(user?.role)) return <DashboardMagasin />; if (['qualite','qhse','responsable_qhse'].includes(user?.role)) return <DashboardQualite />; if (['rh','responsable_rh'].includes(user?.role)) return <DashboardRH />; if (user?.role === 'comptable') return <DashboardComptable />; if (user?.role === 'commercial_at3') return <DashboardCommercial />; return <Dashboard />; })();
