@@ -13,6 +13,7 @@ import { AnimatedPage } from '../motion/components/index.jsx';
 import SidebarV2 from '../v2/SidebarV2.jsx';
 import HeaderV2 from '../v2/HeaderV2.jsx';
 import DashboardV2 from '../v2/DashboardV2.jsx';
+import UtilisateursV2 from '../v2/UtilisateursV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -6801,6 +6802,23 @@ function CampoFormulaire({label,k,type='text',ph='',required=false,form,setForm}
   );
 }
 
+// Module Utilisateurs : vue V2 par défaut, gestion avancée (classique) à la demande
+function UtilisateursModule() {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <UtilisateursV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <Utilisateurs />
+    </div>
+  );
+}
+
 function Utilisateurs() {
   const [users, setUsers] = useState([]);
   const [employes, setEmployes] = useState([]);
@@ -9673,7 +9691,7 @@ function OrdresLivraison() {
       case 'kpi': return <KPIRapports />;
       case 'parametres': return <ParametresSysteme />;
       case 'ia': return <AssistantNAI />;
-      case 'users': return <Utilisateurs />;
+      case 'users': return <UtilisateursModule />;
       case 'import': return <ImportSage />;
       case 'alertes': return <Alertes onOuvrir={setOngletActif} />;
       case 'journal': return <JournalActivite admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} embarque />;

@@ -161,6 +161,34 @@
 .v2-chip--actif { background: #087eaf; border-color: #087eaf; color: #fff; }
 .v2-chips-aide { margin: 0; }
 .v2-poste--ouvert { margin-top: 4px; }
+/* Module Utilisateurs V2 */
+.v2-users { padding: 16px 20px 28px; display: grid; gap: 14px; }
+.v2-users-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.v2-kpis { display: flex; gap: 10px; flex-wrap: wrap; }
+.v2-kpi { background: #fff; border: 1px solid #e1e7ee; border-radius: 14px; padding: 8px 14px; display: flex; flex-direction: column; min-width: 110px; }
+.v2-kpi span { font-size: 11px; color: #586a7e; }
+.v2-kpi b { font-size: 20px; color: #10283e; font-variant-numeric: tabular-nums; }
+.v2-kpi--ok b { color: #15803d; }
+.v2-kpi--ko b { color: #b91c1c; }
+.v2-filtres { display: flex; gap: 10px; flex-wrap: wrap; }
+.v2-champ { flex: 1; min-width: 200px; border: 1px solid #d5e3ee; border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 13px; background: #fff; color: #10283e; }
+.v2-champ:focus-visible { outline: 2px solid #087eaf; outline-offset: 2px; }
+.v2-user-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.v2-user { display: grid; gap: 10px; padding: 16px; }
+.v2-user--inactif { opacity: 0.7; }
+.v2-user-tete { display: flex; align-items: center; gap: 10px; }
+.v2-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+.v2-user-nom { flex: 1; min-width: 0; display: grid; }
+.v2-user-nom b { font-size: 14px; color: #10283e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-user-nom small { color: #586a7e; font-size: 11px; }
+.v2-user-role { font-size: 12px; font-weight: 700; }
+.v2-user-info { font-size: 12px; color: #586a7e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-user-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.v2-user-actions .v2-btn:disabled { opacity: 0.5; cursor: default; }
+.v2-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.v2-pill--ok { background: #dcfce7; color: #15803d; }
+.v2-pill--ko { background: #fee2e2; color: #b91c1c; }
+
 /* Éléments cliquables : nombres et lignes ouvrent le module correspondant */
 .v2-stat--clic { cursor: pointer; font: inherit; color: inherit; text-align: left; width: 100%; transition: transform 0.25s cubic-bezier(0.34, 1.46, 0.5, 1), box-shadow 0.2s ease; }
 .v2-stat--clic:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #0f1e2f1f; }
