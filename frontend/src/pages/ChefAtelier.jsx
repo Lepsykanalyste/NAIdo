@@ -21,6 +21,7 @@ import ClientsV2 from '../v2/ClientsV2.jsx';
 import FournisseursV2 from '../v2/FournisseursV2.jsx';
 import ArticlesV2 from '../v2/ArticlesV2.jsx';
 import BonsCommandeV2 from '../v2/BonsCommandeV2.jsx';
+import OrdresFabricationV2 from '../v2/OrdresFabricationV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 const interfaceV2Active = () => typeof window !== 'undefined' && localStorage.getItem('naido_interface') === 'v2';
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
@@ -2207,6 +2208,23 @@ function QuarantaineAT3() {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// Module OF : vue V2 par défaut, gestion avancée (classique) pour créer, lancer et clôturer
+function OFModule({ setOngletActif }) {
+  const [avance, setAvance] = useState(false);
+  if (interfaceV2Active() && !avance) return <OrdresFabricationV2 onAvance={() => setAvance(true)} />;
+  return (
+    <div>
+      {interfaceV2Active() && (
+        <button type="button" onClick={() => setAvance(false)}
+          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+          ← Retour à la vue V2
+        </button>
+      )}
+      <OrdresFabrication setOngletActif={setOngletActif} />
     </div>
   );
 }
@@ -9730,7 +9748,7 @@ function OrdresLivraison() {
       case 'bc': return <BCModule />;
       case 'df': return <DemandesFabrication />;
       case 'ol': return <OrdresLivraison />;
-      case 'of': return <OrdresFabrication setOngletActif={setOngletActif} />;
+      case 'of': return <OFModule setOngletActif={setOngletActif} />;
       case 'quarantaine': return <QuarantaineAT3 />;
       case 'dashboard': return (() => { if (user?.role === 'achat') return <DashboardAchat />; if (user?.role === 'chef_atelier') return <DashboardAT3 />; if (user?.role === 'magasinier_mp') return <DashboardMagasinMP />; if (['magasinier','magasinier_at3','magasinier_central'].includes(user?.role)) return <DashboardMagasin />; if (['qualite','qhse','responsable_qhse'].includes(user?.role)) return <DashboardQualite />; if (['rh','responsable_rh'].includes(user?.role)) return <DashboardRH />; if (user?.role === 'comptable') return <DashboardComptable />; if (user?.role === 'commercial_at3') return <DashboardCommercial />; return <Dashboard />; })();
       case 'production': return <SuiviProduction />;

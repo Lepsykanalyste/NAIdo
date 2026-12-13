@@ -202,6 +202,9 @@
 .v2-stock-meta { display: grid; gap: 2px; font-size: 12px; color: #586a7e; }
 
 .v2-texte-ko { color: #dc2626; font-weight: 700; }
+.v2-barre { height: 8px; border-radius: 999px; background: #e8eff5; overflow: hidden; }
+.v2-barre > span { display: block; height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .v2-barre > span { transition: none; } }
 
 /* Assistant IA V2 */
 .v2-assist { padding: 16px 20px 28px; display: grid; gap: 14px; }
