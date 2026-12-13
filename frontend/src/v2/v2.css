@@ -178,6 +178,29 @@
   .v2-zone button:not([class]):hover:not(:disabled) { transform: none; }
 }
 
+/* Module Stock V2 */
+.v2-stock { padding: 16px 20px 28px; display: grid; gap: 14px; }
+.v2-stock-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.v2-stock-kpis { grid-column: auto; }
+.v2-stock-form { display: grid; gap: 12px; border-width: 2px; }
+.v2-stock-form--entree { border-color: #86efac; }
+.v2-stock-form--sortie { border-color: #fca5a5; }
+.v2-stock-form-entete { display: flex; justify-content: space-between; align-items: center; }
+.v2-form-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.v2-form-grille label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: #17415d; }
+.v2-form-large { grid-column: 1 / -1; }
+.v2-stock-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.v2-stock-carte { display: grid; gap: 10px; padding: 16px; }
+.v2-stock-carte--alerte { box-shadow: inset 4px 0 0 #f59e0b, 0 2px 10px #223a5312; }
+.v2-stock-carte-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.v2-stock-carte-tete b { display: block; font-size: 14px; color: #10283e; }
+.v2-stock-code { display: block; font-family: monospace; font-size: 11px; color: #087eaf; font-weight: 700; }
+.v2-stock-quantite { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.v2-stock-quantite small { font-size: 13px; font-weight: 600; color: #586a7e; }
+.v2-stock-quantite--ok { color: #15803d; }
+.v2-stock-quantite--ko { color: #dc2626; }
+.v2-stock-meta { display: grid; gap: 2px; font-size: 12px; color: #586a7e; }
+
 /* Assistant IA V2 */
 .v2-assist { padding: 16px 20px 28px; display: grid; gap: 14px; }
 .v2-assist-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
