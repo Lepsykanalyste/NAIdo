@@ -6,6 +6,7 @@ import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, 
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { AnimatedCounter } from '../motion/components/Donnees.jsx';
+import CourbesV2 from './CourbesV2.jsx';
 
 const LIBELLES_POSTE = {
   achat: 'Service Achat', magasinier_mp: 'Magasin Matières Premières', magasinier: 'Magasin Central',
@@ -443,7 +444,7 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
     ),
     evolutions: (
       <Carte titre="Évolutions dans le temps" sous="Courbes par jour et par mois" className="v2-pleine">
-        <Courbes jours={30} />
+        <CourbesV2 jours={30} />
       </Carte>
     ),
   };
