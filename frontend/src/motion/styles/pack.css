@@ -46,12 +46,55 @@ html[data-motion="immersif"] .naido-kpi {
   -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
+/* Connexion : carte qui se lève à l'arrivée, champs à halo, bouton à reflet
+   (repris de « login otp animation » ; style seulement, la logique de connexion est intacte) */
+@keyframes naido-carte-entree {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+html[data-motion="standard"] .nai-card,
+html[data-motion="immersif"] .nai-card {
+  animation: naido-carte-entree 620ms var(--naido-ease) both;
+}
+.nai-input:focus {
+  box-shadow: 0 0 0 4px rgba(239, 101, 55, 0.18) !important;
+  transition: box-shadow 0.25s var(--naido-ease);
+}
+.nai-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s var(--naido-ressort), box-shadow 0.25s var(--naido-ease);
+}
+.nai-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.nai-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+html[data-motion="standard"] .nai-btn::after,
+html[data-motion="immersif"] .nai-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--naido-ease);
+  pointer-events: none;
+}
+html[data-motion="standard"] .nai-btn:hover::after,
+html[data-motion="immersif"] .nai-btn:hover::after {
+  transform: translateX(120%);
+}
+
 /* Réduction du mouvement : respect du réglage système */
 @media (prefers-reduced-motion: reduce) {
   aside nav button,
   aside nav a,
-  main button {
+  main button,
+  .nai-card,
+  .nai-btn {
     transition: none !important;
     transform: none !important;
+    animation: none !important;
   }
 }
