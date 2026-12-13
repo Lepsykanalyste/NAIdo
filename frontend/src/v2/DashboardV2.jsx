@@ -162,6 +162,23 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
     return { ...p, ordre: o };
   });
   const basculer = (id) => setDash(p => ({ ...p, masques: p.masques.includes(id) ? p.masques.filter(x => x !== id) : [...p.masques, id] }));
+  // Glisser-déposer : la section glissée prend la place de la section visée
+  const [glisse, setGlisse] = useState(null);
+  const [survol, setSurvol] = useState(null);
+  const deposerSur = (cible) => {
+    setDash(p => {
+      if (!glisse || glisse === cible) return p;
+      const o = p.ordre.filter(x => x !== glisse);
+      o.splice(o.indexOf(cible), 0, glisse);
+      return { ...p, ordre: o };
+    });
+    setGlisse(null); setSurvol(null);
+  };
+  const glisser = {
+    draggable: perso,
+    onDragStart: (id) => setGlisse(id),
+    onDragEnd: () => { setGlisse(null); setSurvol(null); },
+  };
   const reinitialiser = () => setDash({ ordre: SECTIONS.map(s => s.id), masques: [] });
 
   const [tous, setTous] = useState(null);
@@ -324,7 +341,14 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
       {perso && (
         <ul className="v2-perso-liste" aria-label="Sections du tableau de bord">
           {dash.ordre.map((id, i) => (
-            <li key={id}>
+            <li key={id} draggable
+              onDragStart={() => glisser.onDragStart(id)}
+              onDragEnd={glisser.onDragEnd}
+              onDragOver={ev => { ev.preventDefault(); setSurvol(id); }}
+              onDrop={ev => { ev.preventDefault(); deposerSur(id); }}
+              className={survol === id && glisse && glisse !== id ? 'v2-perso-cible' : undefined}
+              style={{ cursor: 'grab' }}>
+              <span className="v2-perso-poignee" aria-hidden="true">⋮⋮</span>
               <label>
                 <input type="checkbox" checked={!dash.masques.includes(id)} onChange={() => basculer(id)} />
                 <span>{TITRE_SECTION[id]}</span>
@@ -338,7 +362,17 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
         </ul>
       )}
 
-      {visibles.map(id => <div key={id} className="v2-section" style={{ display: 'contents' }}>{blocs[id]}</div>)}
+      {visibles.map(id => (
+        <div key={id}
+          className={'v2-section' + (perso ? ' v2-section--perso' : '') + (perso && survol === id && glisse && glisse !== id ? ' v2-section--survol' : '')}
+          draggable={perso}
+          onDragStart={() => glisser.onDragStart(id)}
+          onDragEnd={glisser.onDragEnd}
+          onDragOver={perso ? (ev => { ev.preventDefault(); setSurvol(id); }) : undefined}
+          onDrop={perso ? (ev => { ev.preventDefault(); deposerSur(id); }) : undefined}>
+          {blocs[id]}
+        </div>
+      ))}
     </div>
   );
 }
