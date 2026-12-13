@@ -8886,6 +8886,7 @@ export function DashboardDirectionV2() {
       chargerExceptions();
     } catch (e) { window.alert(e.response?.data?.error || 'Erreur'); }
   };
+  if (interfaceV2Active()) return <DashboardV2 d={d} erreur={erreur} exceptions={exceptions} decider={decider} />;
   if (erreur) return <div style={{ color:'#b91c1c', fontSize:13, marginBottom:16 }}>Tableau de bord de la direction indisponible.</div>;
   if (!d) return <div style={{ color:'#6b7280', fontSize:13, marginBottom:16 }}>Chargement du tableau de bord…</div>;
 
