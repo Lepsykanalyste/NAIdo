@@ -6,6 +6,24 @@
   --naido-ressort: cubic-bezier(0.34, 1.46, 0.5, 1);
   --naido-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --naido-pilule: 999px;
+
+  /* Palette proposée par ChatGPT pour NAIdo (mode clair) : fond bleu clair, accent cyan */
+  --naido-bg: #e7f4fa;
+  --naido-accent: #087eaf;
+  --naido-text: #17415d;
+  --naido-selection: #d5efff;
+}
+
+/* Focus clavier : accent NAIdo (au lieu du bleu générique) */
+:focus-visible {
+  outline-color: var(--naido-accent) !important;
+}
+
+/* Bouton principal (action) : accent NAIdo */
+main button[style*="background: rgb(36, 91, 150)"],
+main button[style*="background:#245b96"],
+main button[style*="background: #245b96"] {
+  background: var(--naido-accent) !important;
 }
 
 /* Barre latérale : entrée active en pastille douce, qui glisse au survol */
