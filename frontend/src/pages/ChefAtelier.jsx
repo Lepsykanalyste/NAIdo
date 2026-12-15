@@ -9190,7 +9190,23 @@ export function DashboardDirectionV2() {
   const [erreur, setErreur] = useState(false);
   const [pret, setPret] = useState(false);
   const [exceptions, setExceptions] = useState([]);
-  useEffect(() => { axios.get(`${API}/direction/tableau-de-bord`).then(r => setD(r.data)).catch(() => setErreur(true)); }, []);
+  // Chargement avec nouvelles tentatives : à la première connexion, la requête peut partir avant que la session soit prête.
+  useEffect(() => {
+    let annule = false;
+    let tentatives = 0;
+    const charger = () => {
+      axios.get(`${API}/direction/tableau-de-bord`)
+        .then(r => { if (!annule) { setD(r.data); setErreur(false); } })
+        .catch(() => {
+          if (annule) return;
+          tentatives += 1;
+          if (tentatives < 3) setTimeout(() => { if (!annule) charger(); }, 800 * tentatives);
+          else setErreur(true);
+        });
+    };
+    charger();
+    return () => { annule = true; };
+  }, []);
   useEffect(() => { if (!d) return undefined; const t = setTimeout(() => setPret(true), 80); return () => clearTimeout(t); }, [d]);
   const chargerExceptions = () => axios.get(`${API}/dbm/exceptions-fifo?statut=en_attente`).then(r => setExceptions(Array.isArray(r.data) ? r.data : [])).catch(() => {});
   useEffect(() => { chargerExceptions(); }, []);
