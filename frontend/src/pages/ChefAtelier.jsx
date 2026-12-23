@@ -306,7 +306,7 @@ function DevisModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <GestionDevis />
@@ -876,7 +876,7 @@ function BCModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <GestionBC />
@@ -1333,7 +1333,7 @@ function DFModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <DemandesFabrication />
@@ -2273,7 +2273,7 @@ function OFModule({ setOngletActif }) {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <OrdresFabrication setOngletActif={setOngletActif} />
@@ -2318,6 +2318,17 @@ function OrdresFabrication({ setOngletActif }) {
   };
 
   useEffect(() => { charger(); }, [filtreStatut, filtreAtelier]);
+  // Direction : tous les ateliers. Autres rôles : leur atelier et ses sous-ateliers, présélectionné.
+  const estDirectionOF = ['super_admin', 'directeur'].includes(user?.role);
+  const ateliersVisiblesOF = estDirectionOF ? ateliers : ateliers.filter(a => {
+    const mon = ateliers.find(x => x.id === user?.atelier_id);
+    return mon && (a.code === mon.code || a.code.startsWith(mon.code + '-'));
+  });
+  useEffect(() => {
+    if (estDirectionOF || filtreAtelier) return;
+    const mon = ateliers.find(x => x.id === user?.atelier_id);
+    if (mon) setFiltreAtelier(mon.code);
+  }, [ateliers]);
 
   // Recalculer temps prévu quand article ou quantité change
   useEffect(() => {
@@ -2394,8 +2405,8 @@ function OrdresFabrication({ setOngletActif }) {
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
         <div style={{display:'flex',gap:8,alignItems:'center'}}>
           <select value={filtreAtelier} onChange={e=>setFiltreAtelier(e.target.value)} style={{...sel,width:160}}>
-            <option value="">Tous les ateliers</option>
-            {ateliers.map(a=><option key={a.code} value={a.code}>{a.libelle}</option>)}
+            {estDirectionOF && <option value="">Tous les ateliers</option>}
+            {ateliersVisiblesOF.map(a=><option key={a.code} value={a.code}>{a.libelle}</option>)}
           </select>
           <select value={filtreStatut} onChange={e=>setFiltreStatut(e.target.value)} style={{...sel,width:140}}>
             <option value="">Tous statuts</option>
@@ -3991,7 +4002,7 @@ function ArticlesModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Articles />
@@ -5598,7 +5609,7 @@ function AlertesModule({ onOuvrir }) {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Alertes onOuvrir={onOuvrir} />
@@ -5615,7 +5626,7 @@ function OrdresLivraisonModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <OrdresLivraison />
@@ -5632,7 +5643,7 @@ function ModuleV2({ Vue, Classique }) {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Classique />
@@ -5649,7 +5660,7 @@ function BonsCessionModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <BonsCession />
@@ -5666,7 +5677,7 @@ function QHSEModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <QHSE />
@@ -7007,7 +7018,7 @@ function UtilisateursModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Utilisateurs />
@@ -7645,7 +7656,7 @@ function ReferentielsModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Referentiels />
@@ -8021,7 +8032,7 @@ function JournalModule({ admin }) {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <JournalActivite admin={admin} embarque />
@@ -8038,7 +8049,7 @@ function KPIModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <KPIRapports />
@@ -8159,7 +8170,7 @@ function StockModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Stock />
@@ -10265,7 +10276,7 @@ function ClientsModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Clients />
@@ -10409,7 +10420,7 @@ function FournisseursModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Fournisseurs />
@@ -10535,7 +10546,7 @@ function VenteModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <Vente />
@@ -10979,7 +10990,7 @@ function RHModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <RH />
@@ -11574,7 +11585,7 @@ function GMAOModule() {
       {interfaceV2Active() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour à la vue V2
+          ← Retour
         </button>
       )}
       <GMAO />

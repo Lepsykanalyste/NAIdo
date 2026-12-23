@@ -13,7 +13,8 @@ const PERIMETRE_ROLE = {
   operateur_imp: { ateliers: ['AT3-IMP'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
   operateur_dec: { ateliers: ['AT3-DEC'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
   regleur: { ateliers: ['AT3', 'AT3-EXT', 'AT3-SOU', 'AT3-IMP', 'AT3-DEC'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
-  chef_atelier: { ateliers: TOUTES, types: TOUTES },
+  // Chef d'atelier : son atelier et ses sous-ateliers (ex. AT3 -> AT3-EXT, AT3-SOU...), selon atelier_id du compte
+  chef_atelier: { ateliers: 'FAMILLE_ATELIER', types: TOUTES },
   commercial_at3: { ateliers: ['AT3', 'AT3-EXT', 'AT3-SOU', 'AT3-IMP', 'AT3-DEC', 'AT3-MAG'], types: ['of_retard', 'objectif_atteint', 'stock_bas'] },
   commercial: { ateliers: TOUTES, types: ['of_retard', 'objectif_atteint'] },
   magasinier: { ateliers: ['MAG', 'AT3-MAG'], types: ['stock_bas'] },
@@ -31,7 +32,16 @@ function conditionPerimetre(user, paramsDepart) {
   const params = [...paramsDepart];
   const conditions = [];
   // Atelier concerné : celui de la machine, ou celui de l'OF
-  if (p.ateliers !== TOUTES) {
+  if (p.ateliers === 'FAMILLE_ATELIER') {
+    // atelier du compte et ses sous-ateliers (code = X ou code commence par X-)
+    if (!user?.atelier_id) return { sql: ' AND FALSE', params };
+    params.push(user.atelier_id);
+    conditions.push(`(COALESCE(m.atelier_id, o.atelier_id) IN (
+      SELECT code FROM ateliers WHERE id = $${params.length}
+      UNION
+      SELECT code FROM ateliers WHERE code LIKE (SELECT code FROM ateliers WHERE id = $${params.length}) || '-%'
+    ) OR (a.machine_id IS NULL AND a.of_id IS NULL))`);
+  } else if (p.ateliers !== TOUTES) {
     params.push(p.ateliers);
     // Les alertes de stock n'ont ni machine ni OF : elles sont filtrées par leur type ci-dessous
     conditions.push(`(COALESCE(m.atelier_id, o.atelier_id) = ANY($${params.length}) OR (a.machine_id IS NULL AND a.of_id IS NULL))`);
