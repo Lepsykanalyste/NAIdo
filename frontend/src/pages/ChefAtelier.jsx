@@ -859,18 +859,10 @@ function GestionDevis() {
 // ══════════════════════════════════════════════════════════════
 // MODULE BONS DE COMMANDE
 // ══════════════════════════════════════════════════════════════
-// Module Bons de commande : vue V2 par défaut, gestion avancée (classique) pour créer et transformer
+// Module Bons de commande : écran d'origine, toutes ses actions (création, transformation en DF, validation)
 function BCModule() {
-  const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <BonsCommandeV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
       <GestionBC />
     </div>
   );
