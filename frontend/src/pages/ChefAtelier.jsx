@@ -297,18 +297,10 @@ function getMenuFiltre(role) {
 // ══════════════════════════════════════════════════════════════
 // MODULE DEVIS
 // ══════════════════════════════════════════════════════════════
-// Module Devis : vue V2 par défaut, gestion avancée (classique) pour créer et faire évoluer les devis
+// Module Devis : écran d'origine, toutes ses actions (création, validation, refus, transformation en BC)
 function DevisModule() {
-  const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <DevisV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
       <GestionDevis />
     </div>
   );
