@@ -3,7 +3,48 @@ const router = express.Router();
 const db = require('../config/db');
 const { auth, role } = require('../middleware/auth');
 
-// GET /api/alertes — Alertes non lues
+// Périmètre des alertes par rôle.
+// Direction (super_admin, directeur) : toutes les alertes.
+// Les autres : seulement les alertes qui les concernent (atelier, magasin, achats, ventes).
+const TOUTES = '*';
+const PERIMETRE_ROLE = {
+  operateur_ext: { ateliers: ['AT3-EXT'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
+  operateur_sou: { ateliers: ['AT3-SOU'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
+  operateur_imp: { ateliers: ['AT3-IMP'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
+  operateur_dec: { ateliers: ['AT3-DEC'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
+  regleur: { ateliers: ['AT3', 'AT3-EXT', 'AT3-SOU', 'AT3-IMP', 'AT3-DEC'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
+  chef_atelier: { ateliers: TOUTES, types: TOUTES },
+  commercial_at3: { ateliers: ['AT3', 'AT3-EXT', 'AT3-SOU', 'AT3-IMP', 'AT3-DEC', 'AT3-MAG'], types: ['of_retard', 'objectif_atteint', 'stock_bas'] },
+  commercial: { ateliers: TOUTES, types: ['of_retard', 'objectif_atteint'] },
+  magasinier: { ateliers: ['MAG', 'AT3-MAG'], types: ['stock_bas'] },
+  magasinier_mp: { ateliers: ['MAG-MP'], types: ['stock_bas'] },
+  achat: { ateliers: ['ACHAT', 'MAG', 'MAG-MP'], types: ['stock_bas'] },
+  qualite: { ateliers: TOUTES, types: ['rebus_eleve', 'trs_bas'] },
+  transitaire: { ateliers: ['TRANSIT'], types: [] },
+};
+
+// Condition SQL du périmètre de l'utilisateur. Renvoie { sql, params } (sql vide = tout voir).
+function conditionPerimetre(user, paramsDepart) {
+  const role = String(user?.role || '');
+  if (role === 'super_admin' || role === 'directeur') return { sql: '', params: [] };
+  const p = PERIMETRE_ROLE[role] || { ateliers: [], types: [] };
+  const params = [...paramsDepart];
+  const conditions = [];
+  // Atelier concerné : celui de la machine, ou celui de l'OF
+  if (p.ateliers !== TOUTES) {
+    params.push(p.ateliers);
+    // Les alertes de stock n'ont ni machine ni OF : elles sont filtrées par leur type ci-dessous
+    conditions.push(`(COALESCE(m.atelier_id, o.atelier_id) = ANY($${params.length}) OR (a.machine_id IS NULL AND a.of_id IS NULL))`);
+  }
+  if (p.types !== TOUTES) {
+    params.push(p.types);
+    conditions.push(`a.type = ANY($${params.length})`);
+  }
+  if (conditions.length === 0) return { sql: '', params };
+  return { sql: ` AND ${conditions.join(' AND ')}`, params };
+}
+
+// GET /api/alertes — Alertes non lues (selon le périmètre du rôle)
 router.get('/', auth, async (req, res) => {
   try {
     const { lue } = req.query;
@@ -15,18 +56,29 @@ router.get('/', auth, async (req, res) => {
       LEFT JOIN ordres_fabrication o ON o.id = a.of_id
       WHERE 1=1
     `;
-    const params = [];
+    let params = [];
     if (lue !== undefined) { params.push(lue === 'true'); query += ` AND a.lue = $${params.length}`; }
+    const perimetre = conditionPerimetre(req.user, params);
+    query += perimetre.sql;
+    params = perimetre.params;
     query += ' ORDER BY a.created_at DESC LIMIT 50';
     const { rows } = await db.query(query, params);
     res.json(rows);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// GET /api/alertes/count — Compteur alertes non lues
+// GET /api/alertes/count — Compteur alertes non lues (même périmètre que la liste)
 router.get('/count', auth, async (req, res) => {
   try {
-    const { rows } = await db.query('SELECT COUNT(*) FROM alertes WHERE lue = false');
+    let query = `
+      SELECT COUNT(*) FROM alertes a
+      LEFT JOIN machines m ON m.id = a.machine_id
+      LEFT JOIN ordres_fabrication o ON o.id = a.of_id
+      WHERE a.lue = false
+    `;
+    const perimetre = conditionPerimetre(req.user, []);
+    query += perimetre.sql;
+    const { rows } = await db.query(query, perimetre.params);
     res.json({ count: parseInt(rows[0].count) });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
