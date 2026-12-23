@@ -1,18 +1,20 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { useAuth } from '../hooks/useAuth.jsx';
 
-// Vue V2 Alertes : liste des alertes de production, non lues en tête, marquage lu.
-// Les suggestions (acceptation / refus) restent dans la gestion avancée.
+// Vue V2 Alertes : liste des alertes de production, non lues en tÃªte, marquage lu.
+// Les suggestions (acceptation / refus) restent dans la gestion avancÃ©e.
 const TYPES = {
-  trs_bas: { label: 'TRS bas', icon: '📉', color: '#dc2626', bg: '#fee2e2' },
-  rebus_eleve: { label: 'Rebut élevé', icon: '⚠️', color: '#d97706', bg: '#fef3c7' },
-  arret_long: { label: 'Arrêt long', icon: '⏹', color: '#7c3aed', bg: '#ede9fe' },
-  stock_bas: { label: 'Stock bas', icon: '📦', color: '#0369a1', bg: '#e0f2fe' },
-  objectif_atteint: { label: 'Objectif atteint', icon: '🎯', color: '#15803d', bg: '#dcfce7' },
+  trs_bas: { label: 'TRS bas', icon: 'ðŸ“‰', color: '#dc2626', bg: '#fee2e2' },
+  rebus_eleve: { label: 'Rebut Ã©levÃ©', icon: 'âš ï¸', color: '#d97706', bg: '#fef3c7' },
+  arret_long: { label: 'ArrÃªt long', icon: 'â¹', color: '#7c3aed', bg: '#ede9fe' },
+  stock_bas: { label: 'Stock bas', icon: 'ðŸ“¦', color: '#0369a1', bg: '#e0f2fe' },
+  objectif_atteint: { label: 'Objectif atteint', icon: 'ðŸŽ¯', color: '#15803d', bg: '#dcfce7' },
 };
 
 export default function AlertesV2({ onAvance }) {
+  const { user } = useAuth();
   const [alertes, setAlertes] = useState([]);
   const [filtre, setFiltre] = useState('non_lues');
   const [erreur, setErreur] = useState(false);
@@ -41,7 +43,7 @@ export default function AlertesV2({ onAvance }) {
     try {
       await axios.put('/api/alertes/lire-tout');
       setAlertes(prev => prev.map(a => ({ ...a, lue: true })));
-      toast.success('Toutes les alertes marquées comme lues');
+      toast.success('Toutes les alertes marquÃ©es comme lues');
       rafraichirMenu();
     } catch (e) { toast.error(e.response?.data?.error || 'Action impossible'); }
   };
@@ -56,9 +58,11 @@ export default function AlertesV2({ onAvance }) {
       <div className="v2-stock-entete">
         <div>
           <h1 className="v2-assist-h1">Alertes</h1>
-          <p className="v2-assist-sous">Alertes de production : TRS, rebut, arrêts, stock bas, objectifs.</p>
+          <p className="v2-assist-sous">Alertes de production : TRS, rebut, arrÃªts, stock bas, objectifs.</p>
         </div>
-        <button type="button" className="v2-btn" onClick={onAvance}>Gestion avancée (suggestions)</button>
+        {['super_admin', 'directeur'].includes(user?.role) && (
+          <button type="button" className="v2-btn" onClick={onAvance}>Gestion avancÃ©e (suggestions)</button>
+        )}
       </div>
 
       {erreur && <p className="v2-msg v2-msg--erreur">Alertes indisponibles.</p>}
@@ -84,7 +88,7 @@ export default function AlertesV2({ onAvance }) {
 
       <div className="v2-stock-grille">
         {visibles.map(a => {
-          const cfg = TYPES[a.type] || { label: a.type, icon: '⚡', color: '#374151', bg: '#f3f4f6' };
+          const cfg = TYPES[a.type] || { label: a.type, icon: 'âš¡', color: '#374151', bg: '#f3f4f6' };
           return (
             <article key={a.id} className="v2-stock-carte" style={{ background: a.lue ? '#fafafa' : cfg.bg, borderColor: a.lue ? '#e5e7eb' : cfg.color, opacity: a.lue ? 0.75 : 1 }}>
               <div className="v2-stock-carte-tete">
@@ -97,8 +101,9 @@ export default function AlertesV2({ onAvance }) {
             </article>
           );
         })}
-        {visibles.length === 0 && <p className="v2-msg">Aucune alerte à afficher.</p>}
+        {visibles.length === 0 && <p className="v2-msg">Aucune alerte Ã  afficher.</p>}
       </div>
     </div>
   );
 }
+

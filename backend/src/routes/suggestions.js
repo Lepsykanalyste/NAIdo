@@ -1,11 +1,11 @@
-'use strict';
+﻿'use strict';
 // Suggestions : chaque utilisateur connecte peut en envoyer une ; seuls les administrateurs les lisent et les traitent
 const express = require('express');
 const db = require('../config/db');
 const { auth } = require('../middleware/auth');
 const router = express.Router();
 
-const ROLES_VOIR = ['super_admin', 'directeur', 'chef_atelier'];
+const ROLES_VOIR = ['super_admin', 'directeur'];
 const estAdmin = (req) => ROLES_VOIR.includes(String(req.user?.role || ''));
 const STATUTS = ['nouvelle', 'acceptee', 'refusee'];
 
@@ -27,7 +27,7 @@ const STATUTS = ['nouvelle', 'acceptee', 'refusee'];
 // POST /api/suggestions : envoyer une suggestion (tout utilisateur connecte)
 router.post('/', auth, async (req, res) => {
   const texte = String(req.body?.texte || '').trim().slice(0, 4000);
-  if (!texte) return res.status(400).json({ error: 'Écrivez votre suggestion' });
+  if (!texte) return res.status(400).json({ error: 'Ã‰crivez votre suggestion' });
   try {
     await db.query(
       'INSERT INTO suggestions (utilisateur_id, role, texte, page) VALUES ($1, $2, $3, $4)',
@@ -41,7 +41,7 @@ router.post('/', auth, async (req, res) => {
 
 // GET /api/suggestions : lecture reservee aux administrateurs (nouvelles d'abord)
 router.get('/', auth, async (req, res) => {
-  if (!estAdmin(req)) return res.status(403).json({ error: 'Réservé aux administrateurs' });
+  if (!estAdmin(req)) return res.status(403).json({ error: 'RÃ©servÃ© aux administrateurs' });
   try {
     const { rows } = await db.query(`
       SELECT s.id, s.role, s.texte, s.page, s.statut, s.created_at, s.traite_at,
@@ -71,7 +71,7 @@ router.get('/compteur', auth, async (req, res) => {
 
 // PATCH /api/suggestions/:id : accepter, refuser ou remettre en attente (admin)
 router.patch('/:id', auth, async (req, res) => {
-  if (!estAdmin(req)) return res.status(403).json({ error: 'Réservé aux administrateurs' });
+  if (!estAdmin(req)) return res.status(403).json({ error: 'RÃ©servÃ© aux administrateurs' });
   const statut = String(req.body?.statut || '');
   if (!STATUTS.includes(statut)) return res.status(400).json({ error: 'Statut invalide' });
   try {
@@ -133,3 +133,4 @@ router.put('/mes/vues', auth, async (req, res) => {
 });
 
 module.exports = router;
+
