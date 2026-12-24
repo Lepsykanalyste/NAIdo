@@ -744,8 +744,8 @@ export default function Operateur() {
         })()}
 
         {/* ══ CONFIG ══ */}
-        {/* Poste impression : les bobines envoyées par le chef apparaissent une fois le shift choisi, là où l'opérateur travaille */}
-        {typePoste==='impression'&&shiftSel&&etape!=='arret'&&<FileImpression/>}
+        {/* Poste impression : la file des bobines est dans l'écran de shift (production), pas sur l'accueil */}
+        {typePoste==='impression'&&etape==='production'&&session&&<FileImpression/>}
         {etape==='config'&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             <div style={{background:'#fff',borderRadius:14,padding:20,border:'1px solid #e5e7eb'}}>
@@ -819,7 +819,14 @@ export default function Operateur() {
         )}
 
         {/* ══ PRODUCTION ══ */}
-        {etape==='production'&&session&&ofSel&&(
+        {/* Poste impression : pas de formulaire de production, seulement arrêt et fin de shift (la file des bobines est au-dessus) */}
+        {etape==='production'&&session&&typePoste==='impression'&&(
+          <div style={{display:'flex',gap:10}}>
+            <button onClick={()=>setEtape('arret')} style={{flex:1,background:'#fff',color:'#dc2626',border:'2px solid #fca5a5',padding:'14px',borderRadius:12,cursor:'pointer',fontWeight:700,fontSize:13}}>⏹ Arrêt machine</button>
+            <button onClick={()=>setFinShift(true)} style={{flex:1,background:'#1c1917',color:'#f59e0b',border:'none',padding:'14px',borderRadius:12,cursor:'pointer',fontWeight:700,fontSize:13}}>🏁 Fin de shift</button>
+          </div>
+        )}
+        {etape==='production'&&session&&ofSel&&typePoste!=='impression'&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             {/* Bandeau OF */}
             <div style={{background:'#1c1917',color:'#fff',borderRadius:14,padding:'14px 18px'}}>
