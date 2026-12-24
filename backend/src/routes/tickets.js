@@ -154,6 +154,34 @@ router.get('/', auth, async (req, res) => {
 
 
 
+// GET /api/tickets/:id/json — bobine complète (pour réimprimer depuis l'historique). L'opérateur ne voit que ses bobines.
+router.get('/:id/json', auth, async (req, res) => {
+  try {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id)) return res.status(404).json({ error: 'Ticket introuvable' });
+    const { rows } = await db.query(`
+      SELECT tp.*, o.numero_of, art.designation AS article_nom, art.largeur_mm, art.epaisseur_mm,
+             cl.raison_sociale AS client_nom,
+             m.code AS machine_code, m.nom AS machine_nom,
+             u.prenom AS operateur_prenom, u.nom AS operateur_nom,
+             sh.nom AS shift_nom, sh.heure_debut AS shift_debut, sh.heure_fin AS shift_fin
+      FROM tickets_production tp
+      LEFT JOIN ordres_fabrication o ON o.id = tp.of_id
+      LEFT JOIN articles art ON art.id = o.article_id
+      LEFT JOIN clients_complet cl ON cl.id = o.client_id
+      LEFT JOIN machines m ON m.id = tp.machine_id
+      LEFT JOIN utilisateurs u ON u.id = tp.operateur_id
+      LEFT JOIN sessions_production sp ON sp.id = tp.session_id
+      LEFT JOIN shifts sh ON sh.id = sp.shift_id
+      WHERE tp.id = $1
+    `, [req.params.id]);
+    if (!rows.length) return res.status(404).json({ error: 'Ticket introuvable' });
+    const t = rows[0];
+    const voitTout = ['super_admin','directeur','chef_atelier','regleur'].includes(req.user.role);
+    if (!voitTout && String(t.operateur_id) !== String(req.user.id)) return res.status(403).json({ error: 'Ce ticket ne vous appartient pas' });
+    res.json(t);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 // GET /api/tickets/recap/view — page lisible du récap de shift. Les données sont dans le fragment (#...) du lien du QR,
 // donc elles ne sont jamais envoyées au serveur. Doit rester avant /:id/view.
 router.get('/recap/view', (req, res) => {

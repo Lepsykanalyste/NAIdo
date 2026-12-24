@@ -289,6 +289,15 @@ function HistoriqueBobines({ user }) {
   const [loading,setLoading]=useState(true);
   const [ouvert,setOuvert]=useState(false);
   const [ticketSel,setTicketSel]=useState(null);
+  const [chargeId,setChargeId]=useState(null);
+
+  // Charge la bobine complète (poids brut, mandrin, article, client) avant de l'imprimer
+  const ouvrirBobine=async(b)=>{
+    setChargeId(b.id);
+    try{ const {data}=await axios.get(`${API}/tickets/${b.id}/json`); setTicketSel(data); }
+    catch{ setTicketSel(b); }
+    finally{ setChargeId(null); }
+  };
 
   useEffect(()=>{
     axios.get(`${API}/tickets?limit=20`).then(r=>setBobines(Array.isArray(r.data)?r.data:[])).catch(()=>setBobines([])).finally(()=>setLoading(false));
@@ -322,7 +331,7 @@ function HistoriqueBobines({ user }) {
               </div>
               <div style={{display:'flex',gap:6,alignItems:'center'}}>
                 <span style={{fontWeight:700,color:'#15803d'}}>{fmt(poidsTicket(b))} kg{parseInt(b.qte_pieces)>0?` · ${b.qte_pieces} pcs`:''}</span>
-                <button onClick={()=>setTicketSel(b)} style={{background:'#f0fdf4',color:'#15803d',border:'1px solid #86efac',borderRadius:5,padding:'1px 6px',cursor:'pointer',fontSize:10,fontWeight:700}}>🖨️</button>
+                <button onClick={()=>ouvrirBobine(b)} disabled={chargeId===b.id} style={{background:'#f0fdf4',color:'#15803d',border:'1px solid #86efac',borderRadius:5,padding:'1px 6px',cursor:'pointer',fontSize:10,fontWeight:700}}>{chargeId===b.id?'…':'🖨️'}</button>
               </div>
             </div>
           ))}
