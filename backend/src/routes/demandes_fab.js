@@ -156,19 +156,17 @@ router.get('/:id/pdf', auth, async (req, res) => {
       : { rows: [] };
     const n = v => parseFloat(v) || 0;
     let pcs = 0, kg = 0, ttc = 0;
-    let lignesPdf;
-    if (bcl.length) {
-      lignesPdf = bcl.map(l => {
-        pcs += n(l.quantite_pieces); kg += n(l.quantite_kg); ttc += n(l.montant_ttc);
-        return [l.article_code || '', l.article_designation || l.designation || '',
-                l.quantite_pieces ? nombre(l.quantite_pieces, 0) : '—',
-                l.quantite_kg ? nombre(l.quantite_kg, 2) : '—',
-                nombre(l.prix_unitaire_ht), nombre(l.montant_ttc)];
-      });
-    } else {
-      kg = n(d.quantite_demandee);
-      lignesPdf = [[d.article_code || '', d.article_nom || '', '—', nombre(kg, 2), '—', '—']];
-    }
+    // La DF porte SA quantite (pieces et kg), pas le total du BC : on prend la ligne du BC du meme article
+    // seulement pour le prix et le montant
+    const ligneBc = bcl.find(l => String(l.article_id) === String(d.article_id)) || null;
+    pcs = n(d.quantite_pieces);
+    kg = n(d.quantite_demandee);
+    ttc = ligneBc ? n(ligneBc.montant_ttc) : 0;
+    const lignesPdf = [[d.article_code || '', d.article_nom || '',
+                        pcs ? nombre(pcs, 0) : '—',
+                        kg ? nombre(kg, 2) : '—',
+                        ligneBc ? nombre(ligneBc.prix_unitaire_ht) : '—',
+                        ligneBc ? nombre(ligneBc.montant_ttc) : '—']];
     const statutLabel = { en_attente: 'En attente', validee: 'Validée', refusee: 'Refusée', annulee: 'Annulée', en_cours: 'En cours', terminee: 'Terminée' }[d.statut] || d.statut;
     // Signatures : celles des personnes qui ont fait la demande et qui l'ont validee (si elles ont importe la leur)
     const sigDe = async uid => {
