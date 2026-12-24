@@ -8537,6 +8537,44 @@ function Stock() {
 }
 
 
+// Pannes déclarées par les opérateurs : le chef d'atelier ouvre l'ordre de travail (GMAO)
+function PannesAOuvrir() {
+  const { user: userPan } = useAuth();
+  const peutOt = ['chef_atelier','directeur','super_admin'].includes(userPan?.role);
+  const [pannes, setPannes] = useState([]);
+  const [envoi, setEnvoi] = useState(null);
+  const charger = () => { axios.get(`${API}/arrets/a-traiter`).then(r => setPannes(Array.isArray(r.data) ? r.data : [])).catch(() => {}); };
+  useEffect(() => { if (!peutOt) return; charger(); const iv = setInterval(charger, 30000); return () => clearInterval(iv); }, [peutOt]);
+  if (!peutOt || pannes.length === 0) return null;
+  const creerOt = async (p) => {
+    setEnvoi(p.id);
+    try {
+      const { data } = await axios.post(`${API}/arrets/${p.id}/ordre-travail`, {});
+      toast.success(data.numero ? `✓ Ordre de travail ${data.numero} créé` : '✓ Ordre de travail créé');
+      charger();
+    } catch (e) { toast.error(e.response?.data?.error || 'Création impossible'); }
+    finally { setEnvoi(null); }
+  };
+  return (
+    <div style={{ background:'#fff7ed', borderRadius:12, border:'2px solid #fdba74', padding:14, marginBottom:16 }}>
+      <div style={{ fontWeight:800, color:'#9a3412', marginBottom:8 }}>🔧 Pannes déclarées à traiter ({pannes.length})</div>
+      {pannes.map(p => (
+        <div key={p.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap', borderTop:'1px solid #fed7aa', padding:'10px 0' }}>
+          <div>
+            <div style={{ fontWeight:700 }}>{p.machine_code || 'Machine'} — {(p.cause || '').replace(/_/g, ' ')}</div>
+            <div style={{ fontSize:12, color:'#6b7280' }}>Déclarée par {p.operateur || '—'} · {p.heure_debut ? new Date(p.heure_debut).toLocaleString('fr-FR') : ''}{p.details ? ` · ${p.details}` : ''}</div>
+            {!p.heure_fin && <div style={{ fontSize:12, color:'#dc2626', fontWeight:700 }}>Machine toujours à l'arrêt</div>}
+          </div>
+          <button onClick={() => creerOt(p)} disabled={envoi === p.id}
+            style={{ background:'#9a3412', color:'#fff', border:'none', padding:'8px 14px', borderRadius:8, fontWeight:700, fontSize:12, cursor:'pointer' }}>
+            {envoi === p.id ? '…' : "+ Créer l'ordre de travail"}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Alertes({ onOuvrir }) {
   const [notifs, setNotifs] = useState([]);
   useEffect(() => { axios.get(`${API}/notifications`).then(r => setNotifs((r.data && r.data.items) || [])).catch(() => {}); }, []);
@@ -8600,6 +8638,7 @@ function Alertes({ onOuvrir }) {
 
   return (
     <div>
+      <PannesAOuvrir />
       {estAdminSug && (
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 14, marginBottom: 16 }}>
           <div style={{ fontWeight: 700, marginBottom: 6 }}>

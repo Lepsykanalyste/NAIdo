@@ -344,6 +344,46 @@ function HistoriqueBobines({ user }) {
 // ═══════════════════════════════════════════════════════════════════════════
 // APP PRINCIPALE
 // ═══════════════════════════════════════════════════════════════════════════
+// Bobines envoyées par le chef vers l'impression : l'opérateur impression les marque imprimées
+function FileImpression() {
+  const [bobines,setBobines]=useState([]);
+  const [sel,setSel]=useState(null);
+  const [type,setType]=useState('jet_encre');
+  const [encre,setEncre]=useState('');
+  const [envoi,setEnvoi]=useState(false);
+  const charger=()=>{ axios.get(`${API}/at3/impression`).then(r=>setBobines(Array.isArray(r.data)?r.data:[])).catch(()=>{}); };
+  useEffect(()=>{ charger(); const iv=setInterval(charger,30000); return ()=>clearInterval(iv); },[]);
+  const terminer=async()=>{
+    if(!sel) return;
+    setEnvoi(true);
+    try{
+      await axios.post(`${API}/at3/impression/terminer`,{bobine_id:sel.id,of_id:sel.of_id,type_impression:type,couleur_encre:encre,texte_imprime:sel.numero_lot||'',controle_ok:true,nb_reprises:0});
+      toast.success('Impression terminée → Soudure/Découpe');
+      setSel(null); charger();
+    }catch(e){ toast.error(e.response?.data?.error||'Erreur'); }
+    finally{ setEnvoi(false); }
+  };
+  return(
+    <div style={{background:'#fff',borderRadius:12,border:'2px solid #a78bfa',padding:14,marginBottom:14}}>
+      <div style={{fontWeight:800,color:'#6d28d9',marginBottom:8}}>🖨 Bobines à imprimer ({bobines.length})</div>
+      {bobines.length===0&&<div style={{fontSize:13,color:'#6b7280'}}>Aucune bobine envoyée par le chef pour le moment.</div>}
+      {bobines.map(b=>(
+        <div key={b.id} onClick={()=>setSel(b)} style={{padding:'8px 10px',border:`1px solid ${sel?.id===b.id?'#a78bfa':'#e9d5ff'}`,background:sel?.id===b.id?'#f3e8ff':'#fff',borderRadius:8,marginBottom:6,cursor:'pointer'}}>
+          <div style={{fontWeight:700,fontFamily:'monospace'}}>{b.numero_bobine}</div>
+          <div style={{fontSize:12,color:'#6b7280'}}>OF {b.numero_of||'—'} · {b.article_code||''} {b.article_nom||''}</div>
+        </div>
+      ))}
+      {sel&&<div style={{marginTop:8,display:'flex',gap:8,flexWrap:'wrap'}}>
+        <select value={type} onChange={e=>setType(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #d1d5db'}}>
+          <option value="jet_encre">Jet d'encre</option><option value="flexo">Flexo</option><option value="autre">Autre</option>
+        </select>
+        <input value={encre} onChange={e=>setEncre(e.target.value)} placeholder="Couleur d'encre" style={{padding:8,borderRadius:8,border:'1px solid #d1d5db'}}/>
+        <button onClick={terminer} disabled={envoi} style={{background:'#7c3aed',color:'#fff',border:'none',padding:'9px 14px',borderRadius:8,fontWeight:700,cursor:'pointer'}}>✓ Impression terminée</button>
+      </div>}
+    </div>
+  );
+}
+
 export default function Operateur() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -757,6 +797,7 @@ export default function Operateur() {
         )}
 
         {/* ══ PRODUCTION ══ */}
+        {typePoste==='impression'&&session&&<FileImpression/>}
         {etape==='production'&&session&&ofSel&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             {/* Bandeau OF */}
