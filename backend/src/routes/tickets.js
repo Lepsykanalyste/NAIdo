@@ -154,6 +154,63 @@ router.get('/', auth, async (req, res) => {
 
 
 
+// GET /api/tickets/recap/view — page lisible du récap de shift. Les données sont dans le fragment (#...) du lien du QR,
+// donc elles ne sont jamais envoyées au serveur. Doit rester avant /:id/view.
+router.get('/recap/view', (req, res) => {
+  res.type('html').send(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Récap de shift — NAIdo</title>
+<style>body{font-family:'Courier New',monospace;font-size:14px;max-width:420px;margin:0 auto;padding:16px;color:#1c1917}
+h1{font-size:18px;text-align:center;margin:0}.c{text-align:center;color:#555;font-size:12px}
+hr{border:none;border-top:1px dashed #000;margin:8px 0}.r{display:flex;justify-content:space-between;padding:2px 0}
+.big{font-weight:900;font-size:16px}.btn{display:block;margin:16px auto;padding:10px 18px;background:#1c1917;color:#f59e0b;border:0;border-radius:8px;font-weight:700}
+@media print{.btn{display:none}}</style></head>
+<body><h1>NAI</h1><div class="c" id="unite"></div><hr/>
+<div class="c" style="font-weight:800;font-size:15px">RÉCAP DE SHIFT</div><hr/>
+<div id="entete"></div><div id="ofs"></div><hr/><div id="totaux"></div>
+<button class="btn" onclick="window.print()">🖨️ Imprimer</button>
+<script>
+function lire(){
+  var h = decodeURIComponent((location.hash || '').slice(1));
+  if (!h) return null;
+  h = h.replace(/-/g,'+').replace(/_/g,'/'); while (h.length % 4) h += '=';
+  var bin = atob(h), oct = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) oct[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(oct));
+}
+function ligne(parent, label, valeur, gras){
+  var d = document.createElement('div'); d.className = 'r' + (gras ? ' big' : '');
+  var a = document.createElement('span'); a.textContent = label;
+  var b = document.createElement('b'); b.textContent = valeur;
+  d.appendChild(a); d.appendChild(b); parent.appendChild(d);
+}
+var d = lire();
+if (!d) { document.getElementById('entete').textContent = 'Récap introuvable : lien incomplet.'; }
+else {
+  var u = (d.u || 'bobines').toUpperCase();
+  document.getElementById('unite').textContent = 'AT3 — ' + (d.u === 'colis' ? 'SOUDURE/DECOUPE' : 'PRODUCTION');
+  var e = document.getElementById('entete');
+  ligne(e, 'SHIFT', d.s); ligne(e, 'OPÉRATEUR', d.o); ligne(e, 'DATE', d.d);
+  var box = document.getElementById('ofs');
+  (d.ofs || []).forEach(function(o){
+    var s = document.createElement('div'); s.innerHTML = '<hr/>';
+    box.appendChild(s);
+    ligne(box, 'OF', o.of); ligne(box, 'ARTICLE', o.a || '—'); ligne(box, 'MACHINE', o.m || '—');
+    ligne(box, u, String(o.n));
+    if (o.p) ligne(box, 'PIÈCES', String(o.p));
+    ligne(box, 'POIDS NET', o.kg + ' kg');
+    if (o.pr) ligne(box, 'CUMUL OF', o.cu + ' / ' + o.pr);
+    ligne(box, 'DÉCHETS', o.dc + ' kg');
+    if (o.du) { var h = Math.floor(o.du / 60), m = o.du % 60; ligne(box, 'DURÉE', h + 'h' + String(m).padStart(2, '0')); }
+  });
+  var t = document.getElementById('totaux');
+  ligne(t, 'TOTAL ' + u, String(d.t.n), true);
+  ligne(t, 'POIDS NET', d.t.kg + ' kg', true);
+  ligne(t, 'DÉCHETS', d.t.dc + ' kg');
+  if (d.sv > 0) ligne(t, 'SACS VIDES (quarantaine)', d.sv + ' kg');
+}
+</script></body></html>`);
+});
+
 // GET /api/tickets/:id/view — Ticket imprimable complet (accessible via QR code)
 router.get('/:id/view', async (req, res) => {
   try {

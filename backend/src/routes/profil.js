@@ -71,6 +71,21 @@ router.post('/signature', auth, (req, res) => {
   });
 });
 
+// Image (data URL) de la signature de l'utilisateur connecté, pour les tickets et récaps imprimés
+router.get('/signature/image', auth, async (req, res) => {
+  try {
+    const { rows } = await db.query('SELECT signature_path FROM utilisateurs WHERE id = $1', [req.user.id]);
+    const p = rows[0]?.signature_path;
+    if (!p || !String(p).startsWith('/uploads/signatures/')) return res.json({ signature: null });
+    const dossier = path.resolve(__dirname, '../../uploads/signatures');
+    const fichier = path.resolve(__dirname, '../..', String(p).replace(/^\/+/, ''));
+    if (!fichier.startsWith(dossier + path.sep)) return res.json({ signature: null });
+    const buf = fs.readFileSync(fichier);
+    const ext = path.extname(p).toLowerCase();
+    res.json({ signature: `data:image/${ext === '.jpg' || ext === '.jpeg' ? 'jpeg' : 'png'};base64,${buf.toString('base64')}` });
+  } catch (e) { res.json({ signature: null }); }
+});
+
 router.get('/signature/moi', auth, async (req, res) => {
   try {
     const { rows } = await db.query('SELECT signature_path FROM utilisateurs WHERE id = $1', [req.user.id]);

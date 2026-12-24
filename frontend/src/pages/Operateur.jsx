@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { EcranReglage, TicketImprimable as TicketReglage, MonProfilRegleur } from './Regleur';
-import { qrImage } from '../utils/qr.js';
+import { qrImage, encoderFragment, chargerSignatureMoi } from '../utils/qr.js';
 
 const API = '/api';
 
@@ -42,10 +42,12 @@ const DESTINATIONS_PAR_POSTE = {
 // ═══════════════════════════════════════════════════════════════════════════
 function TicketBobine({ ticket, of, machine, shift, user, onClose }) {
   const [qr, setQr] = useState('');
+  const [sigOp, setSigOp] = useState(null);   // signature de l'opérateur (profil)
   useEffect(()=>{
     const str=window.location.origin+'/api/tickets/'+ticket.id+'/view';
     import('qrcode').then(Q=>Q.default.toDataURL(str,{width:130,margin:1,color:{dark:'#1c1917',light:'#fff'}})).then(setQr).catch(()=>{});
   },[ticket]);
+  useEffect(()=>{ chargerSignatureMoi(axios, API).then(setSigOp); },[]);
 
   let reglageP={};try{reglageP=JSON.parse(of?.regleur_notes||'{}').params_complets||{};}catch{}
 
@@ -98,7 +100,7 @@ ${rows.map(r=>r===null?'<hr/>':
 <div class="qr">${qrImg?`<img src="${qrImg}" width="120" height="120"/>`:''}
 <div style="font-size:8px;color:#666">${ticket.numero_ticket}</div></div><hr/>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
-<div class="sig"><div style="font-size:8px;font-weight:bold">OPÉRATEUR</div>${user?.prenom||''} ${user?.nom||''}<br/><br/>Signature:</div>
+<div class="sig"><div style="font-size:8px;font-weight:bold">OPÉRATEUR</div>${user?.prenom||''} ${user?.nom||''}${sigOp?`<img src="${sigOp}" style="max-height:12mm;max-width:100%;display:block;margin:1mm 0"/>`:'<br/><br/>Signature:'}</div>
 <div class="sig"><div style="font-size:8px;font-weight:bold">CHEF DE QUART</div><br/><br/>Signature:</div>
 </div><div class="foot">NAIdo — NAI · ${fmtDate(ticket.created_at)}</div>
 </body></html>`;
@@ -163,14 +165,22 @@ function RecapShift({ recap, onNouveau }) {
   const unite = recap.unite || 'bobines';
   const tot = ofs.reduce((a, o) => ({ nb: a.nb + (o.nb_bobines || 0), kg: a.kg + parseFloat(o.poids_total || 0), dech: a.dech + parseFloat(o.poids_dechets || 0), pcs: a.pcs + (o.pieces || 0) }), { nb: 0, kg: 0, dech: 0, pcs: 0 });
   const duree = (m) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
+  const [sigOp, setSigOp] = React.useState(null);   // signature de l'opérateur (profil)
+  // Le QR ouvre une page lisible du récap (données dans le lien, pas de texte brut)
+  const urlRecap = () => `${window.location.origin}/api/tickets/recap/view#${encoderFragment({
+    s: recap.shift, d: recap.date, o: recap.operateur, u: unite,
+    ofs: ofs.map(o => ({ of: o.numero_of, a: o.article, m: o.machine, n: o.nb_bobines, p: o.pieces || 0, kg: o.poids_total, pr: o.prevues || 0, cu: o.cumul_of, dc: o.poids_dechets, du: o.duree_min || 0 })),
+    t: { n: tot.nb, kg: tot.kg.toFixed(3), dc: tot.dech.toFixed(3) },
+    sv: recap.sacs_vides || 0,
+  })}`;
   React.useEffect(() => {
-    const str = `NAI-SHIFT|${ofs.map(o => o.numero_of).join(',')}|${recap.shift}|${recap.operateur}|${recap.date}|${unite.toUpperCase()}:${tot.nb}|${tot.kg.toFixed(3)}kg`;
-    import('qrcode').then(Q => Q.default.toDataURL(str, { width:120, margin:1, color:{dark:'#1c1917',light:'#fff'} })).then(setQrRecap).catch(()=>{});
+    qrImage(urlRecap(), { width:120, margin:1, errorCorrectionLevel:'L', color:{dark:'#1c1917',light:'#fff'} }).then(u => u && setQrRecap(u));
+    chargerSignatureMoi(axios, API).then(setSigOp);
   }, [recap]);
 
   const imprimer=async()=>{
     const r=recap;
-    const qrImg = qrRecap || await qrImage(`NAI-SHIFT|${ofs.map(o => o.numero_of).join(',')}|${recap.shift}|${recap.operateur}|${recap.date}|${unite.toUpperCase()}:${tot.nb}|${tot.kg.toFixed(3)}kg`,{width:120,margin:1,color:{dark:'#1c1917',light:'#fff'}});
+    const qrImg = qrRecap || await qrImage(urlRecap(), { width:120, margin:1, errorCorrectionLevel:'L', color:{dark:'#1c1917',light:'#fff'} });
     const w=window.open('','_blank','width=400,height=600');
     const blocs = ofs.map(o => `<hr/>
 <div class="r"><span>OF</span><b>${o.numero_of}</b></div>
@@ -203,7 +213,7 @@ ${blocs}
 ${r.sacs_vides>0?`<div class="r"><span>SACS VIDES (quarantaine)</span><b>${r.sacs_vides} kg</b></div>`:''}
 <hr/>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
-<div class="sig"><div style="font-size:8px;font-weight:bold">OPÉRATEUR</div>${r.operateur}<br/><br/>Signature:</div>
+<div class="sig"><div style="font-size:8px;font-weight:bold">OPÉRATEUR</div>${r.operateur}${sigOp?`<img src="${sigOp}" style="max-height:12mm;max-width:100%;display:block;margin:1mm 0"/>`:'<br/><br/>Signature:'}</div>
 <div class="sig"><div style="font-size:8px;font-weight:bold">CHEF ATELIER</div><br/><br/>Signature:</div>
 </div>
 ${qrImg?`<div style="text-align:center;margin:3mm 0"><img src="${qrImg}" width="110" height="110"/><div style="font-size:8px;color:#666">${ofs.map(o=>o.numero_of).join(' · ')} · ${r.shift}</div></div>`:''}
