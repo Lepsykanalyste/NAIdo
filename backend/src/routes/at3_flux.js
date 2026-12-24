@@ -712,6 +712,51 @@ router.put('/cessions/:id/rejeter', auth, async (req, res) => {
 // 7. DASHBOARD & MOUVEMENTS
 // ══════════════════════════════════════════════════════════════
 
+// Tableau de bord : les bobines saisies en tickets de production par les operateurs comptent aussi.
+// Seuls les tickets d'extrusion sont des bobines ; les etapes suivantes reprennent la meme matiere.
+async function ajouterTickets(flux, zones) {
+  try {
+    const [parOf, parZone] = await Promise.all([
+      db.query(`
+        SELECT of_id, COUNT(*) AS nb, COALESCE(SUM(poids_net_kg),0) AS kg
+        FROM tickets_production WHERE COALESCE(type_ticket,'extrusion')='extrusion'
+        GROUP BY of_id`),
+      // Bobines encore presentes : pas cloturees et pas entierement mises en colis
+      db.query(`
+        SELECT CASE
+                 WHEN t.zone_actuelle='AT3-IMP' THEN 'IMPR'
+                 WHEN t.zone_actuelle='AT3-SOUD' THEN 'EMBL'
+                 WHEN t.valide_par IS NULL AND COALESCE(t.zone_actuelle,'AT3-EXT')='AT3-EXT' THEN 'QUAR'
+               END AS code, COUNT(*) AS nb, COALESCE(SUM(t.restant),0) AS kg
+        FROM (
+          SELECT tp.*, tp.poids_net_kg - COALESCE((SELECT SUM(c.poids_carton_kg) FROM tickets_production c WHERE c.ticket_parent_id=tp.id),0) AS restant
+          FROM tickets_production tp WHERE COALESCE(tp.type_ticket,'extrusion')='extrusion'
+        ) t
+        JOIN ordres_fabrication o ON o.id=t.of_id AND o.statut NOT IN ('annule','archive')
+        WHERE t.restant > 0.001
+          AND NOT EXISTS (SELECT 1 FROM reliquats_bobine rb WHERE rb.bobine_id=t.id::text)
+        GROUP BY 1`),
+    ]);
+    const tkOf = new Map(parOf.rows.map(r => [String(r.of_id), r]));
+    const tkZone = new Map(parZone.rows.map(r => [r.code, r]));
+    const nb = v => parseInt(v || 0, 10);
+    const kg = v => Math.round((parseFloat(v || 0)) * 1000) / 1000;
+    return {
+      flux: flux.map(f => {
+        const t = tkOf.get(String(f.of_id));
+        return t ? { ...f, nb_bobines_total: nb(f.nb_bobines_total) + nb(t.nb), poids_produit_kg: kg(f.poids_produit_kg) + kg(t.kg) } : f;
+      }),
+      zones: zones.map(z => {
+        const t = tkZone.get(z.code);
+        return t ? { ...z, nb_bobines: nb(z.nb_bobines) + nb(t.nb), poids_kg: kg(z.poids_kg) + kg(t.kg) } : z;
+      }),
+    };
+  } catch (e) {
+    console.error('[AT3] tickets du tableau de bord :', e.message);
+    return { flux, zones };
+  }
+}
+
 // GET /api/at3/dashboard
 router.get('/dashboard', auth, async (req, res) => {
   try {
@@ -733,7 +778,8 @@ router.get('/dashboard', auth, async (req, res) => {
         GROUP BY type_mouvement
       `)
     ]);
-    ok(res, { flux: flux.rows, zones: zones.rows, mouvements_jour: mvts.rows });
+    const avecTickets = await ajouterTickets(flux.rows, zones.rows);
+    ok(res, { ...avecTickets, mouvements_jour: mvts.rows });
   } catch(e) { erreur(res, e, 'Erreur dashboard AT3'); }
 });
 
