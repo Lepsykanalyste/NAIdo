@@ -924,6 +924,26 @@ function GestionBC() {
     } catch(e) { toast.error(e.response?.data?.error||'Erreur'); }
   };
 
+  // BC « à venir » : ajout du BC du client plus tard, avec une observation datée
+  const [ajoutBcId, setAjoutBcId] = useState(null);
+  const [ajoutBcFichier, setAjoutBcFichier] = useState(null);
+  const [ajoutBcObs, setAjoutBcObs] = useState('');
+  const [ajoutBcEnvoi, setAjoutBcEnvoi] = useState(false);
+  const ajouterBcClient = async (b) => {
+    if (!ajoutBcFichier) { toast.error('Choisissez le fichier du BC du client'); return; }
+    if (!ajoutBcObs.trim()) { toast.error('L’observation est obligatoire'); return; }
+    setAjoutBcEnvoi(true);
+    try {
+      const fd = new FormData();
+      fd.append('fichier_bc', ajoutBcFichier);
+      fd.append('observation', ajoutBcObs.trim());
+      await axios.put(`${API}/bc/${b.id}/fichier`, fd);
+      toast.success('BC du client enregistré');
+      setAjoutBcId(null);
+      charger();
+    } catch(e) { toast.error(e.response?.data?.error || 'Enregistrement impossible'); }
+    finally { setAjoutBcEnvoi(false); }
+  };
   const [dfModal, setDfModal] = useState(null); // {bcId, priorite, description, quantite, observation}
   const [bcDetail, setBcDetail] = useState(null);
   const [bcDetailLignes, setBcDetailLignes] = useState([]);
@@ -1064,13 +1084,14 @@ function GestionBC() {
         ) : (
           <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
             <thead><tr style={{background:'#f0f9ff'}}>
-              {['N° BC','Lignes','Client','Montant TTC','Livraison','Réf. client','Statut','DF','Actions'].map(h=>(
+              {['N° BC','Lignes','Client','Montant TTC','Livraison','Réf. client','Statut','DF','BC client','Actions'].map(h=>(
                 <th key={h} style={{padding:'10px 12px',textAlign:'left',fontWeight:600,color:'#0369a1',borderBottom:'2px solid #bae6fd'}}>{h}</th>
               ))}
             </tr></thead>
             <tbody>
               {bcs.map((b,i)=>(
-                <tr key={b.id} style={{borderBottom:'1px solid #f3f4f6',background:i%2===0?'#fff':'#fafafa'}}>
+                <React.Fragment key={b.id}>
+                <tr style={{borderBottom:'1px solid #f3f4f6',background:i%2===0?'#fff':'#fafafa'}}>
                   <td style={{padding:'9px 12px',fontWeight:700,color:'#0369a1',cursor:'pointer',textDecoration:'underline'}}
                     onClick={()=>setBcDetail(b)}>{b.numero_bc}</td>
                   <td style={{padding:'9px 12px',color:'#6b7280',fontSize:12}}>{b.nb_lignes||'—'} article{b.nb_lignes>1?'s':''}</td>
@@ -1084,6 +1105,13 @@ function GestionBC() {
                     </span>
                   </td>
                   <td style={{padding:'9px 12px',fontWeight:600,color:'#7c3aed',fontSize:12}}>{b.numero_df||'—'}</td>
+                  <td style={{padding:'9px 12px',fontSize:12}}>
+                    {b.bc_client_fichier ? (
+                      <button onClick={()=>ouvrirFichier(b.bc_client_fichier).catch(()=>toast.error('Ouverture du BC client impossible'))} style={{background:'#dcfce7',color:'#15803d',border:'none',borderRadius:6,padding:'3px 8px',cursor:'pointer',fontSize:11,fontWeight:700}}>📎 Voir le BC client</button>
+                    ) : b.bc_client_a_venir ? (
+                      <button onClick={()=>{setAjoutBcId(b.id);setAjoutBcFichier(null);setAjoutBcObs('');}} style={{background:'#fef3c7',color:'#92400e',border:'none',borderRadius:6,padding:'3px 8px',cursor:'pointer',fontSize:11,fontWeight:700}}>+ Ajouter (à venir)</button>
+                    ) : <span style={{color:'#9ca3af'}}>—</span>}
+                  </td>
                   <td style={{padding:'9px 12px',display:'flex',gap:6}}>
                     <button onClick={()=>ouvrirPdfSecurise(`/api/bc/${b.id}/pdf`)} style={{background:'#e0f2fe',color:'#0369a1',border:'none',borderRadius:6,padding:'3px 8px',cursor:'pointer',fontSize:11}}>🖨 PDF</button>
                     {b.statut==='recu' && (
@@ -1091,6 +1119,23 @@ function GestionBC() {
                     )}
                   </td>
                 </tr>
+                {ajoutBcId===b.id && (
+                  <tr style={{background:'#fffbeb'}}>
+                    <td colSpan={10} style={{padding:'12px 14px'}}>
+                      <form onSubmit={e=>{e.preventDefault();ajouterBcClient(b);}} style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
+                        <label style={{fontSize:12,fontWeight:600}}>BC du client (PDF ou image)<br/>
+                          <input type="file" accept="application/pdf,image/*" required onChange={e=>setAjoutBcFichier(e.target.files[0]||null)} style={{fontSize:12}}/>
+                        </label>
+                        <label style={{fontSize:12,fontWeight:600,flex:1,minWidth:260}}>Observation obligatoire (datée du jour)<br/>
+                          <input value={ajoutBcObs} onChange={e=>setAjoutBcObs(e.target.value)} required placeholder="ex. : BC reçu par mail du client" style={{width:'100%',padding:'7px 9px',borderRadius:6,border:'1px solid #d1d5db',fontSize:12}}/>
+                        </label>
+                        <button type="submit" disabled={ajoutBcEnvoi} style={{background:'#15803d',color:'#fff',border:'none',borderRadius:6,padding:'8px 14px',cursor:'pointer',fontWeight:700,fontSize:12}}>{ajoutBcEnvoi?'Envoi…':'Enregistrer le BC client'}</button>
+                        <button type="button" onClick={()=>setAjoutBcId(null)} style={{background:'#f3f4f6',border:'none',borderRadius:6,padding:'8px 14px',cursor:'pointer',fontSize:12}}>Annuler</button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
