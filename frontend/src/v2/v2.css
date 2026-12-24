@@ -379,3 +379,7 @@
   .v2-assist-chat { min-height: 380px; }
   .v2-zone table { display: block; overflow-x: auto; white-space: nowrap; }
 }
+
+/* Ecrans V1 habilles V2 : cartes et fenetres */
+.v2-zone div[style*="border: 1px solid rgb(229, 231, 235)"] { border-radius: 18px !important; border-color: #e1ecf4 !important; box-shadow: 0 2px 10px #223a5312; }
+.v2-zone th, .v2-zone td { border-color: #e8f0f6 !important; }

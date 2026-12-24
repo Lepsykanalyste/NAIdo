@@ -42,6 +42,8 @@ import ReferentielsV2 from '../v2/ReferentielsV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 // V2 = seule interface de l'application
 const interfaceV2Active = () => true;
+// Les modules gardent les ecrans de la V1 (toutes leurs actions) ; seule l'apparence passe en V2 (voir .v2-zone)
+const vueLectureV2 = () => false;
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
 import { AnimatedCard } from '../motion/components/index.jsx';
@@ -1311,10 +1313,10 @@ function MenuActionsDF({ df, isDir, user, onValider, onRefuser, onAnnuler, onMod
 // Module Demandes de fabrication : vue V2 par défaut, gestion avancée (classique) pour valider ou refuser
 function DFModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <DemandesFabricationV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <DemandesFabricationV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -2251,10 +2253,10 @@ function QuarantaineAT3() {
 // Module OF : vue V2 par défaut, gestion avancée (classique) pour créer, lancer et clôturer
 function OFModule({ setOngletActif }) {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <OrdresFabricationV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <OrdresFabricationV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -3980,10 +3982,10 @@ const COULEURS_ARTICLE = ['Naturel', 'Blanc', 'Noir', 'Bleu', 'Rouge', 'Vert', '
 // Module Articles : vue V2 par défaut (liste), gestion avancée (classique) pour créer ou modifier
 function ArticlesModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <ArticlesV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <ArticlesV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -5587,10 +5589,10 @@ function BonsCession() {
 // Module Alertes : vue V2 par défaut, gestion avancée (suggestions) en classique
 function AlertesModule({ onOuvrir }) {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <AlertesV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <AlertesV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -5604,10 +5606,10 @@ function AlertesModule({ onOuvrir }) {
 // Module Ordres de livraison : vue V2 par défaut, création et impression en classique
 function OrdresLivraisonModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <OrdresLivraisonV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <OrdresLivraisonV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -5621,10 +5623,10 @@ function OrdresLivraisonModule() {
 // Modèle commun : vue V2 par défaut, écran classique accessible via « Gestion avancée »
 function ModuleV2({ Vue, Classique }) {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <Vue onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <Vue onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -5638,10 +5640,10 @@ function ModuleV2({ Vue, Classique }) {
 // Module Bons de cession : vue V2 par défaut (lecture), création et validation en classique
 function BonsCessionModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <BonsCessionV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <BonsCessionV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -5655,10 +5657,10 @@ function BonsCessionModule() {
 // Module QHSE : vue V2 par défaut, gestion avancée (classique) pour tous les onglets
 function QHSEModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <QhseV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <QhseV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -6996,10 +6998,10 @@ function CampoFormulaire({label,k,type='text',ph='',required=false,form,setForm}
 // Module Utilisateurs : vue V2 par défaut, gestion avancée (classique) à la demande
 function UtilisateursModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <UtilisateursV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <UtilisateursV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -7634,10 +7636,10 @@ function ImportSage() {
 // Module Référentiels : vue V2 par défaut, gestion avancée (classique) pour ajouter ou modifier
 function ReferentielsModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <ReferentielsV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <ReferentielsV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -8010,10 +8012,10 @@ function Referentiels() {
 // Module Journal : vue V2 par défaut, journal classique à la demande
 function JournalModule({ admin }) {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <JournalV2 admin={admin} onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <JournalV2 admin={admin} onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -8027,10 +8029,10 @@ function JournalModule({ admin }) {
 // Module KPI : vue V2 par défaut, gestion avancée (classique) pour générer les rapports
 function KPIModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <KpiV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <KpiV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -8148,10 +8150,10 @@ function StockModule() {
   const { user } = useAuth();
   const financier = !!(perms.has_finance || perms.is_super_admin || user?.role === 'super_admin');
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <StockV2 onAvance={() => setAvance(true)} financier={financier} />;
+  if (vueLectureV2() && !avance) return <StockV2 onAvance={() => setAvance(true)} financier={financier} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -10254,10 +10256,10 @@ function OrdresLivraison() {
 // Module Clients : vue V2 par défaut, gestion avancée (classique) à la demande
 function ClientsModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <ClientsV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <ClientsV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -10398,10 +10400,10 @@ function Clients() {
 // Module Fournisseurs : vue V2 par défaut, gestion avancée (classique) à la demande
 function FournisseursModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <FournisseursV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <FournisseursV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -10524,10 +10526,10 @@ function Fournisseurs() {
 // Module Ventes : vue V2 par défaut, gestion avancée (classique) à la demande
 function VenteModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <VentesV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <VentesV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -10968,10 +10970,10 @@ function Achat() {
 // Module RH : vue V2 par défaut (effectifs), gestion avancée (classique) pour employés, contrats, congés et paie
 function RHModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <RhV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <RhV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
@@ -11563,10 +11565,10 @@ function RH() {
 // Module GMAO : vue V2 par défaut, gestion avancée (classique) pour tous les onglets
 function GMAOModule() {
   const [avance, setAvance] = useState(false);
-  if (interfaceV2Active() && !avance) return <GmaoV2 onAvance={() => setAvance(true)} />;
+  if (vueLectureV2() && !avance) return <GmaoV2 onAvance={() => setAvance(true)} />;
   return (
     <div>
-      {interfaceV2Active() && (
+      {vueLectureV2() && (
         <button type="button" onClick={() => setAvance(false)}
           style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
           ← Retour
