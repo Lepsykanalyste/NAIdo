@@ -4,6 +4,7 @@ const db = require('../config/db');
 const { logoImg } = require('../utils/logoNai');
 const { auth } = require('../middleware/auth');
 const { pdfCommercial, nombre, date } = require('../utils/pdfBonAchat');
+const { depuisSaisie } = require('../utils/quantiteDf');
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
@@ -129,20 +130,26 @@ router.post('/:id/transformer-df', auth, async (req, res) => {
         const defaut = Number(l.quantite_kg || l.quantite_pieces || bc.quantite || 1);
         const s = saisies.find(x => String(x.ligne_id) === String(l.id)) || {};
         const qteSaisie = parseFloat(s.quantite);
-        const qte = Number.isFinite(qteSaisie) && qteSaisie > 0 ? qteSaisie : defaut;
+        const saisie = Number.isFinite(qteSaisie) && qteSaisie > 0;
+        const { rows: art } = await client.query('SELECT poids_theorique_kg FROM articles WHERE id=$1', [l.article_id || bc.article_id]);
+        const q = saisie ? depuisSaisie(qteSaisie, l, art[0]?.poids_theorique_kg)
+          : { pcs: parseInt(l.quantite_pieces || 0), kg: defaut };
+        const unite = Number(l.quantite_pieces) > 0 ? 'pcs' : 'kg';
+        const qteBc = unite === 'pcs' ? Number(l.quantite_pieces) : defaut;
+        const qteDf = unite === 'pcs' ? q.pcs : q.kg;
         const observation = String(s.observation || '').trim();
         let description = description_body || ('BC N°' + bc.numero_bc + (bc.reference_client ? ' — Réf. client: ' + bc.reference_client : ''));
         if (l.designation) description += ` — Article : ${l.designation}`;
-        if (qte !== defaut) description += ` — Quantité BC : ${defaut} ; quantité à fabriquer : ${qte}`;
+        if (qteDf !== qteBc) description += ` — Quantité BC : ${qteBc} ${unite} ; quantité à fabriquer : ${qteDf} ${unite}`;
         if (observation) description += ` — Observation : ${observation}`;
         const { rows: df } = await client.query(`
           INSERT INTO demandes_fabrication
             (client_id, article_id, quantite_demandee, bc_id,
-             date_livraison_souhaitee, description, demandeur_id, statut, priorite)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,'en_attente',$8) RETURNING *
-        `, [bc.client_id, l.article_id || bc.article_id, qte,
+             date_livraison_souhaitee, description, demandeur_id, statut, priorite, quantite_pieces)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,'en_attente',$8,$9) RETURNING *
+        `, [bc.client_id, l.article_id || bc.article_id, q.kg,
             bc.id, bc.date_livraison_souhaitee, description,
-            req.user.id, priorite_body]);
+            req.user.id, priorite_body, q.pcs]);
         dfs.push(df[0]);
       }
       await client.query(

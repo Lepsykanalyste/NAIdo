@@ -159,7 +159,10 @@ router.get('/:id/pdf', auth, async (req, res) => {
         WHERE df.id = $1 ORDER BY bl.ordre`, [d.df_id]);
       // Plusieurs OF pour une meme demande (un par article) : chaque OF n'affiche que son propre article
       const nbOf = (await db.query('SELECT COUNT(*)::int AS n FROM ordres_fabrication WHERE df_id = $1', [d.df_id])).rows[0].n;
-      if (nbOf <= 1) lignesBc = r2.rows;
+      // Sinon le PDF porte la quantite de l'OF (celle demandee), pas celle du BC. Les lignes du BC ne
+      // servent que pour une ancienne DF unique couvrant plusieurs articles.
+      const nbDf = (await db.query('SELECT COUNT(*)::int AS n FROM demandes_fabrication WHERE bc_id = (SELECT bc_id FROM demandes_fabrication WHERE id = $1)', [d.df_id])).rows[0].n;
+      if (nbOf <= 1 && nbDf === 1 && r2.rows.length > 1) lignesBc = r2.rows;
     }
 
     const { rows: compoMp } = await db.query(`

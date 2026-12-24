@@ -14,36 +14,13 @@ import { AnimatedPage } from '../motion/components/index.jsx';
 import SidebarV2 from '../v2/SidebarV2.jsx';
 import HeaderV2 from '../v2/HeaderV2.jsx';
 import DashboardV2 from '../v2/DashboardV2.jsx';
-import UtilisateursV2 from '../v2/UtilisateursV2.jsx';
-import StockV2 from '../v2/StockV2.jsx';
-import VentesV2 from '../v2/VentesV2.jsx';
-import ClientsV2 from '../v2/ClientsV2.jsx';
-import FournisseursV2 from '../v2/FournisseursV2.jsx';
-import ArticlesV2 from '../v2/ArticlesV2.jsx';
-import BonsCommandeV2 from '../v2/BonsCommandeV2.jsx';
-import OrdresFabricationV2 from '../v2/OrdresFabricationV2.jsx';
-import DevisV2 from '../v2/DevisV2.jsx';
-import DemandesFabricationV2 from '../v2/DemandesFabricationV2.jsx';
-import QhseV2 from '../v2/QhseV2.jsx';
-import AlertesV2 from '../v2/AlertesV2.jsx';
-import OrdresLivraisonV2 from '../v2/OrdresLivraisonV2.jsx';
-import BonsCessionV2 from '../v2/BonsCessionV2.jsx';
 import { StockMPV2, StockAT3V2, DbmV2 } from '../v2/StocksMagasinV2.jsx';
 import { QuarantaineV2, MatieresPremieresV2 } from '../v2/QuarantaineMPV2.jsx';
 import { NonConformitesV2, RondesV2, ControleCessionV2 } from '../v2/QualiteV2.jsx';
 import { SuiviProductionV2, PlanningMachinesV2, RapportsJournauxV2 } from '../v2/ProductionV2.jsx';
-import ParametresV2 from '../v2/ParametresV2.jsx';
-import CommandesAchatV2 from '../v2/CommandesAchatV2.jsx';
-import GmaoV2 from '../v2/GmaoV2.jsx';
-import RhV2 from '../v2/RhV2.jsx';
-import KpiV2 from '../v2/KpiV2.jsx';
-import JournalV2 from '../v2/JournalV2.jsx';
-import ReferentielsV2 from '../v2/ReferentielsV2.jsx';
 // Lecture de la préférence d'interface (V2 ou classique), mémorisée sur ce poste
 // V2 = seule interface de l'application
 const interfaceV2Active = () => true;
-// Les modules gardent les ecrans de la V1 (toutes leurs actions) ; seule l'apparence passe en V2 (voir .v2-zone)
-const vueLectureV2 = () => false;
 import { AnimatedCounter, BarreAnimee } from '../motion/components/Donnees.jsx';
 import { AnimatedSearch, AnimatedEmptyState, AnimatedSkeleton } from '../motion/components/Bibliotheque.jsx';
 import { AnimatedCard } from '../motion/components/index.jsx';
@@ -955,6 +932,7 @@ function GestionBC() {
         ligne_id: l.id,
         libelle: [l.article_code, l.article_nom || l.designation].filter(Boolean).join(' — ') || 'Article',
         qteBc: [l.quantite_kg ? parseFloat(l.quantite_kg) + ' kg' : '', l.quantite_pieces ? parseInt(l.quantite_pieces) + ' pcs' : ''].filter(Boolean).join(' / ') || '—',
+        unite: parseFloat(l.quantite_pieces) > 0 ? 'pcs' : 'kg',
         quantite: '', observation: '',
       })),
     });
@@ -1167,7 +1145,7 @@ function GestionBC() {
                   <div style={{fontSize:13,fontWeight:700,color:'#1f2937',marginBottom:2}}>{x.libelle}</div>
                   <div style={{fontSize:12,color:'#6b7280',marginBottom:8}}>Quantité du BC : <strong>{x.qteBc}</strong></div>
                   <input type="number" value={x.quantite} onChange={e=>setDfModal(m=>({...m,lignes:m.lignes.map((y,j)=>j===i?{...y,quantite:e.target.value}:y)}))}
-                    placeholder="Quantité à fabriquer (vide = quantité du BC)"
+                    placeholder={`Quantité à fabriquer en ${x.unite} (vide = quantité du BC)`}
                     style={{width:'100%',padding:'7px 10px',borderRadius:8,border:'1px solid #e5e7eb',fontSize:13,marginBottom:6,boxSizing:'border-box'}}/>
                   <input value={x.observation} onChange={e=>setDfModal(m=>({...m,lignes:m.lignes.map((y,j)=>j===i?{...y,observation:e.target.value}:y)}))}
                     placeholder="Observation (ex. 50 000 en stock, DF pour le solde)"
@@ -1310,22 +1288,6 @@ function MenuActionsDF({ df, isDir, user, onValider, onRefuser, onAnnuler, onMod
   );
 }
 
-// Module Demandes de fabrication : vue V2 par défaut, gestion avancée (classique) pour valider ou refuser
-function DFModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <DemandesFabricationV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <DemandesFabrication />
-    </div>
-  );
-}
 
 function DemandesFabrication() {
   const { user } = useAuth();
@@ -2250,22 +2212,6 @@ function QuarantaineAT3() {
   );
 }
 
-// Module OF : vue V2 par défaut, gestion avancée (classique) pour créer, lancer et clôturer
-function OFModule({ setOngletActif }) {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <OrdresFabricationV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <OrdresFabrication setOngletActif={setOngletActif} />
-    </div>
-  );
-}
 
 function OrdresFabrication({ setOngletActif }) {
   const { user } = useAuth();
@@ -2290,7 +2236,7 @@ function OrdresFabrication({ setOngletActif }) {
     setLoading(true);
     try {
       const [o,a,c,m,at] = await Promise.all([
-        axios.get(`${API}/of${filtreStatut?'?statut='+filtreStatut:''}${filtreAtelier?'&atelier_id='+filtreAtelier:''}`),
+        axios.get(`${API}/of`, { params: { statut: filtreStatut || undefined, atelier_id: filtreAtelier || undefined } }),
         axios.get(`${API}/articles`),
         axios.get(`${API}/vente/clients`).catch(()=>({data:[]})),
         axios.get(`${API}/machines`).catch(()=>({data:[]})),
@@ -3979,22 +3925,6 @@ function ListeMultiple({ label, valeur, onChange, options, aide }) {
 
 const COULEURS_ARTICLE = ['Naturel', 'Blanc', 'Noir', 'Bleu', 'Rouge', 'Vert', 'Jaune', 'Gris', 'Transparent', 'Imprimé multicolore'];
 
-// Module Articles : vue V2 par défaut (liste), gestion avancée (classique) pour créer ou modifier
-function ArticlesModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <ArticlesV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Articles />
-    </div>
-  );
-}
 
 function Articles({ typeFixe = null } = {}) {
   const [articles, setArticles] = useState([]);
@@ -5586,90 +5516,10 @@ function BonsCession() {
   );
 }
 
-// Module Alertes : vue V2 par défaut, gestion avancée (suggestions) en classique
-function AlertesModule({ onOuvrir }) {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <AlertesV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Alertes onOuvrir={onOuvrir} />
-    </div>
-  );
-}
 
-// Module Ordres de livraison : vue V2 par défaut, création et impression en classique
-function OrdresLivraisonModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <OrdresLivraisonV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <OrdresLivraison />
-    </div>
-  );
-}
 
-// Modèle commun : vue V2 par défaut, écran classique accessible via « Gestion avancée »
-function ModuleV2({ Vue, Classique }) {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <Vue onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Classique />
-    </div>
-  );
-}
 
-// Module Bons de cession : vue V2 par défaut (lecture), création et validation en classique
-function BonsCessionModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <BonsCessionV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <BonsCession />
-    </div>
-  );
-}
 
-// Module QHSE : vue V2 par défaut, gestion avancée (classique) pour tous les onglets
-function QHSEModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <QhseV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <QHSE />
-    </div>
-  );
-}
 
 function QHSE() {
   const [onglet, setOnglet] = useState('dashboard');
@@ -6995,22 +6845,6 @@ function CampoFormulaire({label,k,type='text',ph='',required=false,form,setForm}
   );
 }
 
-// Module Utilisateurs : vue V2 par défaut, gestion avancée (classique) à la demande
-function UtilisateursModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <UtilisateursV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Utilisateurs />
-    </div>
-  );
-}
 
 function Utilisateurs() {
   const [users, setUsers] = useState([]);
@@ -7633,22 +7467,6 @@ function ImportSage() {
   );
 }
 
-// Module Référentiels : vue V2 par défaut, gestion avancée (classique) pour ajouter ou modifier
-function ReferentielsModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <ReferentielsV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Referentiels />
-    </div>
-  );
-}
 
 function Referentiels() {
   const [onglet, setOnglet] = useState('familles');
@@ -8009,39 +7827,7 @@ function Referentiels() {
   );
 }
 
-// Module Journal : vue V2 par défaut, journal classique à la demande
-function JournalModule({ admin }) {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <JournalV2 admin={admin} onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <JournalActivite admin={admin} embarque />
-    </div>
-  );
-}
 
-// Module KPI : vue V2 par défaut, gestion avancée (classique) pour générer les rapports
-function KPIModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <KpiV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <KPIRapports />
-    </div>
-  );
-}
 
 function KPIRapports() {
   const { effets } = useMotion();
@@ -8144,25 +7930,6 @@ function KPIRapports() {
   );
 }
 
-// Module Stock : vue V2 par défaut, gestion avancée (classique) à la demande
-function StockModule() {
-  const perms = usePerms();
-  const { user } = useAuth();
-  const financier = !!(perms.has_finance || perms.is_super_admin || user?.role === 'super_admin');
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <StockV2 onAvance={() => setAvance(true)} financier={financier} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Stock />
-    </div>
-  );
-}
 
 function Stock() {
   const perms = usePerms();
@@ -8701,7 +8468,7 @@ function Alertes({ onOuvrir }) {
   const [count, setCount] = useState(0);
   const { user: userSug } = useAuth();
   const [suggs, setSuggs] = useState([]);
-  const estAdminSug = ['super_admin','directeur','chef_atelier'].includes(userSug?.role);
+  const estAdminSug = ['super_admin','directeur'].includes(userSug?.role);
   const chargerSuggs = () => { if (estAdminSug) axios.get(`${API}/suggestions`).then(r => setSuggs(Array.isArray(r.data) ? r.data : [])).catch(() => {}); };
   useEffect(() => { chargerSuggs(); }, [estAdminSug]);
   const traiterSugg = async (id, statut) => {
@@ -9608,7 +9375,7 @@ export default function ChefAtelier() {
   useEffect(() => {
     const chargerAlertes = () => {
       axios.get(`${API}/alertes/count`).then(({data}) => setNbAlertes(data.count)).catch(() => {});
-      if (['super_admin','directeur','chef_atelier'].includes(user?.role)) axios.get(`${API}/suggestions/compteur`).then(({data}) => setNbSuggestions(data.count || 0)).catch(() => {});
+      if (['super_admin','directeur'].includes(user?.role)) axios.get(`${API}/suggestions/compteur`).then(({data}) => setNbSuggestions(data.count || 0)).catch(() => {});
       axios.get(`${API}/suggestions/mes/compteur`).then(({data}) => setNbReponsesSugg(data.count || 0)).catch(() => {});
       axios.get(`${API}/notifications`).then(({data}) => setNotifs(data || { total: 0, items: [] })).catch(() => {});
     };
@@ -9948,42 +9715,42 @@ function OrdresLivraison() {
     switch(id) {
       case 'devis': return <DevisModule />;
       case 'bc': return <BCModule />;
-      case 'df': return <DFModule />;
-      case 'ol': return <OrdresLivraisonModule />;
-      case 'of': return <OFModule setOngletActif={setOngletActif} />;
-      case 'quarantaine': return <ModuleV2 Vue={QuarantaineV2} Classique={QuarantaineAT3} />;
+      case 'df': return <DemandesFabrication />;
+      case 'ol': return <OrdresLivraison />;
+      case 'of': return <OrdresFabrication setOngletActif={setOngletActif} />;
+      case 'quarantaine': return <QuarantaineAT3 />;
       case 'dashboard': return (() => { if (user?.role === 'achat') return <DashboardAchat />; if (user?.role === 'chef_atelier') return <DashboardAT3 />; if (user?.role === 'magasinier_mp') return <DashboardMagasinMP />; if (['magasinier','magasinier_at3','magasinier_central'].includes(user?.role)) return <DashboardMagasin />; if (['qualite','qhse','responsable_qhse'].includes(user?.role)) return <DashboardQualite />; if (['rh','responsable_rh'].includes(user?.role)) return <DashboardRH />; if (user?.role === 'comptable') return <DashboardComptable />; if (user?.role === 'commercial_at3') return <DashboardCommercial />; return <Dashboard />; })();
-      case 'production': return <ModuleV2 Vue={SuiviProductionV2} Classique={SuiviProduction} />;
-      case 'planning': return <ModuleV2 Vue={PlanningMachinesV2} Classique={PlanningMachines} />;
-      case 'rapportjour': return <ModuleV2 Vue={RapportsJournauxV2} Classique={RapportsJournaliers} />;
-      case 'articles': return <ArticlesModule />;
-      case 'matieres': return <ModuleV2 Vue={MatieresPremieresV2} Classique={MatieresPremières} />;
-      case 'stock': return <StockModule />;
-      case 'clients': return <ClientsModule />;
-      case 'vente': return <VenteModule />;
-      case 'fournisseurs': return <FournisseursModule />;
-      case 'achat': return <ModuleV2 Vue={CommandesAchatV2} Classique={AchatsV2} />;
+      case 'production': return <SuiviProduction />;
+      case 'planning': return <PlanningMachines />;
+      case 'rapportjour': return <RapportsJournaliers />;
+      case 'articles': return <Articles />;
+      case 'matieres': return <MatieresPremières />;
+      case 'stock': return <Stock />;
+      case 'clients': return <Clients />;
+      case 'vente': return <Vente />;
+      case 'fournisseurs': return <Fournisseurs />;
+      case 'achat': return <AchatsV2 />;
       case 'articles_divers': return <Articles typeFixe="article_divers" />;
       case 'demandes_achat': return <DemandesAchatAtelier />;
-      case 'cession': return <BonsCessionModule />;
-      case 'qhse': return <QHSEModule />;
-      case 'rh': return <RHModule />;
-      case 'gmao': return <GMAOModule />;
-      case 'kpi': return <KPIModule />;
-      case 'parametres': return <ModuleV2 Vue={ParametresV2} Classique={ParametresSysteme} />;
+      case 'cession': return <BonsCession />;
+      case 'qhse': return <QHSE />;
+      case 'rh': return <RH />;
+      case 'gmao': return <GMAO />;
+      case 'kpi': return <KPIRapports />;
+      case 'parametres': return <ParametresSysteme />;
       case 'ia': return interfaceV2Active() ? <AssistantV2 /> : <AssistantNAI />;
-      case 'users': return <UtilisateursModule />;
+      case 'users': return <Utilisateurs />;
       case 'import': return <ImportSage />;
-      case 'alertes': return <AlertesModule onOuvrir={setOngletActif} />;
-      case 'journal': return <JournalModule admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} />;
+      case 'alertes': return <Alertes onOuvrir={setOngletActif} />;
+      case 'journal': return <JournalActivite admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} embarque />;
       case 'at3flux': return <Atelier3Flux />;
-      case 'dbm': return <ModuleV2 Vue={DbmV2} Classique={DBM_StockAT3} />;
-      case 'stock_at3': return <ModuleV2 Vue={StockAT3V2} Classique={ModuleStockAT3} />;
-      case 'stock_mp': return <ModuleV2 Vue={StockMPV2} Classique={ModuleStockMP} />;
-      case 'ronde': return <ModuleV2 Vue={RondesV2} Classique={RondeChef} />;
-      case 'nc': return <ModuleV2 Vue={NonConformitesV2} Classique={NonConformite} />;
-      case 'cession_ctrl': return <ModuleV2 Vue={ControleCessionV2} Classique={ControleAvantCession} />;
-      case 'referentiels': return <ReferentielsModule />;
+      case 'dbm': return <DBM_StockAT3 />;
+      case 'stock_at3': return <ModuleStockAT3 />;
+      case 'stock_mp': return <ModuleStockMP />;
+      case 'ronde': return <RondeChef />;
+      case 'nc': return <NonConformite />;
+      case 'cession_ctrl': return <ControleAvantCession />;
+      case 'referentiels': return <Referentiels />;
       default: return <Dashboard />;
     }
   };
@@ -10162,7 +9929,7 @@ function OrdresLivraison() {
             <div onClick={e => e.stopPropagation()} style={{ position:'absolute', bottom:'100%', left:8, right:8, background:'#111827', border:'1px solid #374151', borderRadius:10, padding:6, marginBottom:6, boxShadow:'0 8px 24px rgba(0,0,0,0.4)', zIndex:50 }}>
               <button onClick={() => { setMenuProfil(false); setProfilSection('compte'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>⚙ Paramètres</button>
               <button onClick={() => { setMenuProfil(false); setProfilSection('mail'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>✉ Configuration e-mail</button>
-              {['super_admin','directeur','chef_atelier'].includes(user?.role) && <button onClick={() => { setMenuProfil(false); setSugModal('liste'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Suggestions reçues</button>}
+              {['super_admin','directeur'].includes(user?.role) && <button onClick={() => { setMenuProfil(false); setSugModal('liste'); }} style={{ display:'block', width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Suggestions reçues</button>}
               <button onClick={() => { setMenuProfil(false); setSugModal('mes'); }} style={{ display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', background:'none', border:'none', color:'#e5e7eb', padding:'8px 10px', borderRadius:6, cursor:'pointer', fontSize:13 }}>💡 Suggestions{nbReponsesSugg > 0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, minWidth:18, height:18, padding:'0 5px', fontSize:11, fontWeight:700, display:'inline-flex', alignItems:'center', justifyContent:'center' }}>{nbReponsesSugg}</span>}</button>
             </div>
           )}
@@ -10250,25 +10017,6 @@ function OrdresLivraison() {
   );
 }
 
-// ══════════════════════════════════════════════════════════════
-// MODULE CLIENTS
-// ══════════════════════════════════════════════════════════════
-// Module Clients : vue V2 par défaut, gestion avancée (classique) à la demande
-function ClientsModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <ClientsV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Clients />
-    </div>
-  );
-}
 
 function Clients() {
   const [clients, setClients] = useState([]);
@@ -10394,25 +10142,6 @@ function Clients() {
   );
 }
 
-// ══════════════════════════════════════════════════════════════
-// MODULE FOURNISSEURS
-// ══════════════════════════════════════════════════════════════
-// Module Fournisseurs : vue V2 par défaut, gestion avancée (classique) à la demande
-function FournisseursModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <FournisseursV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Fournisseurs />
-    </div>
-  );
-}
 
 function Fournisseurs() {
   const [fournisseurs, setFournisseurs] = useState([]);
@@ -10520,25 +10249,6 @@ function Fournisseurs() {
   );
 }
 
-// ══════════════════════════════════════════════════════════════
-// MODULE VENTE — inspiré de Leinad Sale
-// ══════════════════════════════════════════════════════════════
-// Module Ventes : vue V2 par défaut, gestion avancée (classique) à la demande
-function VenteModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <VentesV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <Vente />
-    </div>
-  );
-}
 
 function Vente() {
   const { user } = useAuth();
@@ -10964,25 +10674,6 @@ function Achat() {
   );
 }
 
-// ══════════════════════════════════════════════════════════════
-// MODULE RH
-// ══════════════════════════════════════════════════════════════
-// Module RH : vue V2 par défaut (effectifs), gestion avancée (classique) pour employés, contrats, congés et paie
-function RHModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <RhV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <RH />
-    </div>
-  );
-}
 
 function RH() {
   const [onglet, setOnglet] = useState('dashboard');
@@ -11559,25 +11250,6 @@ function RH() {
   );
 }
 
-// ══════════════════════════════════════════════════════════════
-// MODULE GMAO
-// ══════════════════════════════════════════════════════════════
-// Module GMAO : vue V2 par défaut, gestion avancée (classique) pour tous les onglets
-function GMAOModule() {
-  const [avance, setAvance] = useState(false);
-  if (vueLectureV2() && !avance) return <GmaoV2 onAvance={() => setAvance(true)} />;
-  return (
-    <div>
-      {vueLectureV2() && (
-        <button type="button" onClick={() => setAvance(false)}
-          style={{ marginBottom: 12, padding: '8px 14px', border: '1px solid #cfe0ea', borderRadius: 999, background: '#fff', color: '#17415d', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-          ← Retour
-        </button>
-      )}
-      <GMAO />
-    </div>
-  );
-}
 
 function GMAO() {
   const [onglet, setOnglet] = useState('dashboard');

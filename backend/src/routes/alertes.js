@@ -130,7 +130,7 @@ router.put('/config/:id', auth, role('chef_atelier'), async (req, res) => {
 });
 
 // POST /api/alertes/verifier — Déclencher vérification manuelle
-router.post('/verifier', auth, role('chef_atelier'), async (req, res) => {
+router.post('/verifier', auth, role('chef_atelier', 'directeur', 'super_admin'), async (req, res) => {
   try {
     await db.query('SELECT verifier_alertes()');
     res.json({ success: true });

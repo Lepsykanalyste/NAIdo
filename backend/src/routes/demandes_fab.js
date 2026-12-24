@@ -5,6 +5,7 @@ const db = require('../config/db');
 const { logoImg } = require('../utils/logoNai');
 const { auth } = require('../middleware/auth');
 const { pdfCommercial, nombre, date } = require('../utils/pdfBonAchat');
+const { quantitesDf } = require('../utils/quantiteDf');
 
 // GET /api/df
 router.get('/', auth, async (req, res) => {
@@ -13,7 +14,7 @@ router.get('/', auth, async (req, res) => {
     let q = `
       SELECT df.*, 
              c.raison_sociale AS client_nom,
-             a.designation AS article_nom, a.code AS article_code,
+             a.designation AS article_nom, a.code AS article_code, a.poids_theorique_kg AS article_poids,
              u1.nom||' '||u1.prenom AS demandeur_nom,
              u2.nom||' '||u2.prenom AS valideur_nom,
              COALESCE((SELECT string_agg(x.numero_of, ', ' ORDER BY x.numero_of) FROM ordres_fabrication x WHERE x.df_id = df.id), o.numero_of) AS numero_of,
@@ -60,8 +61,12 @@ router.post('/', auth, async (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
+// Valider ou refuser : memes roles que les boutons de l'ecran
+const peutDecider = (req, res, next) => ['super_admin', 'directeur', 'chef_atelier'].includes(req.user.role)
+  ? next() : res.status(403).json({ error: 'Seule la direction peut valider ou refuser une demande de fabrication' });
+
 // PUT /api/df/:id/valider — la direction valide : un OF est cree pour CHAQUE article du bon de commande
-router.put('/:id/valider', auth, async (req, res) => {
+router.put('/:id/valider', auth, peutDecider, async (req, res) => {
   const client = await db.connect();
   try {
     const { machine_id, atelier_id, date_debut_prevue } = req.body || {};
@@ -79,7 +84,19 @@ router.put('/:id/valider', auth, async (req, res) => {
                a.poids_theorique_kg, a.cadence_theorique_kg_h, a.temps_reglage_min
         FROM bc_lignes bl JOIN articles a ON a.id = bl.article_id
         WHERE bl.bc_id = $1 ORDER BY bl.ordre`, [d.bc_id]);
-      lignes = r.rows.map(l => {
+      // Une DF par article : l'OF porte la quantite de la DF. Seule une ancienne DF unique couvrant
+      // un BC de plusieurs articles cree encore un OF par ligne du BC.
+      const { rows: nbDf } = await client.query('SELECT COUNT(*)::int AS n FROM demandes_fabrication WHERE bc_id = $1', [d.bc_id]);
+      let source = r.rows;
+      if (!(nbDf[0].n === 1 && r.rows.length > 1)) {
+        const ligne = r.rows.find(l => String(l.article_id) === String(d.article_id));
+        source = [];
+        if (ligne) {
+          const q = quantitesDf(d, ligne, ligne.poids_theorique_kg);
+          source = [{ ...ligne, quantite_pieces: q.pcs, quantite_kg: q.kg }];
+        }
+      }
+      lignes = source.map(l => {
         const pcs = num(l.quantite_pieces);
         return { article_id: l.article_id, pcs, kg: num(l.quantite_kg) || pcs * num(l.poids_theorique_kg),
                  cadence: num(l.cadence_theorique_kg_h), reglage: l.temps_reglage_min === null || l.temps_reglage_min === undefined ? 30 : num(l.temps_reglage_min) };
@@ -119,7 +136,7 @@ router.put('/:id/valider', auth, async (req, res) => {
 });
 
 // PUT /api/df/:id/refuser
-router.put('/:id/refuser', auth, async (req, res) => {
+router.put('/:id/refuser', auth, peutDecider, async (req, res) => {
   try {
     const { motif_refus } = req.body;
     const { rows } = await db.query(`
@@ -159,14 +176,16 @@ router.get('/:id/pdf', auth, async (req, res) => {
     // La DF porte SA quantite (pieces et kg), pas le total du BC : on prend la ligne du BC du meme article
     // seulement pour le prix et le montant
     const ligneBc = bcl.find(l => String(l.article_id) === String(d.article_id)) || null;
-    pcs = n(d.quantite_pieces);
-    kg = n(d.quantite_demandee);
-    ttc = ligneBc ? n(ligneBc.montant_ttc) : 0;
+    ({ pcs, kg } = quantitesDf(d, ligneBc, d.article_poids));
+    // Prix unitaire du BC ; le montant suit la quantite de la DF
+    const part = ligneBc && n(ligneBc.quantite_pieces) > 0 ? pcs / n(ligneBc.quantite_pieces)
+      : ligneBc && n(ligneBc.quantite_kg) > 0 ? kg / n(ligneBc.quantite_kg) : 0;
+    ttc = ligneBc ? Math.round(n(ligneBc.montant_ttc) * part) : 0;
     const lignesPdf = [[d.article_code || '', d.article_nom || '',
                         pcs ? nombre(pcs, 0) : '—',
                         kg ? nombre(kg, 2) : '—',
                         ligneBc ? nombre(ligneBc.prix_unitaire_ht) : '—',
-                        ligneBc ? nombre(ligneBc.montant_ttc) : '—']];
+                        ligneBc ? nombre(ttc) : '—']];
     const statutLabel = { en_attente: 'En attente', validee: 'Validée', refusee: 'Refusée', annulee: 'Annulée', en_cours: 'En cours', terminee: 'Terminée' }[d.statut] || d.statut;
     // Signatures : celles des personnes qui ont fait la demande et qui l'ont validee (si elles ont importe la leur)
     const sigDe = async uid => {
