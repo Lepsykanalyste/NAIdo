@@ -1228,7 +1228,7 @@ function MenuActionsDF({ df, isDir, user, onValider, onRefuser, onAnnuler, onMod
             {mode==="voir" && (
               <div>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,fontSize:13,marginBottom:12}}>
-                  {[["Article",df.article_nom+" ("+df.article_code+")"],["Client",df.client_nom||"—"],["Quantité",(df.quantite_pieces&&df.quantite_pieces>0?parseFloat(df.quantite_pieces).toLocaleString('fr-FR')+' pcs — ':'')+(df.quantite_demandee||0)+' kg'],["Priorité",stars(df.priorite)],["Livraison souhaitée",fmtDate(df.date_livraison_souhaitee)],["Statut",df.statut],["BC origine",df.numero_bc||"—"],["OF généré",df.numero_of||"—"],["Demandeur",df.demandeur_nom||"—"],["Validé par",df.valideur_nom||"—"]].map(([l,v])=>(
+                  {[["Article",df.article_nom+" ("+df.article_code+")"],["Client",df.client_nom||"—"],["Quantité",(df.quantite_pieces&&df.quantite_pieces>0?parseFloat(df.quantite_pieces).toLocaleString('fr-FR')+' pcs — ':'')+(df.quantite_demandee||0)+' kg'],["Priorité",stars(df.priorite)],["Livraison souhaitée",fmtDate(df.date_livraison_souhaitee)],["Statut",df.statut],["BC origine",df.numero_bc||"—"],["Quantité du BC",df.bc_quantite_pieces>0?parseFloat(df.bc_quantite_pieces).toLocaleString('fr-FR')+' pcs':"—"],["OF généré",df.numero_of||"—"],["Demandeur",df.demandeur_nom||"—"],["Validé par",df.valideur_nom||"—"]].map(([l,v])=>(
                     <div key={l} style={{background:"#f9fafb",borderRadius:8,padding:"8px 12px"}}>
                       <div style={{fontSize:10,color:"#6b7280",fontWeight:600}}>{l}</div>
                       <div style={{fontWeight:600,marginTop:2}}>{v}</div>
@@ -1656,7 +1656,7 @@ function DemandesFabrication() {
               {dfMode==='voir' && (
                 <div>
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,fontSize:13,marginBottom:12}}>
-                    {[['Client',dfSelectionne.client_nom||'—'],['Quantité',(dfSelectionne.quantite_pieces>0?parseFloat(dfSelectionne.quantite_pieces).toLocaleString('fr-FR')+' pcs — ':'')+parseFloat(dfSelectionne.quantite_totale_kg||dfSelectionne.quantite_demandee||0).toFixed(1)+' kg'],['Priorité','⭐'.repeat(dfSelectionne.priorite||1)],['Livraison',dfSelectionne.date_livraison_souhaitee?new Date(dfSelectionne.date_livraison_souhaitee).toLocaleDateString('fr-FR'):'—'],['Statut',({'en_attente':'En attente','validee':'Validée → OF','refusee':'Refusée','annulee':'Annulée'}[dfSelectionne.statut]||dfSelectionne.statut)],['BC origine',dfSelectionne.numero_bc||'—'],['OF généré',dfSelectionne.numero_of||'—'],['Demandeur',dfSelectionne.demandeur_nom||'—'],['Validé par',dfSelectionne.valideur_nom||'—']].map(([l,v])=>(
+                    {[['Client',dfSelectionne.client_nom||'—'],['Quantité du BC',dfSelectionne.bc_quantite_pieces>0?parseFloat(dfSelectionne.bc_quantite_pieces).toLocaleString('fr-FR')+' pcs':'—'],['Quantité',(dfSelectionne.quantite_pieces>0?parseFloat(dfSelectionne.quantite_pieces).toLocaleString('fr-FR')+' pcs — ':'')+parseFloat(dfSelectionne.quantite_totale_kg||dfSelectionne.quantite_demandee||0).toFixed(1)+' kg'],['Priorité','⭐'.repeat(dfSelectionne.priorite||1)],['Livraison',dfSelectionne.date_livraison_souhaitee?new Date(dfSelectionne.date_livraison_souhaitee).toLocaleDateString('fr-FR'):'—'],['Statut',({'en_attente':'En attente','validee':'Validée → OF','refusee':'Refusée','annulee':'Annulée'}[dfSelectionne.statut]||dfSelectionne.statut)],['BC origine',dfSelectionne.numero_bc||'—'],['OF généré',dfSelectionne.numero_of||'—'],['Demandeur',dfSelectionne.demandeur_nom||'—'],['Validé par',dfSelectionne.valideur_nom||'—']].map(([l,v])=>(
                       <div key={l} style={{background:'#f9fafb',borderRadius:8,padding:'8px 12px'}}>
                         <div style={{fontSize:10,color:'#6b7280',fontWeight:600}}>{l}</div>
                         <div style={{fontWeight:600,marginTop:2}}>{v}</div>
@@ -8609,7 +8609,7 @@ function Alertes({ onOuvrir }) {
           </div>
         )}
       </div>
-      <SectionStockBas />
+      {userSug?.role !== 'chef_atelier' && <SectionStockBas />}
     </div>
   );
 }

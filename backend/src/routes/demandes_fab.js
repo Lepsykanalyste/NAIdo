@@ -20,6 +20,7 @@ router.get('/', auth, async (req, res) => {
              COALESCE((SELECT string_agg(x.numero_of, ', ' ORDER BY x.numero_of) FROM ordres_fabrication x WHERE x.df_id = df.id), o.numero_of) AS numero_of,
              (SELECT COUNT(*)::int FROM ordres_fabrication x WHERE x.df_id = df.id) AS nb_of,
              bc.numero_bc,
+(SELECT COALESCE(SUM(bl.quantite_pieces),0) FROM bc_lignes bl WHERE bl.bc_id = df.bc_id) AS bc_quantite_pieces,
              df.quantite_demandee AS quantite_totale_kg
       FROM demandes_fabrication df
       LEFT JOIN clients_complet c ON c.id=df.client_id
