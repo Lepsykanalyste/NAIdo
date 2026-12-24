@@ -724,8 +724,8 @@ export default function Operateur() {
         })()}
 
         {/* ══ CONFIG ══ */}
-        {/* Poste impression : les bobines envoyées par le chef sont visibles dès l'accueil, sans OF ni session */}
-        {typePoste==='impression'&&etape==='config'&&<FileImpression/>}
+        {/* Poste impression : les bobines envoyées par le chef apparaissent une fois le shift choisi, là où l'opérateur travaille */}
+        {typePoste==='impression'&&shiftSel&&etape!=='arret'&&<FileImpression/>}
         {etape==='config'&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             <div style={{background:'#fff',borderRadius:14,padding:20,border:'1px solid #e5e7eb'}}>
