@@ -242,7 +242,9 @@ const btnMenuPerso = { width:'100%', padding:'6px 10px', borderRadius:6, border:
 const flechePerso = { background:'#1f2937', border:'1px solid #374151', color:'#e5e7eb', borderRadius:4, width:20, height:20, cursor:'pointer', fontSize:11, padding:0, lineHeight:1 };
 
 // Menu de la personne : seuls les ecrans coches dans la matrice restent (les separateurs vides sont retires)
-function menuPourMoi(menu, ecrans) {
+function menuPourMoi(menuComplet, ecrans, role) {
+  // Gestion des comptes : le serveur la refuse a la direction, on ne lui montre pas le menu
+  const menu = role === 'directeur' ? menuComplet.filter(i => i.id !== 'users') : menuComplet;
   if (!ecrans || ecrans.tout) return menu;
   const voir = new Set(ecrans.ecrans);
   const filtre = menu.filter(i => i.id.startsWith('separator') || voir.has(i.id) || i.id === 'journal');
@@ -878,7 +880,15 @@ function GestionBC() {
   const [bcAVenir, setBcAVenir] = useState(false);
   const LIGNE_BC_VIDE = {article_id:'',kg:'',pcs:'',pu:''};
   const [bcLignes, setBcLignes] = useState([LIGNE_BC_VIDE]);
-  const majLigneBc = (i, patch) => setBcLignes(ls => ls.map((l, j) => j === i ? {...l, ...patch} : l));
+  const majLigneBc = (i, patch) => setBcLignes(ls => ls.map((l, j) => {
+    if (j !== i) return l;
+    const n = {...l, ...patch};
+    if ('pcs' in patch || 'article_id' in patch) {
+      const poids = parseFloat(articles.find(a => String(a.id) === String(n.article_id))?.poids_theorique_kg) || 0;
+      if (poids > 0 && (parseFloat(n.pcs) > 0 || 'pcs' in patch)) n.kg = parseFloat(n.pcs) > 0 ? String(+(parseFloat(n.pcs) * poids).toFixed(3)) : '';
+    }
+    return n;
+  }));
   const [bcTva, setBcTva] = useState('18');
   // Prix unitaires HT ; TVA sur le total ; TTC = HT + TVA
   const totauxBc = () => {
@@ -9291,7 +9301,7 @@ export default function ChefAtelier() {
   };
   // Menu de la personne : écrans visibles, dans l'ordre et les groupes qu'elle a choisis
   const etatMenu = () => {
-    const base = menuPourMoi(ecransMoi ? MENU : getMenuFiltre(user?.role), ecransMoi);
+    const base = menuPourMoi(ecransMoi ? MENU : getMenuFiltre(user?.role), ecransMoi, user?.role);
     const visibles = base.filter(i => !i.separator);
     const ids = visibles.map(i => i.id);
     const ordre = [...dispo.ordre.filter(id => ids.includes(id)), ...ids.filter(id => !dispo.ordre.includes(id))];
@@ -9742,7 +9752,7 @@ function OrdresLivraison() {
       case 'users': return <Utilisateurs />;
       case 'import': return <ImportSage />;
       case 'alertes': return <Alertes onOuvrir={setOngletActif} />;
-      case 'journal': return <JournalActivite admin={['super_admin','directeur','chef_atelier'].includes(user?.role)} embarque />;
+      case 'journal': return <JournalActivite admin={['super_admin','directeur'].includes(user?.role)} embarque />;
       case 'at3flux': return <Atelier3Flux />;
       case 'dbm': return <DBM_StockAT3 />;
       case 'stock_at3': return <ModuleStockAT3 />;
@@ -9873,7 +9883,7 @@ function OrdresLivraison() {
               </>
             );
           })()}
-          {!(editionMenu || etatMenu().perso) && menuPourMoi(ecransMoi ? MENU : getMenuFiltre(user?.role), ecransMoi).map(item => {
+          {!(editionMenu || etatMenu().perso) && menuPourMoi(ecransMoi ? MENU : getMenuFiltre(user?.role), ecransMoi, user?.role).map(item => {
             if (item.separator) {
               return sidebarOuverte ? (
                 <div key={item.id} style={{ padding:'12px 14px 4px', fontSize:10, fontWeight:700, color:'#4b5563', letterSpacing:1, textTransform:'uppercase', whiteSpace:'nowrap' }}>

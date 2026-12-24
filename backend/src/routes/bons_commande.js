@@ -55,8 +55,18 @@ router.post('/', auth, uploadBcClient.single('fichier_bc'), async (req, res) => 
 
   // Prix unitaires HT ; la TVA s'applique au total (taux par défaut 18 %)
   const taux = b.taux_tva !== undefined && b.taux_tva !== '' ? parseFloat(b.taux_tva) : 18;
+  // Poids d'une piece de chaque article : sert a completer les kg du BC
+  const poidsArticles = {};
+  try {
+    const { rows } = await db.query('SELECT id::text AS id, poids_theorique_kg FROM articles WHERE id::text = ANY($1)', [lignes.map(l => String(l.article_id))]);
+    rows.forEach(a => { poidsArticles[a.id] = parseFloat(a.poids_theorique_kg) || 0; });
+  } catch (e) { return res.status(500).json({ error: e.message }); }
   const lignesCalc = lignes.map((l, i) => {
-    const kg = parseFloat(l.quantite_kg) || 0;
+    let kg = parseFloat(l.quantite_kg) || 0;
+    const poids = poidsArticles[String(l.article_id)] || 0;
+    const nbPieces = parseInt(l.quantite_pieces) || 0;
+    // Kg vides, ou poids d'une seule piece saisi a la place du total
+    if (nbPieces > 1 && poids > 0 && kg <= poids) kg = +(nbPieces * poids).toFixed(3);
     const pcs = parseInt(l.quantite_pieces) || 0;
     const pu = parseFloat(l.prix_unitaire_fcfa) || 0;
     const ht = pu ? (pcs ? pcs * pu : kg * pu) : 0;

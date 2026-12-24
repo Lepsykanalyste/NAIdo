@@ -332,7 +332,7 @@ export default function DashboardV2({ d, erreur, exceptions, decider }) {
         <Indicateur libelle="OF en retard" valeur={retard} couleur="#dc2626" alerte={retard > 0} ecran="of" />
         <Indicateur libelle="Taux de rebut du mois" valeur={`${rebut} %`} couleur="#7c3aed" ecran="production" />
         <Indicateur libelle="Articles sous stock mini" valeur={sousStock} couleur="#f59e0b" alerte={sousStock > 0} ecran="stock" />
-        <Indicateur libelle="Bons à valider" valeur={Number(at.bons_a_valider) || 0} couleur="#dc2626" aide={fcfa(at.montant_bons_a_valider)} alerte={Number(at.bons_a_valider) > 0} ecran="bc" />
+        <Indicateur libelle="Bons à valider" valeur={Number(at.bons_a_valider) || 0} couleur="#dc2626" aide={fcfa(at.montant_bons_a_valider)} alerte={Number(at.bons_a_valider) > 0} ecran="achat" />
         <Indicateur libelle="Demandes d'achat" valeur={Number(at.demandes_en_attente) || 0} couleur="#f59e0b" aide="en attente" ecran="achat" />
         <Indicateur libelle="Non-conformités" valeur={Number(at.non_conformites_ouvertes) || 0} couleur="#f59e0b" aide="ouvertes" ecran="nc" />
         <Indicateur libelle="Pannes" valeur={Number(at.pannes_non_reglees) || 0} couleur="#dc2626" aide="non réglées" alerte={Number(at.pannes_non_reglees) > 0} ecran="gmao" />
