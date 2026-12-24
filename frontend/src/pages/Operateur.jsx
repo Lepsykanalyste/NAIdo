@@ -83,12 +83,12 @@ function TicketBobine({ ticket, of, machine, shift, user, onClose }) {
   ].filter(x=>x!==undefined);
 
   const construireHtml=(qrImg)=>`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${ticket.numero_ticket}</title>
-<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Courier New',monospace;font-size:11px;width:72mm;margin:0 auto;padding:4mm}
-hr{border:none;border-top:1px dashed #000;margin:4px 0}.s{border:none;border-top:2px solid #000;margin:4px 0}
-.r{display:flex;justify-content:space-between;padding:1.5px 0}.lbl{color:#444}.val{font-weight:bold;text-align:right}
-.big{font-size:15px}.qr{text-align:center;margin:5px 0}.sig{border:1px solid #000;padding:4px;min-height:14mm}
-.foot{font-size:8px;color:#666;text-align:center;margin-top:3mm;border-top:1px dashed #999;padding-top:2mm}
-@media print{@page{size:72mm auto;margin:0}}</style></head>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Courier New',monospace;font-size:18px;width:100%;max-width:190mm;margin:0 auto;padding:6mm}
+hr{border:none;border-top:1px dashed #000;margin:6px 0}.s{border:none;border-top:2px solid #000;margin:6px 0}
+.r{display:flex;justify-content:space-between;padding:3px 0}.lbl{color:#444}.val{font-weight:bold;text-align:right}
+.big{font-size:26px}.qr{text-align:center;margin:8px 0}.sig{border:1px solid #000;padding:6px;min-height:30mm}
+.foot{font-size:11px;color:#666;text-align:center;margin-top:5mm;border-top:1px dashed #999;padding-top:3mm}
+@media print{@page{size:A4;margin:10mm}}</style></head>
 <body onload="window.print()">
 <div style="text-align:center;font-size:15px;font-weight:900">NAI</div>
 <div style="text-align:center;font-size:9px;color:#555">AT3 — ${isSD?'SOUDURE/DECOUPE':'EXTRUSION'}</div>
@@ -97,7 +97,7 @@ hr{border:none;border-top:1px dashed #000;margin:4px 0}.s{border:none;border-top
 ${rows.map(r=>r===null?'<hr/>':
   `<div class="r${r.bold?' bold':''}"><span class="lbl">${r.l}</span><span class="val${r.big?' big':''}">${r.v}</span></div>`
 ).join('')}
-<div class="qr">${qrImg?`<img src="${qrImg}" width="120" height="120"/>`:''}
+<div class="qr">${qrImg?`<img src="${qrImg}" width="170" height="170"/>`:''}
 <div style="font-size:8px;color:#666">${ticket.numero_ticket}</div></div><hr/>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
 <div class="sig"><div style="font-size:8px;font-weight:bold">OPÉRATEUR</div>${user?.prenom||''} ${user?.nom||''}${sigOp?`<img src="${sigOp}" style="max-height:12mm;max-width:100%;display:block;margin:1mm 0"/>`:'<br/><br/>Signature:'}</div>
@@ -107,8 +107,8 @@ ${rows.map(r=>r===null?'<hr/>':
 
   // Le QR est (re)généré au moment d'imprimer : il figure toujours sur le ticket imprimé
   const imprimer=async()=>{
-    const w=window.open('','_blank','width=400,height=700');
-    const qrImg = qr || await qrImage(window.location.origin+'/api/tickets/'+ticket.id+'/view',{width:130,margin:1,color:{dark:'#1c1917',light:'#fff'}});
+    const w=window.open('','_blank','width=1000,height=900');
+    const qrImg = qr || await qrImage(window.location.origin+'/api/tickets/'+ticket.id+'/view',{width:170,margin:1,color:{dark:'#1c1917',light:'#fff'}});
     w.document.write(construireHtml(qrImg));
     w.document.close();
   };

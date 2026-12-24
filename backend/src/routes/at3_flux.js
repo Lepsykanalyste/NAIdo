@@ -387,7 +387,19 @@ router.get('/impression', auth, async (req, res) => {
       WHERE b.statut = 'impression'
       ORDER BY b.heure_entree_impr ASC
     `);
-    ok(res, rows);
+    // Bobines envoyées par le chef (tickets validés vers AT3-IMP) : même forme que les bobines
+    const { rows: tickets } = await db.query(`
+      SELECT t.id, t.numero_ticket AS numero_bobine, t.numero_ticket AS numero_lot,
+             t.of_id, o.numero_of, a.code AS article_code, a.designation AS article_nom,
+             a.longueur_mm, a.largeur_mm, a.couleur, m.code AS machine_code, t.valide_at AS heure_entree_impr
+      FROM tickets_production t
+      LEFT JOIN ordres_fabrication o ON o.id = t.of_id
+      LEFT JOIN articles a           ON a.id = o.article_id
+      LEFT JOIN machines m           ON m.id = t.machine_id
+      WHERE t.zone_actuelle = 'AT3-IMP'
+      ORDER BY t.valide_at ASC NULLS LAST
+    `);
+    ok(res, [...rows, ...tickets]);
   } catch(e) { erreur(res, e, 'Erreur liste impression'); }
 });
 
@@ -402,6 +414,19 @@ router.post('/impression/terminer', auth, async (req, res) => {
       controle_ok, nb_reprises, motif_reprise, observations
     } = req.body;
     const operateur_id = req.user?.id;
+
+    // Ticket envoyé par le chef vers l'impression : il passe à la soudure/découpe (étape suivante)
+    // Le contrôle détaillé (encre, couleur) n'a pas de place pour un ticket : seule la sortie est tracée
+    const { rows: ticketImpr } = await client.query(
+      "SELECT id FROM tickets_production WHERE id=$1 AND zone_actuelle='AT3-IMP'", [bobine_id]
+    );
+    if (ticketImpr.length) {
+      await client.query(
+        "UPDATE tickets_production SET zone_actuelle='AT3-SOUD', imprime=true, imprime_at=NOW() WHERE id=$1", [bobine_id]
+      );
+      await client.query('COMMIT');
+      return ok(res, { message: 'Bobine → Soudure/Découpe ✓' });
+    }
 
     await client.query(`
       INSERT INTO controles_impression (
