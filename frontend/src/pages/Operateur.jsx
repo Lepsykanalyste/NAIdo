@@ -74,9 +74,11 @@ function TicketBobine({ ticket, of, machine, shift, user, onClose }) {
     {l:'ÉPAISSEUR',v:(reglageP.epaisseur_um||of?.epaisseur_um)?`${reglageP.epaisseur_um||of?.epaisseur_um} µm`:'—'},null,
     {l:'POIDS BRUT',v:`${fmt(ticket.poids_brut_kg)} kg`},
     {l:'TARE / MAND.',v:`${fmt(ticket.poids_mandrin_kg)} kg`},
-    {l:'POIDS NET ★',v:`${fmt(ticket.poids_net_kg)} kg`,bold:true,big:true},
+    ...(ticket.poids_final_impression_kg!=null?[{l:'POIDS REÇU',v:`${fmt(ticket.poids_net_kg)} kg`},{l:'POIDS RÉEL OBTENU ★',v:`${fmt(ticket.poids_final_impression_kg)} kg`,bold:true,big:true}]:[{l:'POIDS NET ★',v:`${fmt(ticket.poids_net_kg)} kg`,bold:true,big:true}]),
     ...(parseFloat(ticket.poids_dechets_kg)>0?[{l:'DÉCHETS',v:`${fmt(ticket.poids_dechets_kg)} kg`}]:[]),
     ...(parseFloat(ticket.poids_rebuts_kg)>0?[{l:'REBUTS',v:`${fmt(ticket.poids_rebuts_kg)} kg`}]:[]),
+    ...(ticket.couleurs_impression?[{l:'COULEURS',v:ticket.couleurs_impression}]:[]),
+    ...(ticket.diluant_impression?[{l:'DILUANT',v:ticket.diluant_impression}]:[]),
     ...(ticket.etape_dest?[null,{l:'DESTINATION',v:ticket.etape_dest,bold:true}]:[]),null,
     {l:'OPÉRATEUR',v:`${user?.prenom||''} ${user?.nom||''}`.trim()},
     {l:'DATE',v:fmtDate(ticket.created_at)},{l:'HEURE',v:fmtTime(ticket.created_at)},
@@ -345,31 +347,37 @@ function HistoriqueBobines({ user }) {
 // APP PRINCIPALE
 // ═══════════════════════════════════════════════════════════════════════════
 // Bobines envoyées par le chef vers l'impression : l'opérateur impression les marque imprimées
-function FileImpression() {
+function FileImpression({ user }) {
   const [bobines,setBobines]=useState([]);
   const [sel,setSel]=useState(null);
   const [couleurs,setCouleurs]=useState([]);
   const [nouvelleCouleur,setNouvelleCouleur]=useState('');
+  const [diluant,setDiluant]=useState('');
   const [dReglage,setDReglage]=useState('');
   const [dImpr,setDImpr]=useState('');
+  const [destination,setDestination]=useState('');
   const [envoi,setEnvoi]=useState(false);
+  const [ticketImp,setTicketImp]=useState(null);
   const charger=()=>{ axios.get(`${API}/at3/impression`).then(r=>setBobines(Array.isArray(r.data)?r.data:[])).catch(()=>{}); };
   useEffect(()=>{ charger(); const iv=setInterval(charger,30000); return ()=>clearInterval(iv); },[]);
-  const choisir=(b)=>{ setSel(b); setCouleurs([]); setNouvelleCouleur(''); setDReglage(''); setDImpr(''); };
+  const choisir=(b)=>{ setSel(b); setCouleurs([]); setNouvelleCouleur(''); setDiluant(''); setDReglage(''); setDImpr(''); setDestination(''); };
   const ajouterCouleur=()=>{ const c=nouvelleCouleur.trim(); if(!c) return; setCouleurs([...couleurs,c]); setNouvelleCouleur(''); };
   const poidsFinal=sel?Math.round(((parseFloat(sel.poids_net_kg)||0)-(parseFloat(dReglage)||0)-(parseFloat(dImpr)||0))*1000)/1000:0;
   const terminer=async()=>{
     if(!sel) return;
     if(!couleurs.length) return toast.error("Ajoutez au moins une couleur d'encre");
+    if(!destination) return toast.error('Choisissez la destination : soudure ou quarantaine');
     if(poidsFinal<0) return toast.error('Les déchets dépassent le poids reçu');
     setEnvoi(true);
     try{
-      const {data}=await axios.post(`${API}/at3/impression/terminer`,{bobine_id:sel.id,of_id:sel.of_id,couleurs,dechets_reglage_kg:parseFloat(dReglage)||0,dechets_impression_kg:parseFloat(dImpr)||0,controle_ok:true,nb_reprises:0});
+      const {data}=await axios.post(`${API}/at3/impression/terminer`,{bobine_id:sel.id,of_id:sel.of_id,couleurs,diluant,destination,dechets_reglage_kg:parseFloat(dReglage)||0,dechets_impression_kg:parseFloat(dImpr)||0,controle_ok:true,nb_reprises:0});
       toast.success(data?.message||'Impression terminée');
       setSel(null); charger();
+      if(data?.ticket) setTicketImp(data.ticket);
     }catch(e){ toast.error(e.response?.data?.error||'Erreur'); }
     finally{ setEnvoi(false); }
   };
+  if(ticketImp) return <TicketBobine ticket={ticketImp} of={ticketImp} machine={{code:ticketImp.machine_code}} shift={null} user={user} onClose={()=>setTicketImp(null)}/>;
   return(
     <div style={{background:'#fff',borderRadius:12,border:'2px solid #a78bfa',padding:14,marginBottom:14}}>
       <div style={{fontWeight:800,color:'#6d28d9',marginBottom:8}}>🖨 Bobines à imprimer ({bobines.length})</div>
@@ -398,7 +406,15 @@ function FileImpression() {
           <input value={nouvelleCouleur} onChange={e=>setNouvelleCouleur(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')ajouterCouleur();}} placeholder="Ex : rouge" style={{padding:8,borderRadius:8,border:'1px solid #d1d5db',flex:1}}/>
           <button onClick={ajouterCouleur} style={{background:'#ede9fe',color:'#6d28d9',border:'none',padding:'8px 12px',borderRadius:8,fontWeight:700,cursor:'pointer'}}>+ Couleur</button>
         </div>
-        <button onClick={terminer} disabled={envoi} style={{background:'#7c3aed',color:'#fff',border:'none',padding:'9px 14px',borderRadius:8,fontWeight:700,cursor:'pointer'}}>✓ Impression terminée</button>
+        <div style={{fontSize:12,marginBottom:4}}>Diluant</div>
+        <input value={diluant} onChange={e=>setDiluant(e.target.value)} placeholder="Ex : éthanol, eau, MEK…" style={{padding:8,borderRadius:8,border:'1px solid #d1d5db',width:'100%',marginBottom:10,boxSizing:'border-box'}}/>
+        <div style={{fontSize:12,marginBottom:4}}>Destination</div>
+        <div style={{display:'flex',gap:8,marginBottom:12}}>
+          {[['AT3-SOUD','→ Soudure/Découpe'],['AT3-QUAR','→ Quarantaine AT3']].map(([v,l])=>(
+            <button key={v} onClick={()=>setDestination(v)} style={{flex:1,padding:'10px',borderRadius:8,cursor:'pointer',fontWeight:700,border:`2px solid ${destination===v?'#15803d':'#e5e7eb'}`,background:destination===v?'#dcfce7':'#fff',color:destination===v?'#15803d':'#374151'}}>{l}</button>
+          ))}
+        </div>
+        <button onClick={terminer} disabled={envoi} style={{background:'#7c3aed',color:'#fff',border:'none',padding:'9px 14px',borderRadius:8,fontWeight:700,cursor:'pointer'}}>🖨️ Impression terminée & ticket</button>
       </div>}
     </div>
   );
@@ -745,7 +761,7 @@ export default function Operateur() {
 
         {/* ══ CONFIG ══ */}
         {/* Poste impression : la file des bobines est dans l'écran de shift (production), pas sur l'accueil */}
-        {typePoste==='impression'&&etape==='production'&&session&&<FileImpression/>}
+        {typePoste==='impression'&&etape==='production'&&session&&<FileImpression user={user}/>}
         {etape==='config'&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             <div style={{background:'#fff',borderRadius:14,padding:20,border:'1px solid #e5e7eb'}}>

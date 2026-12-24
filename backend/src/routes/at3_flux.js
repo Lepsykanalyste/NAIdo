@@ -373,7 +373,7 @@ router.post('/quarantaine/rejeter', auth, async (req, res) => {
 // ══════════════════════════════════════════════════════════════
 
 // Colonnes du poste impression sur les tickets : couleurs d'encre (plusieurs), déchets d'impression
-db.query('ALTER TABLE tickets_production ADD COLUMN IF NOT EXISTS couleurs_impression text, ADD COLUMN IF NOT EXISTS dechets_impression_kg numeric(8,3)')
+db.query('ALTER TABLE tickets_production ADD COLUMN IF NOT EXISTS couleurs_impression text, ADD COLUMN IF NOT EXISTS dechets_impression_kg numeric(8,3), ADD COLUMN IF NOT EXISTS poids_final_impression_kg numeric(8,3), ADD COLUMN IF NOT EXISTS diluant_impression text')
   .catch(e => console.error('[AT3] colonnes impression :', e.message));
 
 // GET /api/at3/impression
@@ -431,16 +431,33 @@ router.post('/impression/terminer', auth, async (req, res) => {
       const dImpr = parseFloat(req.body.dechets_impression_kg) || 0;
       const couleurs = Array.isArray(req.body.couleurs) ? req.body.couleurs.map(c => String(c).trim()).filter(Boolean) : [];
       if (!couleurs.length) { await client.query('ROLLBACK'); return res.status(400).json({ error: "Indiquez au moins une couleur d'encre" }); }
+      const diluant = String(req.body.diluant || '').trim();
+      const destination = req.body.destination;
+      if (!['AT3-SOUD', 'AT3-QUAR'].includes(destination)) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Choisissez la destination : soudure ou quarantaine' }); }
       const final = Math.round((recu - dRegl - dImpr) * 1000) / 1000;
       if (final < 0) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Les déchets dépassent le poids reçu' }); }
-      // Poids net = poids final de la bobine (reçu moins déchets réglage et impression)
+      // Le poids reçu reste dans poids_net_kg ; le poids réel obtenu est tracé à part
       await client.query(`
         UPDATE tickets_production
-        SET zone_actuelle='AT3-SOUD', imprime=true, imprime_at=NOW(),
-            poids_dechets_kg=$2, poids_net_kg=$3, couleurs_impression=$4, dechets_impression_kg=$5
-        WHERE id=$1`, [bobine_id, dRegl + dImpr, final, couleurs.join(', '), dImpr]);
+        SET zone_actuelle=$6, etape_dest=$6, imprime=true, imprime_at=NOW(),
+            poids_dechets_kg=$2, poids_final_impression_kg=$3, couleurs_impression=$4,
+            dechets_impression_kg=$5, diluant_impression=$7
+        WHERE id=$1`, [bobine_id, dRegl + dImpr, final, couleurs.join(', '), dImpr, destination, diluant || null]);
       await client.query('COMMIT');
-      return ok(res, { message: `Impression terminée → Soudure/Découpe ✓ (poids final ${final} kg)` });
+      // Ticket d'impression complet, renvoyé pour être imprimé tout de suite
+      const { rows: tk2 } = await db.query(`
+        SELECT tp.*, o.numero_of, art.designation AS article_nom, art.largeur_mm, art.epaisseur_mm,
+               cl.raison_sociale AS client_nom, m.code AS machine_code, m.nom AS machine_nom,
+               u.prenom AS operateur_prenom, u.nom AS operateur_nom
+        FROM tickets_production tp
+        LEFT JOIN ordres_fabrication o ON o.id = tp.of_id
+        LEFT JOIN articles art ON art.id = o.article_id
+        LEFT JOIN clients_complet cl ON cl.id = o.client_id
+        LEFT JOIN machines m ON m.id = tp.machine_id
+        LEFT JOIN utilisateurs u ON u.id = tp.operateur_id
+        WHERE tp.id = $1`, [bobine_id]);
+      const libelle = destination === 'AT3-SOUD' ? 'Soudure/Découpe' : 'Quarantaine AT3';
+      return ok(res, { message: `Impression terminée → ${libelle} ✓ (poids final ${final} kg)`, ticket: tk2[0] || null });
     }
 
     await client.query(`
