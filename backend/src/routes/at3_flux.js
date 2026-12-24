@@ -372,6 +372,10 @@ router.post('/quarantaine/rejeter', auth, async (req, res) => {
 // 4. IMPRESSION
 // ══════════════════════════════════════════════════════════════
 
+// Colonnes du poste impression sur les tickets : couleurs d'encre (plusieurs), déchets d'impression
+db.query('ALTER TABLE tickets_production ADD COLUMN IF NOT EXISTS couleurs_impression text, ADD COLUMN IF NOT EXISTS dechets_impression_kg numeric(8,3)')
+  .catch(e => console.error('[AT3] colonnes impression :', e.message));
+
 // GET /api/at3/impression
 router.get('/impression', auth, async (req, res) => {
   try {
@@ -389,7 +393,7 @@ router.get('/impression', auth, async (req, res) => {
     `);
     // Bobines envoyées par le chef (tickets validés vers AT3-IMP) : même forme que les bobines
     const { rows: tickets } = await db.query(`
-      SELECT t.id, t.numero_ticket AS numero_bobine, t.numero_ticket AS numero_lot,
+      SELECT t.id, t.numero_ticket AS numero_bobine, t.numero_ticket AS numero_lot, t.poids_net_kg, t.poids_dechets_kg,
              t.of_id, o.numero_of, a.code AS article_code, a.designation AS article_nom,
              a.longueur_mm, a.largeur_mm, a.couleur, m.code AS machine_code, t.valide_at AS heure_entree_impr
       FROM tickets_production t
@@ -421,11 +425,22 @@ router.post('/impression/terminer', auth, async (req, res) => {
       "SELECT id FROM tickets_production WHERE id=$1 AND zone_actuelle='AT3-IMP'", [bobine_id]
     );
     if (ticketImpr.length) {
-      await client.query(
-        "UPDATE tickets_production SET zone_actuelle='AT3-SOUD', imprime=true, imprime_at=NOW() WHERE id=$1", [bobine_id]
-      );
+      const { rows: tk } = await client.query('SELECT poids_net_kg FROM tickets_production WHERE id=$1 FOR UPDATE', [bobine_id]);
+      const recu = parseFloat(tk[0].poids_net_kg) || 0;
+      const dRegl = parseFloat(req.body.dechets_reglage_kg) || 0;
+      const dImpr = parseFloat(req.body.dechets_impression_kg) || 0;
+      const couleurs = Array.isArray(req.body.couleurs) ? req.body.couleurs.map(c => String(c).trim()).filter(Boolean) : [];
+      if (!couleurs.length) { await client.query('ROLLBACK'); return res.status(400).json({ error: "Indiquez au moins une couleur d'encre" }); }
+      const final = Math.round((recu - dRegl - dImpr) * 1000) / 1000;
+      if (final < 0) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Les déchets dépassent le poids reçu' }); }
+      // Poids net = poids final de la bobine (reçu moins déchets réglage et impression)
+      await client.query(`
+        UPDATE tickets_production
+        SET zone_actuelle='AT3-SOUD', imprime=true, imprime_at=NOW(),
+            poids_dechets_kg=$2, poids_net_kg=$3, couleurs_impression=$4, dechets_impression_kg=$5
+        WHERE id=$1`, [bobine_id, dRegl + dImpr, final, couleurs.join(', '), dImpr]);
       await client.query('COMMIT');
-      return ok(res, { message: 'Bobine → Soudure/Découpe ✓' });
+      return ok(res, { message: `Impression terminée → Soudure/Découpe ✓ (poids final ${final} kg)` });
     }
 
     await client.query(`

@@ -348,17 +348,24 @@ function HistoriqueBobines({ user }) {
 function FileImpression() {
   const [bobines,setBobines]=useState([]);
   const [sel,setSel]=useState(null);
-  const [type,setType]=useState('jet_encre');
-  const [encre,setEncre]=useState('');
+  const [couleurs,setCouleurs]=useState([]);
+  const [nouvelleCouleur,setNouvelleCouleur]=useState('');
+  const [dReglage,setDReglage]=useState('');
+  const [dImpr,setDImpr]=useState('');
   const [envoi,setEnvoi]=useState(false);
   const charger=()=>{ axios.get(`${API}/at3/impression`).then(r=>setBobines(Array.isArray(r.data)?r.data:[])).catch(()=>{}); };
   useEffect(()=>{ charger(); const iv=setInterval(charger,30000); return ()=>clearInterval(iv); },[]);
+  const choisir=(b)=>{ setSel(b); setCouleurs([]); setNouvelleCouleur(''); setDReglage(''); setDImpr(''); };
+  const ajouterCouleur=()=>{ const c=nouvelleCouleur.trim(); if(!c) return; setCouleurs([...couleurs,c]); setNouvelleCouleur(''); };
+  const poidsFinal=sel?Math.round(((parseFloat(sel.poids_net_kg)||0)-(parseFloat(dReglage)||0)-(parseFloat(dImpr)||0))*1000)/1000:0;
   const terminer=async()=>{
     if(!sel) return;
+    if(!couleurs.length) return toast.error("Ajoutez au moins une couleur d'encre");
+    if(poidsFinal<0) return toast.error('Les déchets dépassent le poids reçu');
     setEnvoi(true);
     try{
-      await axios.post(`${API}/at3/impression/terminer`,{bobine_id:sel.id,of_id:sel.of_id,type_impression:type,couleur_encre:encre,texte_imprime:sel.numero_lot||'',controle_ok:true,nb_reprises:0});
-      toast.success('Impression terminée → Soudure/Découpe');
+      const {data}=await axios.post(`${API}/at3/impression/terminer`,{bobine_id:sel.id,of_id:sel.of_id,couleurs,dechets_reglage_kg:parseFloat(dReglage)||0,dechets_impression_kg:parseFloat(dImpr)||0,controle_ok:true,nb_reprises:0});
+      toast.success(data?.message||'Impression terminée');
       setSel(null); charger();
     }catch(e){ toast.error(e.response?.data?.error||'Erreur'); }
     finally{ setEnvoi(false); }
@@ -368,16 +375,29 @@ function FileImpression() {
       <div style={{fontWeight:800,color:'#6d28d9',marginBottom:8}}>🖨 Bobines à imprimer ({bobines.length})</div>
       {bobines.length===0&&<div style={{fontSize:13,color:'#6b7280'}}>Aucune bobine envoyée par le chef pour le moment.</div>}
       {bobines.map(b=>(
-        <div key={b.id} onClick={()=>setSel(b)} style={{padding:'8px 10px',border:`1px solid ${sel?.id===b.id?'#a78bfa':'#e9d5ff'}`,background:sel?.id===b.id?'#f3e8ff':'#fff',borderRadius:8,marginBottom:6,cursor:'pointer'}}>
+        <div key={b.id} onClick={()=>choisir(b)} style={{padding:'8px 10px',border:`1px solid ${sel?.id===b.id?'#a78bfa':'#e9d5ff'}`,background:sel?.id===b.id?'#f3e8ff':'#fff',borderRadius:8,marginBottom:6,cursor:'pointer'}}>
           <div style={{fontWeight:700,fontFamily:'monospace'}}>{b.numero_bobine}</div>
           <div style={{fontSize:12,color:'#6b7280'}}>OF {b.numero_of||'—'} · {b.article_code||''} {b.article_nom||''}</div>
+          <div style={{fontSize:12,color:'#15803d',fontWeight:700}}>Poids reçu : {fmt(b.poids_net_kg)} kg</div>
         </div>
       ))}
-      {sel&&<div style={{marginTop:8,display:'flex',gap:8,flexWrap:'wrap'}}>
-        <select value={type} onChange={e=>setType(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #d1d5db'}}>
-          <option value="jet_encre">Jet d'encre</option><option value="flexo">Flexo</option><option value="autre">Autre</option>
-        </select>
-        <input value={encre} onChange={e=>setEncre(e.target.value)} placeholder="Couleur d'encre" style={{padding:8,borderRadius:8,border:'1px solid #d1d5db'}}/>
+      {sel&&<div style={{marginTop:10,borderTop:'1px solid #e9d5ff',paddingTop:10}}>
+        <div style={{fontSize:13,marginBottom:8}}>Poids reçu : <b>{fmt(sel.poids_net_kg)} kg</b></div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
+          <label style={{fontSize:12}}>Déchets réglage (kg)<br/><input type="number" step="0.001" min="0" value={dReglage} onChange={e=>setDReglage(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #d1d5db',width:150}}/></label>
+          <label style={{fontSize:12}}>Déchets impression (kg)<br/><input type="number" step="0.001" min="0" value={dImpr} onChange={e=>setDImpr(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #d1d5db',width:150}}/></label>
+        </div>
+        <div style={{fontSize:13,marginBottom:10}}>Poids final de la bobine : <b style={{color:poidsFinal<0?'#dc2626':'#15803d'}}>{poidsFinal} kg</b></div>
+        <div style={{fontSize:12,marginBottom:4}}>Couleurs d'encre</div>
+        <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:6}}>
+          {couleurs.map((c,i)=>(
+            <span key={i} style={{background:'#f3e8ff',padding:'4px 8px',borderRadius:20,fontSize:12}}>{c} <button onClick={()=>setCouleurs(couleurs.filter((_,j)=>j!==i))} style={{border:'none',background:'none',cursor:'pointer'}}>✕</button></span>
+          ))}
+        </div>
+        <div style={{display:'flex',gap:6,marginBottom:10}}>
+          <input value={nouvelleCouleur} onChange={e=>setNouvelleCouleur(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')ajouterCouleur();}} placeholder="Ex : rouge" style={{padding:8,borderRadius:8,border:'1px solid #d1d5db',flex:1}}/>
+          <button onClick={ajouterCouleur} style={{background:'#ede9fe',color:'#6d28d9',border:'none',padding:'8px 12px',borderRadius:8,fontWeight:700,cursor:'pointer'}}>+ Couleur</button>
+        </div>
         <button onClick={terminer} disabled={envoi} style={{background:'#7c3aed',color:'#fff',border:'none',padding:'9px 14px',borderRadius:8,fontWeight:700,cursor:'pointer'}}>✓ Impression terminée</button>
       </div>}
     </div>
