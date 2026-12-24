@@ -88,6 +88,8 @@ function decider(roleBrut, methode, chemin) {
   if (role === 'commercial' && cheminCommercial(String(methode).toUpperCase(), chemin)) return { autorise: true, raison: 'commercial : demande de fabrication' };
   if (NC_ROLES.includes(role) && /^\/api\/nc-matiere(\/|$)/.test(chemin)) return { autorise: true, raison: 'non-conformites matieres' };
   if (ARRIVAGES_ROLES.includes(role) && /^\/api\/arrivages-import(\/|$)/.test(chemin)) return { autorise: true, raison: 'arrivages import' };
+  // Poste impression : voir les bobines envoyées par le chef et marquer l'impression terminée (la route contrôle le reste)
+  if (role === 'operateur_imp' && ((String(methode).toUpperCase() === 'GET' && chemin === '/api/at3/impression') || (String(methode).toUpperCase() === 'POST' && chemin === '/api/at3/impression/terminer'))) return { autorise: true, raison: 'poste impression AT3' };
   if (role === 'operateur_ext' && cheminReglage(String(methode).toUpperCase(), chemin)) return { autorise: true, raison: 'operateur extrusion : reglage' };
   if (role === 'commercial_at3' && PREFIXES_COMMERCIAL_AT3.some((p) => correspond(p, chemin))) return decider('commercial', methode, chemin);
   if (role === 'directeur') return { autorise: true, raison: 'directeur' };
