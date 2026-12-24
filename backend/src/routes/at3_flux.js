@@ -373,7 +373,7 @@ router.post('/quarantaine/rejeter', auth, async (req, res) => {
 // ══════════════════════════════════════════════════════════════
 
 // Colonnes du poste impression sur les tickets : couleurs d'encre (plusieurs), déchets d'impression
-db.query('ALTER TABLE tickets_production ADD COLUMN IF NOT EXISTS couleurs_impression text, ADD COLUMN IF NOT EXISTS dechets_impression_kg numeric(8,3), ADD COLUMN IF NOT EXISTS poids_final_impression_kg numeric(8,3), ADD COLUMN IF NOT EXISTS diluant_impression text')
+db.query('ALTER TABLE tickets_production ADD COLUMN IF NOT EXISTS couleurs_impression text, ADD COLUMN IF NOT EXISTS dechets_impression_kg numeric(8,3), ADD COLUMN IF NOT EXISTS poids_final_impression_kg numeric(8,3), ADD COLUMN IF NOT EXISTS diluant_impression text, ADD COLUMN IF NOT EXISTS imprime_par uuid')
   .catch(e => console.error('[AT3] colonnes impression :', e.message));
 
 // GET /api/at3/impression
@@ -441,8 +441,8 @@ router.post('/impression/terminer', auth, async (req, res) => {
         UPDATE tickets_production
         SET zone_actuelle=$6, etape_dest=$6, imprime=true, imprime_at=NOW(),
             poids_dechets_kg=$2, poids_final_impression_kg=$3, couleurs_impression=$4,
-            dechets_impression_kg=$5, diluant_impression=$7
-        WHERE id=$1`, [bobine_id, dRegl + dImpr, final, couleurs.join(', '), dImpr, destination, diluant || null]);
+            dechets_impression_kg=$5, diluant_impression=$7, imprime_par=$8
+        WHERE id=$1`, [bobine_id, dRegl + dImpr, final, couleurs.join(', '), dImpr, destination, diluant || null, operateur_id]);
       await client.query('COMMIT');
       // Ticket d'impression complet, renvoyé pour être imprimé tout de suite
       const { rows: tk2 } = await db.query(`

@@ -144,7 +144,7 @@ router.get('/', auth, async (req, res) => {
        LEFT JOIN ordres_fabrication o ON o.id = tp.of_id
       LEFT JOIN articles art ON art.id = o.article_id
        LEFT JOIN machines m ON m.id = tp.machine_id
-       WHERE tp.operateur_id = $1
+       WHERE (tp.operateur_id = $1 OR tp.imprime_par = $1)
        ORDER BY tp.created_at DESC LIMIT $2`,
       [id, parseInt(limit)]
     );
@@ -177,7 +177,8 @@ router.get('/:id/json', auth, async (req, res) => {
     if (!rows.length) return res.status(404).json({ error: 'Ticket introuvable' });
     const t = rows[0];
     const voitTout = ['super_admin','directeur','chef_atelier','regleur'].includes(req.user.role);
-    if (!voitTout && String(t.operateur_id) !== String(req.user.id)) return res.status(403).json({ error: 'Ce ticket ne vous appartient pas' });
+    const estSien = String(t.operateur_id) === String(req.user.id) || String(t.imprime_par) === String(req.user.id);
+    if (!voitTout && !estSien) return res.status(403).json({ error: 'Ce ticket ne vous appartient pas' });
     res.json(t);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
