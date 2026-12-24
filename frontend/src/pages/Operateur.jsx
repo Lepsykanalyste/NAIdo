@@ -724,6 +724,8 @@ export default function Operateur() {
         })()}
 
         {/* ══ CONFIG ══ */}
+        {/* Poste impression : les bobines envoyées par le chef sont visibles dès l'accueil, sans OF ni session */}
+        {typePoste==='impression'&&etape==='config'&&<FileImpression/>}
         {etape==='config'&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             <div style={{background:'#fff',borderRadius:14,padding:20,border:'1px solid #e5e7eb'}}>
@@ -797,7 +799,6 @@ export default function Operateur() {
         )}
 
         {/* ══ PRODUCTION ══ */}
-        {typePoste==='impression'&&session&&<FileImpression/>}
         {etape==='production'&&session&&ofSel&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             {/* Bandeau OF */}
