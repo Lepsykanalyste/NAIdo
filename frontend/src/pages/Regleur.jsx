@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ImageFichier } from '../utils/fichiers.jsx';
+import { qrImage } from '../utils/qr.js';
 import { AnimatedCounter } from '../motion/components/Donnees.jsx';
 // QRCode importé dynamiquement dans TicketImprimable
 
@@ -124,7 +125,7 @@ export function TicketImprimable({ record, onClose }) {
     ...(sig && sig.quart ? [null, { l: 'QUART', v: sig.quart }] : []),
   ];
 
-  const printContent = `
+  const construireImpression = (qrImg) => `
     <!DOCTYPE html><html><head><meta charset="utf-8"/>
     <title>Réglage ${record.numero_of}</title>
     <style>
@@ -161,7 +162,7 @@ export function TicketImprimable({ record, onClose }) {
       <hr class="hr-dash"/>
       ${notesLibres ? `<div style="font-size:9px;margin:2px 0;"><b>REMARQUES:</b> ${notesLibres}</div><hr class="hr-dash"/>` : ''}
       <div class="qr">
-        ${qrDataUrl ? `<img src="${qrDataUrl}" width="120" height="120"/>` : ''}
+        ${qrImg ? `<img src="${qrImg}" width="120" height="120"/>` : ''}
         <div style="font-size:8px;color:#666;">${record.numero_of}</div>
       </div>
       <hr class="hr-dash"/>
@@ -176,9 +177,11 @@ export function TicketImprimable({ record, onClose }) {
     </body></html>
   `;
 
-  const imprimer = () => {
+  // Le QR est (re)généré au moment d'imprimer : il figure toujours sur le ticket imprimé
+  const imprimer = async () => {
     const w = window.open('', '_blank', 'width=400,height=700');
-    w.document.write(printContent);
+    const qrImg = qrDataUrl || await qrImage(window.location.origin + '/api/regleur/ticket/' + encodeURIComponent(record.numero_ticket_reglage || '') + '/view', { width: 140, margin: 1, color: { dark: '#312e81', light: '#ffffff' } });
+    w.document.write(construireImpression(qrImg));
     w.document.close();
   };
 

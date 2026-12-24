@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { EcranReglage, TicketImprimable as TicketReglage, MonProfilRegleur } from './Regleur';
+import { qrImage } from '../utils/qr.js';
 
 const API = '/api';
 
@@ -79,7 +80,7 @@ function TicketBobine({ ticket, of, machine, shift, user, onClose }) {
     {l:'DATE',v:fmtDate(ticket.created_at)},{l:'HEURE',v:fmtTime(ticket.created_at)},
   ].filter(x=>x!==undefined);
 
-  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${ticket.numero_ticket}</title>
+  const construireHtml=(qrImg)=>`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${ticket.numero_ticket}</title>
 <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Courier New',monospace;font-size:11px;width:72mm;margin:0 auto;padding:4mm}
 hr{border:none;border-top:1px dashed #000;margin:4px 0}.s{border:none;border-top:2px solid #000;margin:4px 0}
 .r{display:flex;justify-content:space-between;padding:1.5px 0}.lbl{color:#444}.val{font-weight:bold;text-align:right}
@@ -94,7 +95,7 @@ hr{border:none;border-top:1px dashed #000;margin:4px 0}.s{border:none;border-top
 ${rows.map(r=>r===null?'<hr/>':
   `<div class="r${r.bold?' bold':''}"><span class="lbl">${r.l}</span><span class="val${r.big?' big':''}">${r.v}</span></div>`
 ).join('')}
-<div class="qr">${qr?`<img src="${qr}" width="120" height="120"/>`:''}
+<div class="qr">${qrImg?`<img src="${qrImg}" width="120" height="120"/>`:''}
 <div style="font-size:8px;color:#666">${ticket.numero_ticket}</div></div><hr/>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
 <div class="sig"><div style="font-size:8px;font-weight:bold">OPÉRATEUR</div>${user?.prenom||''} ${user?.nom||''}<br/><br/>Signature:</div>
@@ -102,7 +103,13 @@ ${rows.map(r=>r===null?'<hr/>':
 </div><div class="foot">NAIdo — NAI · ${fmtDate(ticket.created_at)}</div>
 </body></html>`;
 
-  const imprimer=()=>{const w=window.open('','_blank','width=400,height=700');w.document.write(html);w.document.close();};
+  // Le QR est (re)généré au moment d'imprimer : il figure toujours sur le ticket imprimé
+  const imprimer=async()=>{
+    const w=window.open('','_blank','width=400,height=700');
+    const qrImg = qr || await qrImage(window.location.origin+'/api/tickets/'+ticket.id+'/view',{width:130,margin:1,color:{dark:'#1c1917',light:'#fff'}});
+    w.document.write(construireHtml(qrImg));
+    w.document.close();
+  };
 
   return(
     <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.6)',zIndex:9999,display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
@@ -161,8 +168,9 @@ function RecapShift({ recap, onNouveau }) {
     import('qrcode').then(Q => Q.default.toDataURL(str, { width:120, margin:1, color:{dark:'#1c1917',light:'#fff'} })).then(setQrRecap).catch(()=>{});
   }, [recap]);
 
-  const imprimer=()=>{
+  const imprimer=async()=>{
     const r=recap;
+    const qrImg = qrRecap || await qrImage(`NAI-SHIFT|${ofs.map(o => o.numero_of).join(',')}|${recap.shift}|${recap.operateur}|${recap.date}|${unite.toUpperCase()}:${tot.nb}|${tot.kg.toFixed(3)}kg`,{width:120,margin:1,color:{dark:'#1c1917',light:'#fff'}});
     const w=window.open('','_blank','width=400,height=600');
     const blocs = ofs.map(o => `<hr/>
 <div class="r"><span>OF</span><b>${o.numero_of}</b></div>
@@ -197,7 +205,9 @@ ${r.sacs_vides>0?`<div class="r"><span>SACS VIDES (quarantaine)</span><b>${r.sac
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
 <div class="sig"><div style="font-size:8px;font-weight:bold">OPÉRATEUR</div>${r.operateur}<br/><br/>Signature:</div>
 <div class="sig"><div style="font-size:8px;font-weight:bold">CHEF ATELIER</div><br/><br/>Signature:</div>
-</div><div class="foot">NAIdo — NAI · ${r.date}</div>
+</div>
+${qrImg?`<div style="text-align:center;margin:3mm 0"><img src="${qrImg}" width="110" height="110"/><div style="font-size:8px;color:#666">${ofs.map(o=>o.numero_of).join(' · ')} · ${r.shift}</div></div>`:''}
+<div class="foot">NAIdo — NAI · ${r.date}</div>
 </body></html>`);
     w.document.close();
   };
