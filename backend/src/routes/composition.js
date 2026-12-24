@@ -20,6 +20,10 @@ router.get('/:articleId', auth, async (req, res) => {
 
 // PUT /api/composition/:articleId
 router.put('/:articleId', auth, async (req, res) => {
+  // Seule la production (chef d'atelier) renseigne la composition
+  if (!['super_admin','directeur','chef_atelier'].includes(req.user?.role)) {
+    return res.status(403).json({ error: "Seule la production (chef d'atelier) renseigne la composition" });
+  }
   const client = await db.connect();
   try {
     await client.query('BEGIN');

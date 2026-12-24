@@ -32,6 +32,12 @@ const safeJSON = (val, fallback=[]) => {
 
 const num = (v) => (v===''||v===null||v===undefined) ? null : (parseFloat(v)||null);
 const numD = (v, d=0) => (v===''||v===null||v===undefined) ? d : (parseFloat(v)||d);
+
+// Rôles d'atelier : voient les caractéristiques des articles, jamais les prix
+const ROLES_ATELIER_SANS_PRIX = ['chef_atelier','regleur','operateur_ext','operateur_imp','operateur_sou','operateur_dec','magasinier','magasinier_mp'];
+const CHAMPS_PRIX = ['prix_achat','prix_vente','prix_cession_interne'];
+const estAtelierSansPrix = (req) => ROLES_ATELIER_SANS_PRIX.includes(req.user?.role);
+const retirerPrix = (lignes) => lignes.forEach(l => CHAMPS_PRIX.forEach(c => { delete l[c]; }));
 const fp = (req, name) => req.files?.[name]?.[0] ? `/uploads/articles/${req.files[name][0].filename}` : null;
 
 // GET /api/articles
@@ -83,6 +89,7 @@ router.get('/', auth, async (req, res) => {
       q += ` OFFSET $${params.length}`;
     }
     const { rows } = await db.query(q, params);
+    if (estAtelierSansPrix(req)) retirerPrix(rows);
     res.json(rows);
   } catch(err) { console.error('GET articles:',err.message); res.status(500).json({ error:err.message }); }
 });
@@ -106,6 +113,7 @@ router.get('/:id', auth, async (req, res) => {
       GROUP BY a.id,f.libelle,um.code,um.libelle
     `, [req.params.id]);
     if (!rows.length) return res.status(404).json({ error:'Article introuvable' });
+    if (estAtelierSansPrix(req)) retirerPrix(rows);
     res.json(rows[0]);
   } catch(err) { res.status(500).json({ error:err.message }); }
 });
@@ -124,6 +132,8 @@ router.post('/', auth, handleUploadOrJSON, async (req, res) => {
     const d = req.body;
     if (!d.code||!d.designation) return res.status(400).json({ error:'Code et désignation requis' });
     if (req.user.role === 'commercial_at3') d.type_article = 'produit_fini';
+    // Un rôle d'atelier ne fixe pas les prix : ils restent à 0 jusqu'à saisie par la direction/les achats
+    if (estAtelierSansPrix(req)) CHAMPS_PRIX.forEach(c => { delete d[c]; });
 
     const { rows } = await db.query(`
       INSERT INTO articles (
@@ -255,6 +265,8 @@ router.put('/:id', auth, handleUploadOrJSON, async (req, res) => {
       if (!t.length || t[0].type_article !== 'produit_fini') return res.status(403).json({ error: 'Vous ne pouvez modifier que les articles produits' });
       d.type_article = 'produit_fini';
     }
+    // Un rôle d'atelier ne modifie pas les prix (le champ n'est pas écrasé)
+    if (estAtelierSansPrix(req)) CHAMPS_PRIX.forEach(c => { delete d[c]; });
     addIf('type_article',d.type_article);
     addIf('couleur',d.couleur,v=>v||null);
     addIf('fournisseur',d.fournisseur,v=>v||null);

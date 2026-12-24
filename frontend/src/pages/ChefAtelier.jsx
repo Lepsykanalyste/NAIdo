@@ -4006,6 +4006,8 @@ function Articles({ typeFixe = null } = {}) {
   const [editArtId, setEditArtId] = useState(null);
   const { user: userArt } = useAuth();
   const estAdminArt = ['super_admin','directeur','chef_atelier'].includes(userArt?.role);
+  const cacherPrix = ROLES_ATELIER.includes(userArt?.role);
+  const peutComposition = ROLES_COMPOSITION.includes(userArt?.role);
   const [composition, setComposition] = useState([]);
   const [newComp, setNewComp] = useState({ mp_id:'', quantite:'', unite_id:'', pct:'' });
   const [form, setForm] = useState({
@@ -4186,6 +4188,8 @@ function Articles({ typeFixe = null } = {}) {
       const pa = poidsAuto(form);
       if (pa !== null) payload.poids_theorique_kg = pa;
       if (!form.avec_soufflet) payload.soufflet_mm = null;
+      // Un rôle d'atelier ne voit pas les prix : on ne les envoie pas (sinon ils seraient écrasés)
+      if (cacherPrix) ['prix_achat','prix_achat_ttc','prix_vente','prix_vente_ttc','prix_cession_interne','taux_tva'].forEach(k => delete payload[k]);
 
       let articleId = editArtId;
       if (modeEditArt && editArtId) {
@@ -4197,7 +4201,7 @@ function Articles({ typeFixe = null } = {}) {
         toast.success(`✓ Article ${form.code} créé`);
       }
       // Sauvegarder la composition par groupe dans composition_article
-      console.log("DEBUG compo save:", articleId, JSON.stringify(composition)); console.log("DEBUG compo save:", articleId, JSON.stringify(composition)); if (articleId && composition.length > 0) {
+      console.log("DEBUG compo save:", articleId, JSON.stringify(composition)); console.log("DEBUG compo save:", articleId, JSON.stringify(composition)); if (articleId && peutComposition && composition.length > 0) {
         const lignes = composition.map((comp, i) => ({
           groupe_id: comp.groupe_id,
           famille_id: comp.famille_id,
@@ -4337,7 +4341,7 @@ function Articles({ typeFixe = null } = {}) {
                 3 · Paramètres commerciaux & stock
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))', gap:12 }}>
-                {(() => {
+                {!cacherPrix && (() => {
                   const t = parseFloat(form.taux_tva) || 0;
                   const ht2ttc = (v) => String(Math.round((parseFloat(v) || 0) * (1 + t / 100)));
                   const ttc2ht = (v) => String(Math.round(((parseFloat(v) || 0) / (1 + t / 100)) * 100) / 100);
@@ -4350,8 +4354,8 @@ function Articles({ typeFixe = null } = {}) {
                     </>
                   );
                 })()}
-                <InputField label="Prix cession interne" value={form.prix_cession_interne} onChange={e => setForm({...form,prix_cession_interne:e.target.value})} type="number" placeholder="0"/>
-                <InputField label="Taux TVA (%)" value={form.taux_tva} onChange={e => setForm({...form,taux_tva:e.target.value})} type="number" placeholder="18"/>
+                {!cacherPrix && <InputField label="Prix cession interne" value={form.prix_cession_interne} onChange={e => setForm({...form,prix_cession_interne:e.target.value})} type="number" placeholder="0"/>}
+                {!cacherPrix && <InputField label="Taux TVA (%)" value={form.taux_tva} onChange={e => setForm({...form,taux_tva:e.target.value})} type="number" placeholder="18"/>}
                 <InputField label="Stock minimum" value={form.stock_mini} onChange={e => setForm({...form,stock_mini:e.target.value})} type="number" placeholder="0"/>
                 <InputField label="DLC — Durée de vie (jours)" value={form.dlc_jours} onChange={e => setForm({...form,dlc_jours:e.target.value})} type="number" placeholder="Ex: 365 = 1 an"/>
                 <ListeMultiple label="Normes / Certifications" aide="(une ou plusieurs)" valeur={form.normes_iso}
@@ -4374,7 +4378,7 @@ function Articles({ typeFixe = null } = {}) {
               <div style={{ fontSize:11, fontWeight:700, color:'#b45309', letterSpacing:1, textTransform:'uppercase', borderBottom:'2px solid #fde68a', paddingBottom:6, marginBottom:14 }}>
                 4 · Composition par groupe de matières
               </div>
-              <div style={{ background:'#fffbeb', borderRadius:10, padding:14, marginBottom:12, border:'1px solid #fde68a' }}>
+              {peutComposition && <div style={{ background:'#fffbeb', borderRadius:10, padding:14, marginBottom:12, border:'1px solid #fde68a' }}>
                 <div style={{ fontSize:12, color:'#92400e', marginBottom:10 }}>
                   Définissez les groupes de matières nécessaires et leur pourcentage dans la formule.<br/>
                   <span style={{ fontSize:11, color:'#6b7280' }}>Exemple : Résine PP 85% + Colorant 5% + Additif 10% = 100%</span>
@@ -4401,7 +4405,8 @@ function Articles({ typeFixe = null } = {}) {
                     + Ajouter
                   </button>
                 </div>
-              </div>
+              </div>}
+              {!peutComposition && <div style={{ fontSize:12, color:'#6b7280', marginBottom:10 }}>Composition renseignée par la production (chef d'atelier). Lecture seule pour vous.</div>}
               {composition.length > 0 && (
                 <div style={{ border:'1px solid #fde68a', borderRadius:10, overflow:'hidden' }}>
                   <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
@@ -4421,8 +4426,8 @@ function Articles({ typeFixe = null } = {}) {
                             <span style={{ background:'#fef3c7', color:'#92400e', padding:'2px 10px', borderRadius:20, fontWeight:700 }}>{comp.pct}%</span>
                           </td>
                           <td style={{ padding:'8px 12px' }}>
-                            <button onClick={()=>setComposition(composition.filter((_,j)=>j!==i))}
-                              style={{ background:'#fee2e2', color:'#dc2626', border:'none', borderRadius:6, padding:'3px 10px', cursor:'pointer', fontSize:11 }}>✕</button>
+                            {peutComposition && <button onClick={()=>setComposition(composition.filter((_,j)=>j!==i))}
+                              style={{ background:'#fee2e2', color:'#dc2626', border:'none', borderRadius:6, padding:'3px 10px', cursor:'pointer', fontSize:11 }}>✕</button>}
                           </td>
                         </tr>
                       ))}
@@ -4583,9 +4588,11 @@ function Articles({ typeFixe = null } = {}) {
               ['Dimensions', detail.longueur_mm ? `${detail.longueur_mm}×${detail.largeur_mm} mm` : '—'],
               ['Couleur', detail.couleur||'—'],
               ['Matière', detail.matiere||'—'],
-              ['Prix achat', detail.prix_achat ? detail.prix_achat+' FCFA' : '—'],
-              ['Prix vente', detail.prix_vente ? detail.prix_vente+' FCFA' : '—'],
-              ['Cession', detail.prix_cession_interne ? detail.prix_cession_interne+' FCFA' : '—'],
+              ...(cacherPrix ? [] : [
+                ['Prix achat', detail.prix_achat ? detail.prix_achat+' FCFA' : '—'],
+                ['Prix vente', detail.prix_vente ? detail.prix_vente+' FCFA' : '—'],
+                ['Cession', detail.prix_cession_interne ? detail.prix_cession_interne+' FCFA' : '—'],
+              ]),
               ['Stock mini', detail.stock_mini||'0'],
               ['DLC', detail.dlc_jours ? detail.dlc_jours+' j' : '—'],
               ['Normes', detail.normes_iso||'—'],
@@ -4604,8 +4611,14 @@ function Articles({ typeFixe = null } = {}) {
 }
 
 
+// Rôles d'atelier : voient les caractéristiques des articles, jamais les prix
+const ROLES_ATELIER = ['chef_atelier','regleur','operateur_ext','operateur_imp','operateur_sou','operateur_dec','magasinier','magasinier_mp'];
+// Seule la production renseigne la composition par groupe de matières
+const ROLES_COMPOSITION = ['super_admin','directeur','chef_atelier'];
+
 function MatieresPremières() {
   const { user: userMP } = useAuth();
+  const cacherPrixMP = ROLES_ATELIER.includes(userMP?.role);
   const estAdminArt = ['super_admin','directeur','chef_atelier'].includes(userMP?.role);
   const [mps, setMps] = useState([]);
   const [familles, setFamilles] = useState([]);
@@ -4643,10 +4656,12 @@ function MatieresPremières() {
       ]);
       setFamilles(f.data);
       setUnites(u.data);
+      axios.get(`${API}/achat/fournisseurs`).then(r => setFournisseursMP(Array.isArray(r.data) ? r.data : [])).catch(() => {});
     } catch {}
   };
 
   const [prixMoyens, setPrixMoyens] = useState({});
+  const [fournisseursMP, setFournisseursMP] = useState([]);
   const charger = async () => {
     try {
       const [r, pm] = await Promise.all([
@@ -4735,6 +4750,8 @@ function MatieresPremières() {
         else if (fd[k] !== null && fd[k] !== undefined) fd[k] = parseFloat(fd[k]) || null;
       });
       ['famille_id','unite_mesure_id'].forEach(k => { if (fd[k]==='') fd[k]=null; });
+      // Un rôle d'atelier ne voit pas les prix : il ne les envoie pas (sinon ils seraient écrasés)
+      if (cacherPrixMP) delete fd.prix_achat;
       const useFormData = files.fiche_technique || files.fiche_securite || files.photo;
       let response;
       if (useFormData) {
@@ -4809,7 +4826,9 @@ function MatieresPremières() {
                   options={familles.length ? familles.map(f => ({ v:String(f.id), l:f.libelle })) : [{v:'',l:'⚠ Créez des familles'}]}/>
                 <SelectField label="Unité de mesure" value={form.unite_mesure_id} onChange={e => setForm({...form,unite_mesure_id:e.target.value})}
                   options={unites.length ? unites.map(u => ({ v:String(u.id), l:`${u.code} — ${u.libelle}` })) : [{v:'',l:'⚠ Activez des unités'}]}/>
-                <InputField label="Fournisseur" value={form.fournisseur} onChange={e => setForm({...form,fournisseur:e.target.value})} placeholder="Nom du fournisseur"/>
+                <SelectField label="Fournisseur" value={form.fournisseur} onChange={e => setForm({...form,fournisseur:e.target.value})}
+                  options={[{ v:'', l:'— Choisir un fournisseur —' }, ...fournisseursMP.map(f => ({ v:f.raison_sociale, l:f.raison_sociale })),
+                    ...(form.fournisseur && !fournisseursMP.some(f => f.raison_sociale === form.fournisseur) ? [{ v:form.fournisseur, l:`${form.fournisseur} (non référencé)` }] : [])]}/>
                 <InputField label="Réf. fournisseur" value={form.reference_fournisseur} onChange={e => setForm({...form,reference_fournisseur:e.target.value})} placeholder="REF-FOUR-001"/>
                 <SelectField label="Traçabilité" value={form.tracabilite_type} onChange={e => setForm({...form,tracabilite_type:e.target.value})}
                   options={[
@@ -4847,7 +4866,7 @@ function MatieresPremières() {
                 3 · Stockage, Conservation & Qualité
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))', gap:12 }}>
-                <InputField label="Prix achat (FCFA/unité)" value={form.prix_achat} onChange={e => setForm({...form,prix_achat:e.target.value})} type="number" placeholder="0"/>
+                {!cacherPrixMP && <InputField label="Prix achat (FCFA/unité)" value={form.prix_achat} onChange={e => setForm({...form,prix_achat:e.target.value})} type="number" placeholder="0"/>}
                 <InputField label="Stock minimum" value={form.stock_mini} onChange={e => setForm({...form,stock_mini:e.target.value})} type="number" placeholder="0"/>
                 <InputField label="Stock maximum" value={form.stock_maxi} onChange={e => setForm({...form,stock_maxi:e.target.value})} type="number"/>
                 <InputField label="Délai appro. (jours)" value={form.delai_appro_jours} onChange={e => setForm({...form,delai_appro_jours:e.target.value})} type="number" placeholder="14"/>
@@ -4950,7 +4969,7 @@ function MatieresPremières() {
         <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13, minWidth:700 }}>
           <thead>
             <tr style={{ background:'#eff6ff' }}>
-              {['Code','Désignation','Groupe MP','Fournisseur','Unité','Stock','Stock mini','Stock maxi','Prix achat','Prix moyen','Actions'].map(h => (
+              {['Code','Désignation','Groupe MP','Fournisseur','Unité','Stock','Stock mini','Stock maxi',...(cacherPrixMP ? [] : ['Prix achat','Prix moyen']),'Actions'].map(h => (
                 <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontWeight:700, color:'#1d4ed8', borderBottom:'2px solid #bfdbfe', whiteSpace:'nowrap' }}>{h}</th>
               ))}
             </tr>
@@ -4981,8 +5000,8 @@ function MatieresPremières() {
                 </td>
                 <td style={{ padding:'9px 14px', color:'#6b7280', fontSize:12 }}>{m.stock_mini||0}</td>
                 <td style={{ padding:'9px 14px', color:'#6b7280', fontSize:12 }}>{m.stock_maxi||'—'}</td>
-                <td style={{ padding:'9px 14px', color:'#6b7280', fontSize:12 }}>{m.prix_achat?parseFloat(m.prix_achat).toLocaleString('fr-FR')+' FCFA':'—'}</td>
-                <td style={{ padding:'9px 14px', color:'#6b7280', fontSize:12 }}>{prixMoyens[m.id]?`${prixMoyens[m.id].prix_moyen.toLocaleString('fr-FR')} FCFA`:'—'}</td>
+                {!cacherPrixMP && <td style={{ padding:'9px 14px', color:'#6b7280', fontSize:12 }}>{m.prix_achat?parseFloat(m.prix_achat).toLocaleString('fr-FR')+' FCFA':'—'}</td>}
+                {!cacherPrixMP && <td style={{ padding:'9px 14px', color:'#6b7280', fontSize:12 }}>{prixMoyens[m.id]?`${prixMoyens[m.id].prix_moyen.toLocaleString('fr-FR')} FCFA`:'—'}</td>}
                 <td style={{ padding:'9px 14px' }}>
                   <div style={{ display:'flex', gap:4 }}>
                     {m.fiche_technique_path && (
@@ -5059,8 +5078,10 @@ function MatieresPremières() {
               ['Temp. fusion', detail.temperature_fusion ? detail.temperature_fusion+'°C' : null],
               ['Temp. traitement', detail.temperature_traitement ? detail.temperature_traitement+'°C' : null],
               ['Couleur', detail.couleur],
-              ['Prix achat', detail.prix_achat ? detail.prix_achat+' FCFA' : null],
-              ['Prix moyen (receptions)', prixMoyens[detail.id] ? prixMoyens[detail.id].prix_moyen.toLocaleString('fr-FR')+' FCFA' : null],
+              ...(cacherPrixMP ? [] : [
+                ['Prix achat', detail.prix_achat ? detail.prix_achat+' FCFA' : null],
+                ['Prix moyen (receptions)', prixMoyens[detail.id] ? prixMoyens[detail.id].prix_moyen.toLocaleString('fr-FR')+' FCFA' : null],
+              ]),
               ['Stock mini', detail.stock_mini||'0'],
               ['Stock maxi', detail.stock_maxi||null],
               ['Délai appro.', detail.delai_appro_jours ? detail.delai_appro_jours+' j' : null],
