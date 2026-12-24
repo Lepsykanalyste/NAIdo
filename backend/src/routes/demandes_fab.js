@@ -212,6 +212,7 @@ router.get('/:id/pdf', auth, async (req, res) => {
                'Priorité : ' + (d.priorite ?? '—'),
                'Spécifications : ' + (d.description || '—')],
       infos: ["BC d'origine : " + (d.numero_bc || '—'),
+              "Quantité du BC : " + (bcl.length ? nombre(bcl.reduce((s, l) => s + n(l.quantite_pieces), 0), 0) + ' pcs' : '—'),
               'OF généré : ' + (d.numero_of || '—'),
               'Demandeur : ' + (d.demandeur_nom || '—'),
               'Validé par : ' + (d.valideur_nom || '—')],

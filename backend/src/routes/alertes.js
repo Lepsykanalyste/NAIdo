@@ -14,7 +14,7 @@ const PERIMETRE_ROLE = {
   operateur_dec: { ateliers: ['AT3-DEC'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
   regleur: { ateliers: ['AT3', 'AT3-EXT', 'AT3-SOU', 'AT3-IMP', 'AT3-DEC'], types: ['trs_bas', 'rebus_eleve', 'arret_long', 'objectif_atteint', 'of_retard'] },
   // Chef d'atelier : son atelier et ses sous-ateliers (ex. AT3 -> AT3-EXT, AT3-SOU...), selon atelier_id du compte
-  chef_atelier: { ateliers: 'FAMILLE_ATELIER', types: TOUTES },
+  chef_atelier: { ateliers: 'FAMILLE_ATELIER', types: ['trs_bas', 'rebus_eleve', 'arret_long', 'of_retard', 'objectif_atteint'] },
   commercial_at3: { ateliers: ['AT3', 'AT3-EXT', 'AT3-SOU', 'AT3-IMP', 'AT3-DEC', 'AT3-MAG'], types: ['of_retard', 'objectif_atteint', 'stock_bas'] },
   commercial: { ateliers: TOUTES, types: ['of_retard', 'objectif_atteint'] },
   magasinier: { ateliers: ['MAG', 'AT3-MAG'], types: ['stock_bas'] },

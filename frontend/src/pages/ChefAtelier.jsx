@@ -2505,7 +2505,7 @@ function OrdresFabrication({ setOngletActif }) {
                 <td style={{padding:'9px 12px',textAlign:'center'}} onClick={e=>e.stopPropagation()}>
                   <button
 onClick={()=>ouvrirPdfSecurise(`/api/of/${of.id}/pdf`)}
-                    title="Voir tickets"
+                    title="PDF de l'ordre de fabrication"
                     style={{background:'#e0f2fe',color:'#0369a1',border:'none',borderRadius:6,padding:'3px 8px',cursor:'pointer',fontSize:11}}>
                     🖨
                   </button>
