@@ -8,6 +8,7 @@ const { depuisSaisie } = require('../utils/quantiteDf');
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
+const UUID_BC = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Pièce jointe du BC client (même dossier que les BC issus des devis)
 const uploadBcClient = multer({
@@ -173,6 +174,28 @@ router.post('/:id/transformer-df', auth, async (req, res) => {
       throw e;
     } finally { client.release(); }
   } catch(e) { res.status(500).json({ error: e.message }); }
+});
+
+// PUT /api/bc/:id/fichier — « à venir » : le commercial joint enfin le BC du client, avec une observation datee obligatoire
+const ROLES_BC_FICHIER = ['commercial', 'commercial_at3', 'directeur', 'super_admin'];
+router.put('/:id/fichier', auth, uploadBcClient.single('fichier_bc'), async (req, res) => {
+  if (!ROLES_BC_FICHIER.includes(req.user?.role)) return res.status(403).json({ error: 'Rôle non autorisé à joindre le BC client' });
+  if (!UUID_BC.test(req.params.id)) return res.status(404).json({ error: 'BC introuvable' });
+  const observation = String(req.body?.observation || '').trim();
+  if (!req.file) return res.status(400).json({ error: 'Joignez le bon de commande du client' });
+  if (!observation) return res.status(400).json({ error: 'Observation obligatoire (ex. : BC reçu par mail le …)' });
+  try {
+    const { rows: cur } = await db.query('SELECT id, bc_client_fichier, bc_client_a_venir, notes FROM bons_commande WHERE id=$1', [req.params.id]);
+    if (!cur.length) { fs.unlink(req.file.path, () => {}); return res.status(404).json({ error: 'BC introuvable' }); }
+    if (cur[0].bc_client_fichier) { fs.unlink(req.file.path, () => {}); return res.status(400).json({ error: 'Le BC client est déjà joint à ce bon' }); }
+    const jour = new Date().toLocaleDateString('fr-FR');
+    const ligne = `BC client ajouté le ${jour} : ${observation}`;
+    const notes = cur[0].notes ? cur[0].notes + '\n' + ligne : ligne;
+    const { rows } = await db.query(
+      'UPDATE bons_commande SET bc_client_fichier=$1, bc_client_a_venir=false, notes=$2, updated_at=NOW() WHERE id=$3 RETURNING *',
+      ['/uploads/bc_client/' + req.file.filename, notes, req.params.id]);
+    res.json(rows[0]);
+  } catch (e) { fs.unlink(req.file.path, () => {}); res.status(500).json({ error: e.message }); }
 });
 
 // GET /api/bc/:id/lignes

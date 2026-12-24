@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
+import { ouvrirFichier } from '../utils/fichiers.jsx';
 
 const STATUTS = [
   ['', 'Tous'], ['recu', 'Reçus'], ['confirme', 'Confirmés'], ['en_traitement', 'En traitement'], ['transforme_df', 'DF créée'], ['annule', 'Annulés'],
@@ -16,6 +17,12 @@ export default function BonsCommandeV2({ onAvance }) {
   const [recherche, setRecherche] = useState('');
   const [statut, setStatut] = useState('');
 
+  const [ajoutId, setAjoutId] = useState(null);
+  const [ajoutFichier, setAjoutFichier] = useState(null);
+  const [ajoutObs, setAjoutObs] = useState('');
+  const [ajoutMsg, setAjoutMsg] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+
   const charger = async () => {
     try {
       const { data } = await axios.get('/api/bc');
@@ -26,6 +33,23 @@ export default function BonsCommandeV2({ onAvance }) {
     }
   };
   useEffect(() => { charger(); }, []);
+
+  // « à venir » : on joint le BC du client plus tard, avec une observation datée
+  const ajouterFichier = async (b) => {
+    if (!ajoutFichier) { setAjoutMsg('Choisissez le fichier du BC du client.'); return; }
+    if (!ajoutObs.trim()) { setAjoutMsg('L’observation est obligatoire.'); return; }
+    setEnvoi(true); setAjoutMsg('');
+    try {
+      const fd = new FormData();
+      fd.append('fichier_bc', ajoutFichier);
+      fd.append('observation', ajoutObs.trim());
+      await axios.put(`/api/bc/${b.id}/fichier`, fd);
+      setAjoutId(null);
+      await charger();
+    } catch (e) {
+      setAjoutMsg(e.response?.data?.error || 'Enregistrement impossible.');
+    } finally { setEnvoi(false); }
+  };
 
   const actifs = useMemo(() => bcs.filter(b => b.statut !== 'annule'), [bcs]);
   const compte = (s) => bcs.filter(b => b.statut === s).length;
@@ -99,7 +123,31 @@ export default function BonsCommandeV2({ onAvance }) {
               <span>Réf. client : {b.reference_client || '—'}</span>
               <span>Livraison souhaitée : {b.date_livraison_souhaitee ? new Date(b.date_livraison_souhaitee).toLocaleDateString('fr-FR') : '—'}</span>
               {b.numero_df && <span>DF : {b.numero_df}</span>}
+              <span>BC du client : {b.bc_client_fichier ? 'joint' : (b.bc_client_a_venir ? 'à venir' : '—')}</span>
             </div>
+            <div className="v2-stock-meta" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {b.bc_client_fichier && (
+                <button type="button" className="v2-btn" onClick={() => ouvrirFichier(b.bc_client_fichier).catch(() => setErreur(true))}>Voir le BC client</button>
+              )}
+              {!b.bc_client_fichier && b.bc_client_a_venir && ajoutId !== b.id && (
+                <button type="button" className="v2-btn v2-btn--ok" onClick={() => { setAjoutId(b.id); setAjoutFichier(null); setAjoutObs(''); setAjoutMsg(''); }}>Ajouter le BC client</button>
+              )}
+            </div>
+            {ajoutId === b.id && (
+              <form className="v2-bloc" style={{ marginTop: 8, display: 'grid', gap: 8 }} onSubmit={e => { e.preventDefault(); ajouterFichier(b); }}>
+                <label>BC du client (PDF ou image)
+                  <input type="file" accept="application/pdf,image/*" onChange={e => setAjoutFichier(e.target.files[0] || null)} />
+                </label>
+                <label>Observation (obligatoire, datée du jour de la mise à jour)
+                  <input className="v2-champ" type="text" value={ajoutObs} onChange={e => setAjoutObs(e.target.value)} placeholder="ex. : BC reçu par mail du client" required />
+                </label>
+                {ajoutMsg && <p className="v2-msg v2-msg--erreur">{ajoutMsg}</p>}
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="submit" className="v2-btn v2-btn--ok" disabled={envoi}>{envoi ? 'Envoi…' : 'Enregistrer le BC client'}</button>
+                  <button type="button" className="v2-btn" onClick={() => setAjoutId(null)}>Annuler</button>
+                </div>
+              </form>
+            )}
           </article>
         ))}
       </div>
